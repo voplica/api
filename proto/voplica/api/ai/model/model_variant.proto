@@ -21,6 +21,7 @@ import "voplica/types/file/files.proto";
 import "voplica/types/base/file_type.proto";
 import "voplica/types/ai/common/inference_strategy.proto";
 import "voplica/types/ai/common/lora_usage_strategy.proto";
+import "voplica/types/ai/common/weights_coverage.proto";
 import "voplica/types/ai/model/prompt_profile.proto";
 
 message CreateModelVariantRequest {
@@ -66,6 +67,12 @@ message CreateModelVariantRequest {
   // ListPromptProfiles offers the variant's owner for model_family, and the model must be a checkpoint; otherwise
   // INVALID_ARGUMENT.
   optional string nsfw_prompt_profile = 14;
+  // Which kinds of request the variant's own weights serve (ModelVariant.weights_coverage). Absent or
+  // WEIGHTS_COVERAGE_UNSPECIFIED: the variant is read as its weights file is registered. Any other value must be listed
+  // in model_family's ModelFamilyExtension.weights_coverages, and the model must be a checkpoint; otherwise
+  // INVALID_ARGUMENT. A value other than WEIGHTS_COVERAGE_UNSPECIFIED is FAILED_PRECONDITION while the platform does
+  // not accept changes of this setting.
+  optional voplica.types.ai.common.WeightsCoverage weights_coverage = 15;
 }
 
 message CreateModelVariantResponse {
@@ -195,6 +202,20 @@ message UpdateModelVariantRequest {
   // model must be a checkpoint, or the request is INVALID_ARGUMENT. A request that changes model_family is refused
   // while the stored profile is not one the new family offers: send an empty nsfw_prompt_profile with it.
   optional string nsfw_prompt_profile = 18;
+  // Sets ModelVariant.weights_coverage. Absent leaves it unchanged; WEIGHTS_COVERAGE_UNSPECIFIED clears it (the variant
+  // is read as its weights file was registered); any other value must be listed in the family's
+  // ModelFamilyExtension.weights_coverages (the family this request sets, when it sets one) and the model must be a
+  // checkpoint, or the request is INVALID_ARGUMENT. When the value - or, for WEIGHTS_COVERAGE_UNSPECIFIED, the file's
+  // registration - names another checkpoint than the one the variant's files were last checked as, the variant becomes
+  // UNVERIFIED, stops being usable for generation and for training, and its files are checked again automatically; the
+  // response carries the variant in that state, and a check that passes publishes an unpublished variant of a model
+  // that publishes its verified variants. Such a request is FAILED_PRECONDITION while the variant's files are being
+  // checked, and when the last such change of a verified variant was made less than the platform's re-check interval
+  // ago. Any request that would change the stored value is FAILED_PRECONDITION while the platform does not accept
+  // changes of this setting, and - unless an administrator makes it - for a variant the platform's automatic model
+  // selection uses. A request that changes model_family is refused while the stored value does not suit the new family:
+  // send WEIGHTS_COVERAGE_UNSPECIFIED with it.
+  optional voplica.types.ai.common.WeightsCoverage weights_coverage = 19;
 }
 
 message UpdateModelVariantResponse {

@@ -1,0 +1,33 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.types.ai.common;
+option java_multiple_files = true;
+option java_package = "com.voplica.types.ai.common";
+option go_package = "voplica.com/types/ai/common";
+option csharp_namespace = "Voplica.Types.Ai.Common";
+
+// Which kinds of request a checkpoint variant's own weights serve, in a model family whose weights are published as
+// separate checkpoints for separate kinds of request. MiniMax H3 is such a family: one checkpoint serves text-only
+// requests and requests with a start or an end frame; another serves requests with references (pictures, videos,
+// voices). A variant that holds one weights file holds one of the two or a hybrid merge of both, and the platform's
+// base model of the family renders what the variant's own weights do not serve. The variant's owner or an
+// administrator sets the value; a variant may choose only a value its model family lists in
+// ModelFamilyExtension.weights_coverages. A variant that holds the whole model is not read by this setting. Values may
+// be added; a reader that does not know a value treats it as WEIGHTS_COVERAGE_UNSPECIFIED. Compare values by name.
+enum WeightsCoverage {
+  // Nobody chose: the variant is read as its weights file was registered when it was uploaded or imported.
+  WEIGHTS_COVERAGE_UNSPECIFIED = 0;
+  // The file is the checkpoint for text-only requests and requests with a start or an end frame.
+  WEIGHTS_COVERAGE_FIRST_LAST_FRAME = 1;
+  // The file is the checkpoint for requests with references.
+  WEIGHTS_COVERAGE_REFERENCE = 2;
+  // A hybrid merge whose checkpoint is the first / last frame one: its weights serve every kind of request.
+  WEIGHTS_COVERAGE_HYBRID_FIRST_LAST_FRAME = 3;
+  // A hybrid merge whose checkpoint is the reference one: its weights serve every kind of request.
+  WEIGHTS_COVERAGE_HYBRID_REFERENCE = 4;
+}

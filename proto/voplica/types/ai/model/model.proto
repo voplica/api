@@ -15,6 +15,7 @@ import "voplica/types/ai/common/model_type.proto";
 import "voplica/types/ai/common/model_family_type.proto";
 import "voplica/types/ai/common/inference_strategy.proto";
 import "voplica/types/ai/common/lora_usage_strategy.proto";
+import "voplica/types/ai/common/weights_coverage.proto";
 import "voplica/types/ai/common/controlnet_type.proto";
 import "voplica/types/base/visibility.proto";
 import "voplica/types/base/publish_status.proto";
@@ -194,6 +195,13 @@ message ModelVariant {
   // for NSFW requests, whatever prompt_profile holds: the two are chosen independently. Profiles are published,
   // selected and retired as prompt_profile describes.
   string nsfw_prompt_profile = 29;
+  // Which kinds of request this variant's own weights serve (WeightsCoverage), set by its owner or an administrator to a
+  // value its model family lists in ModelFamilyExtension.weights_coverages. WEIGHTS_COVERAGE_UNSPECIFIED - what a variant
+  // reads unless its owner chose otherwise - means the variant is read as its weights file was registered. A value that
+  // names another checkpoint than the one the variant's files were last checked as makes the variant unverified until the
+  // platform has checked its files again, which starts automatically; a value that only adds or removes "hybrid" acts on
+  // the next generation and checks nothing. Independent of sampling_regime, inference_strategy and lora_usage_strategy.
+  voplica.types.ai.common.WeightsCoverage weights_coverage = 30;
   optional string creator_id = 23;
   reserved 16 to 22;
   uint64 likes_count = 31;

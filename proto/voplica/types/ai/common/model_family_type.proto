@@ -15,6 +15,7 @@ import "voplica/types/ai/common/generation_mode.proto";
 import "voplica/types/ai/common/inference_mode.proto";
 import "voplica/types/ai/common/inference_strategy.proto";
 import "voplica/types/ai/common/lora_usage_strategy.proto";
+import "voplica/types/ai/common/weights_coverage.proto";
 import "google/protobuf/descriptor.proto";
 extend google.protobuf.EnumValueOptions {
   optional ModelFamilyExtension model_family_extension = 50141;
@@ -49,6 +50,9 @@ message ModelFamilyExtension {
   // The LoRA usage strategies a checkpoint variant of this family may choose (ModelVariant.lora_usage_strategy),
   // besides LORA_USAGE_STRATEGY_UNSPECIFIED, which every family accepts. Empty: the family applies LoRAs one way only.
   repeated LoraUsageStrategy lora_usage_strategies = 17;
+  // The values of WeightsCoverage a checkpoint variant of this family may choose (ModelVariant.weights_coverage), besides
+  // WEIGHTS_COVERAGE_UNSPECIFIED, which every family accepts. Empty: a variant of the family holds one whole model.
+  repeated WeightsCoverage weights_coverages = 18;
 }
 
 enum ModelFamily {
@@ -78,7 +82,7 @@ enum ModelFamily {
   // MiniMax H3: video family with reference conditioning. The FIRST family to declare
   // V2V — its references channel takes whole videos (frames + fps + their own soundtrack)
   // as semantic conditioning rather than as a restyle source with bound geometry.
-  MINIMAX_H3 = 14 [(model_family_extension) = { label: "MiniMax H3", possible_outputs: [VIDEO_FILE], lora_compatibility: [MINIMAX_H3], generation_modes: [T2V, I2V, V2V], component_slots: ["transformer", "transformer_ref", "text_encoder", "vae", "audio_vae"], gguf_single_file: True, video_part_refine: True, inference_modes: [FAST, BALANCED, ORIGINAL], inference_strategies: [INFERENCE_STRATEGY_SINGLE_PASS, INFERENCE_STRATEGY_TWO_PASS], additive_tokenizer: False, lora_usage_strategies: [LORA_USAGE_STRATEGY_AS_TRAINED, LORA_USAGE_STRATEGY_MLP_ONLY, LORA_USAGE_STRATEGY_MLP_ONLY_LOW_RANK] }];
+  MINIMAX_H3 = 14 [(model_family_extension) = { label: "MiniMax H3", possible_outputs: [VIDEO_FILE], lora_compatibility: [MINIMAX_H3], generation_modes: [T2V, I2V, V2V], component_slots: ["transformer", "transformer_ref", "text_encoder", "vae", "audio_vae"], gguf_single_file: True, video_part_refine: True, inference_modes: [FAST, BALANCED, ORIGINAL], inference_strategies: [INFERENCE_STRATEGY_SINGLE_PASS, INFERENCE_STRATEGY_TWO_PASS], additive_tokenizer: False, lora_usage_strategies: [LORA_USAGE_STRATEGY_AS_TRAINED, LORA_USAGE_STRATEGY_MLP_ONLY, LORA_USAGE_STRATEGY_MLP_ONLY_LOW_RANK], weights_coverages: [WEIGHTS_COVERAGE_FIRST_LAST_FRAME, WEIGHTS_COVERAGE_REFERENCE, WEIGHTS_COVERAGE_HYBRID_FIRST_LAST_FRAME, WEIGHTS_COVERAGE_HYBRID_REFERENCE] }];
   // MiniMax Music 3: the platform's FIRST `possible_outputs: [AUDIO_FILE]` family, and the
   // only consumer of the new T2A mode — a prompt (plus optional lyrics) renders a music
   // track. No LoRA compatibility is declared: nothing trains adapters for this family today,
@@ -91,8 +95,8 @@ enum ModelFamily {
   QWEN_IMAGE_2512 = 19 [(model_family_extension) = { label: "QWEN_IMAGE_2512", possible_outputs: [IMAGE_FILE], lora_compatibility: [QWEN_IMAGE_2512, QWEN_IMAGE_EDIT_2511], controlnet: False, differential_diffusion: False, generation_modes: [T2I, I2I_INPAINT], component_slots: ["transformer", "vae", "text_encoder"], gguf_single_file: True, inference_modes: [BALANCED, ORIGINAL] }];
   FLUX_2_KLEIN_BASE_9B = 20 [(model_family_extension) = { label: "FLUX_2_KLEIN_BASE_9B", possible_outputs: [IMAGE_FILE], lora_compatibility: [FLUX_2_KLEIN_9B, FLUX_2_KLEIN_BASE_9B], controlnet: False, differential_diffusion: True, generation_modes: [T2I, I2I_INPAINT, I2I_EDIT], reference_images: True, reference_images_on_inpaint: True, component_slots: ["transformer", "vae", "text_encoder"], gguf_single_file: True, inference_modes: [BALANCED] }];
   QWEN_IMAGE_2_1 = 21 [(model_family_extension) = { label: "QWEN_IMAGE_2_1", possible_outputs: [IMAGE_FILE], lora_compatibility: [QWEN_IMAGE_2_1], controlnet: False, differential_diffusion: False, generation_modes: [T2I, I2I_INPAINT, I2I_EDIT], reference_images: True, reference_images_on_inpaint: True, component_slots: ["transformer", "vae", "text_encoder"], gguf_single_file: True, inference_modes: [BALANCED] }];
-  WAN_3_0 = 22 [(model_family_extension) = { label: "WAN 3.0", possible_outputs: [VIDEO_FILE], generation_modes: [T2V, I2V], hosted: False, third_party: True }];
-  WAN_3_0_PRIME = 23 [(model_family_extension) = { label: "WAN 3.0 Prime", possible_outputs: [VIDEO_FILE], generation_modes: [T2V, I2V], hosted: False, third_party: True }];
+  WAN_3_0 = 22 [(model_family_extension) = { label: "WAN 3.0", possible_outputs: [VIDEO_FILE], generation_modes: [T2V, I2V, V2V], hosted: False, third_party: True }];
+  WAN_3_0_PRIME = 23 [(model_family_extension) = { label: "WAN 3.0 Prime", possible_outputs: [VIDEO_FILE], generation_modes: [T2V, I2V, V2V], hosted: False, third_party: True }];
   FLUX_3_KLEIN = 24 [(model_family_extension) = { label: "FLUX_3_KLEIN", possible_outputs: [IMAGE_FILE], lora_compatibility: [FLUX_3_KLEIN, FLUX_3_KLEIN_BASE], controlnet: False, differential_diffusion: False, generation_modes: [T2I, I2I_EDIT], reference_images: True, component_slots: ["transformer", "vae", "text_encoder"], gguf_single_file: True, inference_modes: [BALANCED, FAST] }];
   FLUX_3_KLEIN_BASE = 25 [(model_family_extension) = { label: "FLUX_3_KLEIN_BASE", possible_outputs: [IMAGE_FILE], lora_compatibility: [FLUX_3_KLEIN, FLUX_3_KLEIN_BASE], controlnet: False, differential_diffusion: False, generation_modes: [T2I, I2I_EDIT], reference_images: True, component_slots: ["transformer", "vae", "text_encoder"], gguf_single_file: True, inference_modes: [BALANCED] }];
   // Nano Banana 2.1 (Google's displayName for `gemini-nano-banana-2.1`): the update that replaces NANO_BANANA_2 - same
@@ -106,4 +110,25 @@ enum ModelFamily {
   // 6 sampling steps, with no guidance and no negative prompt. A request for a smaller picture is generated at about
   // 4 megapixels and delivered at the size asked for.
   MINIMAX_H3_IMAGE = 27 [(model_family_extension) = { label: "MINIMAX_H3_IMAGE", possible_outputs: [IMAGE_FILE], controlnet: False, differential_diffusion: False, generation_modes: [T2I, I2I_INPAINT, I2I_EDIT], reference_images: True, reference_images_on_inpaint: True, component_slots: ["transformer", "vae", "text_encoder"], inference_modes: [BALANCED] }];
+  // ElevenLabs v4: provider-served text-to-speech.
+  ELEVENLABS_V4 = 28 [(model_family_extension) = { label: "ELEVENLABS_V4", possible_outputs: [AUDIO_FILE], generation_modes: [TTS], hosted: False, third_party: True }];
+  // ElevenLabs v4 Turbo: provider-served text-to-speech, the faster and cheaper model of the same generation.
+  ELEVENLABS_V4_TURBO = 29 [(model_family_extension) = { label: "ELEVENLABS_V4_TURBO", possible_outputs: [AUDIO_FILE], generation_modes: [TTS], hosted: False, third_party: True }];
+  // Anima: CircleStone Labs' text-to-image model for anime and illustration, with a fast Turbo version.
+  ANIMA = 30 [(model_family_extension) = { label: "ANIMA", possible_outputs: [IMAGE_FILE], lora_compatibility: [ANIMA], controlnet: False, differential_diffusion: False, generation_modes: [T2I], component_slots: ["transformer", "text_conditioner", "text_encoder", "vae"], inference_modes: [BALANCED] }];
+  // HappyWan: a video model - text or pictures to video, with picture, video and audio references, up to 45 seconds.
+  HAPPYWAN = 31 [(model_family_extension) = { label: "HappyWan", possible_outputs: [VIDEO_FILE], generation_modes: [T2V, I2V, V2V], hosted: False, third_party: True }];
+  // HappyWan Prime: the faster version of HappyWan, with the same capabilities.
+  HAPPYWAN_PRIME = 32 [(model_family_extension) = { label: "HappyWan Prime", possible_outputs: [VIDEO_FILE], generation_modes: [T2V, I2V, V2V], hosted: False, third_party: True }];
+  // Seedream 5.5: a provider-served image model - text to image, and editing with up to 10 reference pictures.
+  SEEDREAM_5_5 = 33 [(model_family_extension) = { label: "SEEDREAM_5_5", possible_outputs: [IMAGE_FILE], generation_modes: [T2I, I2I_EDIT], reference_images: True, hosted: False, third_party: True }];
+  // Seed Audio 1.5: a provider-served speech model - speech from a text that describes the voice and the delivery.
+  SEED_AUDIO_1_5 = 34 [(model_family_extension) = { label: "SEED_AUDIO_1_5", possible_outputs: [AUDIO_FILE], generation_modes: [TTS], hosted: False, third_party: True }];
+  // Nano Banana 3 (Google's displayName for `gemini-nano-banana-3`): an image generation and editing model offered
+  // beside Nano Banana 2.1 and Nano Banana Pro - same third-party lane, same modes and reference images as Nano Banana
+  // 2.1. It renders 1K, 2K and 4K images here (its 8K size is not offered yet): there is no 0.5K (512 px) tier, so 1K
+  // is the smallest size it offers and a smaller request is served at 1K.
+  NANO_BANANA_3 = 35 [(model_family_extension) = { label: "Nano Banana 3", possible_outputs: [IMAGE_FILE], generation_modes: [T2I, I2I_EDIT], reference_images: True, hosted: False, third_party: True }];
+  // Ideogram 4.6: Ideogram's open-weights picture model - makes a picture from a text and edits pictures from an instruction and reference pictures.
+  IDEOGRAM_4_6 = 36 [(model_family_extension) = { label: "IDEOGRAM_4_6", possible_outputs: [IMAGE_FILE], lora_compatibility: [IDEOGRAM_4_6], controlnet: False, differential_diffusion: False, generation_modes: [T2I, I2I_EDIT], reference_images: True, component_slots: ["transformer", "vae", "text_encoder"], inference_modes: [BALANCED] }];
 }

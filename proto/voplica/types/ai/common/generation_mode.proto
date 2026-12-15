@@ -25,4 +25,7 @@ enum GenerationMode {
   // Text-to-audio: a prompt (plus optional lyrics) renders a music / audio track.
   // The first audio-producing mode on the platform (MiniMax Music 3).
   T2A = 40;
+  // Text-to-speech: a text is spoken in a chosen voice. Declared by the provider-served speech
+  // families; the self-hosted speech path names no mode.
+  TTS = 41;
 }

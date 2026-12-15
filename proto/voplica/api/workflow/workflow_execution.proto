@@ -32,6 +32,7 @@ message ExecuteWorkflowRequest {
   voplica.types.workflow.common.WorkflowContentPublishPolicy content_publish_policy = 5;
   reserved 6;
   voplica.types.workflow.WorkflowPrivacyMode privacy_mode = 7;
+  reserved 8;
   // Optional: dry run mode (validate but don't execute)
   bool dry_run = 100;
 }

@@ -168,6 +168,8 @@ message WorkflowStepExecContext {
   reserved 16;
   reserved 17;
   reserved 18;
+  reserved 19;
+  reserved 20;
 }
 
 message WorkflowBillingInfoContext {

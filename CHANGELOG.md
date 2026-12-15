@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.15.0 (2026-12-15)
+
+buf breaking against 1.13.0: none.
+
+- Added enums: `voplica.types.ai.common.WeightsCoverage`.
+- Added fields: `voplica.api.ai.model.CreateModelVariantRequest.weights_coverage` (15), `voplica.api.ai.model.ImportModelVariantFilesRequest.weights_coverage` (5), `voplica.api.ai.model.UpdateModelVariantRequest.weights_coverage` (19), `voplica.types.ai.common.ModelFamilyExtension.weights_coverages` (18), `voplica.types.ai.model.ImportVersionSelection.weights_coverage` (11), `voplica.types.ai.model.ModelVariant.weights_coverage` (30).
+- Added enum values: `voplica.types.ai.common.GenerationMode.TTS` (41), `voplica.types.ai.common.ModelFamily.ANIMA` (30), `voplica.types.ai.common.ModelFamily.ELEVENLABS_V4` (28), `voplica.types.ai.common.ModelFamily.ELEVENLABS_V4_TURBO` (29), `voplica.types.ai.common.ModelFamily.HAPPYWAN` (31), `voplica.types.ai.common.ModelFamily.HAPPYWAN_PRIME` (32), `voplica.types.ai.common.ModelFamily.IDEOGRAM_4_6` (36), `voplica.types.ai.common.ModelFamily.NANO_BANANA_3` (35), `voplica.types.ai.common.ModelFamily.SEEDREAM_5_5` (33), `voplica.types.ai.common.ModelFamily.SEED_AUDIO_1_5` (34), `voplica.types.ai.common.WeightsCoverage.WEIGHTS_COVERAGE_FIRST_LAST_FRAME` (1), `voplica.types.ai.common.WeightsCoverage.WEIGHTS_COVERAGE_HYBRID_FIRST_LAST_FRAME` (3), `voplica.types.ai.common.WeightsCoverage.WEIGHTS_COVERAGE_HYBRID_REFERENCE` (4), `voplica.types.ai.common.WeightsCoverage.WEIGHTS_COVERAGE_REFERENCE` (2), `voplica.types.ai.common.WeightsCoverage.WEIGHTS_COVERAGE_UNSPECIFIED` (0).
+- Changed enum values: `voplica.types.ai.common.ModelFamily.MINIMAX_H3` (14): options changed; `voplica.types.ai.common.ModelFamily.WAN_3_0` (22): options changed; `voplica.types.ai.common.ModelFamily.WAN_3_0_PRIME` (23): options changed.
+
 ## 1.13.0 (2026-11-20)
 
 buf breaking against 1.5.0: none.

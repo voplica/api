@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Voplica API
-  version: "1.13.0"
+  version: "1.15.0"
   description: |-
     Every unary RPC an API key may call, as plain JSON: POST the request message in its standard protobuf JSON form
     to /<package.Service>/<Method> with `Content-Type: application/json`; the response comes back the same way.
@@ -3803,6 +3803,17 @@ components:
              "default": the family's default for NSFW requests, whatever prompt_profile says. Any other value must be a key
              ListPromptProfiles offers the variant's owner for model_family, and the model must be a checkpoint; otherwise
              INVALID_ARGUMENT.
+        weightsCoverage:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsCoverage'
+            - type: "null"
+          title: weights_coverage
+          description: |-
+            Which kinds of request the variant's own weights serve (ModelVariant.weights_coverage). Absent or
+             WEIGHTS_COVERAGE_UNSPECIFIED: the variant is read as its weights file is registered. Any other value must be listed
+             in model_family's ModelFamilyExtension.weights_coverages, and the model must be a checkpoint; otherwise
+             INVALID_ARGUMENT. A value other than WEIGHTS_COVERAGE_UNSPECIFIED is FAILED_PRECONDITION while the platform does
+             not accept changes of this setting.
       title: CreateModelVariantRequest
       additionalProperties: false
     voplica.api.ai.model.CreateModelVariantResponse:
@@ -4237,6 +4248,16 @@ components:
             - string
             - "null"
           title: idempotency_key
+        weightsCoverage:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsCoverage'
+            - type: "null"
+          title: weights_coverage
+          description: |-
+            Which checkpoint the imported weights file is, checked as UpdateModelVariantRequest.weights_coverage checks it. The
+             selection must name a weights file, which is registered as the checkpoint the value names; the variant's stored
+             value becomes the value when it is a hybrid value and WEIGHTS_COVERAGE_UNSPECIFIED otherwise. Absent: the variant's
+             value is left as it is and the file is registered by its name, as before.
       title: ImportModelVariantFilesRequest
       additionalProperties: false
     voplica.api.ai.model.ImportModelVariantFilesResponse:
@@ -4959,6 +4980,25 @@ components:
              ListPromptProfiles offers the variant's owner for the family (the one this request sets, when it sets one) and the
              model must be a checkpoint, or the request is INVALID_ARGUMENT. A request that changes model_family is refused
              while the stored profile is not one the new family offers: send an empty nsfw_prompt_profile with it.
+        weightsCoverage:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsCoverage'
+            - type: "null"
+          title: weights_coverage
+          description: |-
+            Sets ModelVariant.weights_coverage. Absent leaves it unchanged; WEIGHTS_COVERAGE_UNSPECIFIED clears it (the variant
+             is read as its weights file was registered); any other value must be listed in the family's
+             ModelFamilyExtension.weights_coverages (the family this request sets, when it sets one) and the model must be a
+             checkpoint, or the request is INVALID_ARGUMENT. When the value - or, for WEIGHTS_COVERAGE_UNSPECIFIED, the file's
+             registration - names another checkpoint than the one the variant's files were last checked as, the variant becomes
+             UNVERIFIED, stops being usable for generation and for training, and its files are checked again automatically; the
+             response carries the variant in that state, and a check that passes publishes an unpublished variant of a model
+             that publishes its verified variants. Such a request is FAILED_PRECONDITION while the variant's files are being
+             checked, and when the last such change of a verified variant was made less than the platform's re-check interval
+             ago. Any request that would change the stored value is FAILED_PRECONDITION while the platform does not accept
+             changes of this setting, and - unless an administrator makes it - for a variant the platform's automatic model
+             selection uses. A request that changes model_family is refused while the stored value does not suit the new family:
+             send WEIGHTS_COVERAGE_UNSPECIFIED with it.
       title: UpdateModelVariantRequest
       additionalProperties: false
     voplica.api.ai.model.UpdateModelVariantResponse:
@@ -10598,6 +10638,15 @@ components:
         - FLUX_3_KLEIN_BASE
         - NANO_BANANA_2_1
         - MINIMAX_H3_IMAGE
+        - ELEVENLABS_V4
+        - ELEVENLABS_V4_TURBO
+        - ANIMA
+        - HAPPYWAN
+        - HAPPYWAN_PRIME
+        - SEEDREAM_5_5
+        - SEED_AUDIO_1_5
+        - NANO_BANANA_3
+        - IDEOGRAM_4_6
     voplica.types.ai.common.ModelFileRole:
       type: string
       title: ModelFileRole
@@ -10817,6 +10866,24 @@ components:
         How diffusion timesteps are sampled during training. Enum values are package-prefixed to
          avoid name collisions in the shared `voplica.types.ai.common` namespace (proto3 enum
          values are scoped to the enclosing package, not the enum).
+    voplica.types.ai.common.WeightsCoverage:
+      type: string
+      title: WeightsCoverage
+      enum:
+        - WEIGHTS_COVERAGE_UNSPECIFIED
+        - WEIGHTS_COVERAGE_FIRST_LAST_FRAME
+        - WEIGHTS_COVERAGE_REFERENCE
+        - WEIGHTS_COVERAGE_HYBRID_FIRST_LAST_FRAME
+        - WEIGHTS_COVERAGE_HYBRID_REFERENCE
+      description: |-
+        Which kinds of request a checkpoint variant's own weights serve, in a model family whose weights are published as
+         separate checkpoints for separate kinds of request. MiniMax H3 is such a family: one checkpoint serves text-only
+         requests and requests with a start or an end frame; another serves requests with references (pictures, videos,
+         voices). A variant that holds one weights file holds one of the two or a hybrid merge of both, and the platform's
+         base model of the family renders what the variant's own weights do not serve. The variant's owner or an
+         administrator sets the value; a variant may choose only a value its model family lists in
+         ModelFamilyExtension.weights_coverages. A variant that holds the whole model is not read by this setting. Values may
+         be added; a reader that does not know a value treats it as WEIGHTS_COVERAGE_UNSPECIFIED. Compare values by name.
     voplica.types.ai.dataset.AudioDatasetPreparationRecipe:
       type: object
       properties:
@@ -14082,6 +14149,15 @@ components:
           description: |-
             As CreateModelVariantRequest.nsfw_prompt_profile (the profile for the variant's NSFW requests), checked like
              inference_strategy above.
+        weightsCoverage:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsCoverage'
+            - type: "null"
+          title: weights_coverage
+          description: |-
+            As CreateModelVariantRequest.weights_coverage, checked like inference_strategy above. The selection's weights file
+             is registered as the checkpoint the value names; the variant stores the value when it is a hybrid value. Absent:
+             the file is registered by its name, as before.
       title: ImportVersionSelection
       additionalProperties: false
     voplica.types.ai.model.LoraModelTypeMetadata:
@@ -14485,6 +14561,17 @@ components:
              profile its model family offers (ModelVariantService.ListPromptProfiles). Empty means the family's default profile
              for NSFW requests, whatever prompt_profile holds: the two are chosen independently. Profiles are published,
              selected and retired as prompt_profile describes.
+        weightsCoverage:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsCoverage'
+          title: weights_coverage
+          description: |-
+            Which kinds of request this variant's own weights serve (WeightsCoverage), set by its owner or an administrator to a
+             value its model family lists in ModelFamilyExtension.weights_coverages. WEIGHTS_COVERAGE_UNSPECIFIED - what a variant
+             reads unless its owner chose otherwise - means the variant is read as its weights file was registered. A value that
+             names another checkpoint than the one the variant's files were last checked as makes the variant unverified until the
+             platform has checked its files again, which starts automatically; a value that only adds or removes "hybrid" acts on
+             the next generation and checks nothing. Independent of sampling_regime, inference_strategy and lora_usage_strategy.
         creatorId:
           type:
             - string

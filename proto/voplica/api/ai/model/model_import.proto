@@ -13,6 +13,7 @@ option csharp_namespace = "Voplica.Api.Ai.Model";
 import "voplica/auth.proto";
 import "voplica/types/base/pagination.proto";
 import "voplica/types/ai/model/model_import.proto";
+import "voplica/types/ai/common/weights_coverage.proto";
 
 // Import Models / Model Variants / model files from Civitai and HuggingFace.
 service ModelImportService {
@@ -116,6 +117,11 @@ message ImportModelVariantFilesRequest {
   // Empty = the primary supported model file (Civitai) / the file named by the URI (HuggingFace).
   repeated string external_file_ids = 3;
   optional string idempotency_key = 4;
+  // Which checkpoint the imported weights file is, checked as UpdateModelVariantRequest.weights_coverage checks it. The
+  // selection must name a weights file, which is registered as the checkpoint the value names; the variant's stored
+  // value becomes the value when it is a hybrid value and WEIGHTS_COVERAGE_UNSPECIFIED otherwise. Absent: the variant's
+  // value is left as it is and the file is registered by its name, as before.
+  optional voplica.types.ai.common.WeightsCoverage weights_coverage = 5;
 }
 
 message ImportModelVariantFilesResponse {
