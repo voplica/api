@@ -117,10 +117,11 @@ message ImportModelVariantFilesRequest {
   // Empty = the primary supported model file (Civitai) / the file named by the URI (HuggingFace).
   repeated string external_file_ids = 3;
   optional string idempotency_key = 4;
-  // Which checkpoint the imported weights file is, checked as UpdateModelVariantRequest.weights_coverage checks it. The
-  // selection must name a weights file, which is registered as the checkpoint the value names; the variant's stored
-  // value becomes the value when it is a hybrid value and WEIGHTS_COVERAGE_UNSPECIFIED otherwise. Absent: the variant's
-  // value is left as it is and the file is registered by its name, as before.
+  // Which checkpoint the imported weights file is, limited to the values UpdateModelVariantRequest.weights_coverage
+  // accepts for the variant. The selection must name a weights file, which is registered as the checkpoint the value
+  // names; the variant's stored value becomes the value when it is a hybrid value and WEIGHTS_COVERAGE_UNSPECIFIED
+  // otherwise. Absent: the variant's value is left as it is and the file is registered by its path and name, as
+  // ImportVersionSelection.weights_coverage describes.
   optional voplica.types.ai.common.WeightsCoverage weights_coverage = 5;
 }
 

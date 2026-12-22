@@ -31,3 +31,138 @@ enum WeightsCoverage {
   // A hybrid merge whose checkpoint is the reference one: its weights serve every kind of request.
   WEIGHTS_COVERAGE_HYBRID_REFERENCE = 4;
 }
+
+// Whose weights render a request: what the owner of a model variant chooses for a kind of request (see
+// WeightsRouting). Values may be added; a reader that does not know a value treats it as
+// WEIGHTS_SOURCE_UNSPECIFIED, and does not write such a routing back. Compare values by name.
+enum WeightsSource {
+  // Not reported, or not chosen. Never read it as "the model's own weights".
+  WEIGHTS_SOURCE_UNSPECIFIED = 0;
+  // The run's base model variant's own weights.
+  WEIGHTS_SOURCE_MODEL = 1;
+  // The platform's base model of that variant's family.
+  WEIGHTS_SOURCE_FAMILY_BASE = 2;
+  // Another model variant: the one WeightsRouting.other_variant_id names. A reader that does not know this value
+  // treats it as WEIGHTS_SOURCE_UNSPECIFIED; a JSON reader must parse with unknown fields ignored, or it refuses
+  // the message.
+  WEIGHTS_SOURCE_OTHER_VARIANT = 3;
+}
+
+// Per kind of request, whose weights render it for a checkpoint variant that holds one weights file: the variant's own
+// weights, the base model of its family, or another model variant (WEIGHTS_SOURCE_OTHER_VARIANT). A member left at
+// WEIGHTS_SOURCE_UNSPECIFIED is rendered as it was before this setting existed, by the variant's weights_coverage
+// alone: a first / last frame checkpoint renders text-only requests and requests with a start or an end frame itself; a
+// reference checkpoint renders requests with references and the later parts of a long video itself; a hybrid merge
+// renders every kind itself; the family's base model renders the rest - for a reference checkpoint that includes
+// text-only requests (except where the platform renders a variant's text-only requests on its own weights already), and
+// for a first / last frame checkpoint the later parts of a long video. WEIGHTS_SOURCE_MODEL is accepted only for a kind
+// the variant's own weights serve - text-only requests always; requests with a start or an end frame for a first / last
+// frame checkpoint; requests with references for a reference checkpoint; every kind for a hybrid merge - and stops
+// acting while the variant's weights_coverage no longer serves that kind. WEIGHTS_SOURCE_FAMILY_BASE is accepted for
+// every kind, for a variant the platform's base model stands behind: a variant registered on a base of its own
+// (based_on_model_variant_id) is refused it. At least one of text_only, keyframes, picture_references and
+// video_references must resolve to the variant's own weights. A request that carries references of several kinds is
+// rendered by the variant's own weights only when each of those kinds resolves to them. A call the base model renders
+// runs the base model's own recipe: the variant's sampling_regime, inference_strategy, sampling_steps, draft_size and
+// lora_usage_strategy do not act in it. A change acts on the next generation and checks nothing.
+// WEIGHTS_SOURCE_OTHER_VARIANT is accepted for every member, and only for the kinds the platform offers it for: the
+// request is rendered by the variant other_variant_id names, with that variant's own settings - its sampling_regime,
+// inference_strategy, sampling_steps, draft_size, lora_usage_strategy and prompt profiles - and the run stays this
+// variant's. It is accepted only when the variant other_variant_id names renders that kind itself - for later_parts:
+// requests with a reference video - whether or not this variant's own weights serve the kind, and acts only while the
+// named variant can render it and takes none of its files from another model that is not the base model: otherwise the
+// kind is rendered as if it were WEIGHTS_SOURCE_UNSPECIFIED. A variant that takes part of its files from another model
+// that is not the base model may be chosen; the choice is not used while that holds. A stored choice may act on no
+// request: where the other variant could not render a whole video of that kind (for keyframes it must render reference
+// videos itself too), and where either variant is a first / last frame file that is not a hybrid merge, registered on a
+// named base. A request that carries several kinds is rendered by the other variant only when no kind in it resolves to
+// the family's base model and the other variant renders every kind in it itself. A request is handed over whole or not
+// at all: only where the other variant would render the first part and every later part of the video, whatever its
+// length. A request whose later parts would fall to other weights is rendered as if the kind were
+// WEIGHTS_SOURCE_UNSPECIFIED. One video is never rendered by two variants. The other variant's own routing is never
+// followed, neither to a third variant nor to the family's base model. Whether one request is handed over is decided
+// per request; a request that is not is rendered as if the kind were WEIGHTS_SOURCE_UNSPECIFIED and is never refused
+// because of this choice - among others a request whose user may not run the other variant (an unpublished variant
+// serves its owner's own requests only), a request the platform cannot tell to be free of NSFW content when the other
+// variant's model is another model that prohibits NSFW usage, a request the other variant's own checks would refuse, a
+// later attempt of a job whose first attempt failed, and a request of one of the platform's own services.
+message WeightsRouting {
+  // A prompt alone, with or without a soundtrack the video follows.
+  WeightsSource text_only = 1;
+  // A start frame, an end frame or both, and no reference.
+  WeightsSource keyframes = 2;
+  // Reference pictures: a character or its look, a place picture, a style picture. A start or an end frame sent
+  // together with any reference counts as a reference picture: it conditions the video and is not pinned.
+  WeightsSource picture_references = 3;
+  // Reference videos: a style or an effect video, a video to edit, a video to continue. The later parts of a long video
+  // also count as one wherever the platform continues that video the older way - by telling each next call to continue
+  // the previous part's last frames as a video. Set to WEIGHTS_SOURCE_OTHER_VARIANT it moves no later part of a video
+  // this variant starts itself. A first / last frame checkpoint that is not a hybrid merge needs it, or later_parts,
+  // set to WEIGHTS_SOURCE_OTHER_VARIANT beside keyframes: otherwise a video that starts from a start or an end frame is
+  // not handed over.
+  WeightsSource video_references = 4;
+  // A voice or another sound reference beside a reference picture or video. WEIGHTS_SOURCE_FAMILY_BASE: every request
+  // that uses one is rendered by the family's base model. A voice with nothing visual beside it, or beside a soundtrack
+  // the video follows, is not used by any model of the family.
+  WeightsSource voice_references = 5;
+  // The parts after the first of a video longer than the model renders in one call, when the video starts from text or
+  // from a start or an end frame. WEIGHTS_SOURCE_UNSPECIFIED: the family's base model for a first / last frame
+  // checkpoint that is not a hybrid merge, the variant's own weights otherwise. WEIGHTS_SOURCE_MODEL: the variant's own
+  // weights wherever they can continue the first part, the family's base model otherwise; for a first / last frame
+  // checkpoint that is not a hybrid merge it is accepted only where the platform offers it.
+  // WEIGHTS_SOURCE_OTHER_VARIANT: moves no later part by itself; it counts only for a video whose first part the other
+  // variant renders too. A long video that starts with references is rendered throughout by the weights that rendered
+  // its first part, whatever this member says - the other variant's, where that variant renders the first part - except
+  // where the platform continues it the older way (see video_references). A run's output says which weights rendered
+  // each part.
+  WeightsSource later_parts = 6;
+  // The one other model variant every member set to WEIGHTS_SOURCE_OTHER_VARIANT names: a checkpoint variant the
+  // platform accepts for it. Read only while such a member is set; a member set to WEIGHTS_SOURCE_OTHER_VARIANT
+  // without it does nothing. Served only to this variant's owner and to an administrator, and only while the
+  // platform accepts the variant it names, and uses it, as this variant's other variant (see other_variant_hold);
+  // to every other caller of the API it is served empty.
+  string other_variant_id = 8;
+  // Set by the platform only, and only on a variant served to its owner or an administrator: the variant the owner
+  // chose, while the platform does not accept it, or does not use it, as this variant's other variant. other_variant_id
+  // is then served empty, so the choice does nothing for any reader; this member lets the owner's page name the choice
+  // and say why. Ignored on a request: to keep a held choice when the routing is written again, send its variant_id as
+  // other_variant_id.
+  WeightsRoutingOtherVariantHold other_variant_hold = 9;
+}
+
+// A choice of another model variant (WeightsRouting.other_variant_id) that the platform does not accept, or does not
+// use, as served to the choosing variant's owner or an administrator (WeightsRouting.other_variant_hold).
+message WeightsRoutingOtherVariantHold {
+  // The stored choice.
+  string variant_id = 1;
+  WeightsRoutingOtherVariantReason reason = 2;
+}
+
+// Why the platform does not accept a variant as another variant's renderer, or does not use a stored choice of it.
+// Values may be added; a reader that does not know a value treats it as
+// WEIGHTS_ROUTING_OTHER_VARIANT_REASON_UNSPECIFIED.
+enum WeightsRoutingOtherVariantReason {
+  // Not said: also the variant itself, a variant of another family, or one of a model that is not a checkpoint.
+  WEIGHTS_ROUTING_OTHER_VARIANT_REASON_UNSPECIFIED = 0;
+  // The id names no variant.
+  WEIGHTS_ROUTING_OTHER_VARIANT_GONE = 1;
+  // Another owner's, and not public and published.
+  WEIGHTS_ROUTING_OTHER_VARIANT_NOT_PUBLIC = 2;
+  // Another owner's, and its revenue sharing is on.
+  WEIGHTS_ROUTING_OTHER_VARIANT_REVENUE_SHARING = 3;
+  // Another model's: one model is marked NSFW, the other prohibits NSFW usage.
+  WEIGHTS_ROUTING_OTHER_VARIANT_NSFW_NOT_COMPATIBLE = 4;
+  // Another owner's, while the platform accepts no other owner's variant.
+  WEIGHTS_ROUTING_OTHER_VARIANT_OTHER_OWNERS_OFF = 5;
+  // Hold only: the choice is not used while the chosen variant takes part of its files from another model that is not
+  // the base model. Never the reason of an other_variant_check - such a variant may be chosen.
+  WEIGHTS_ROUTING_OTHER_VARIANT_NEEDS_ANOTHER_MODEL = 6;
+}
+
+// The platform's answer to whether a variant may be chosen as another variant's renderer
+// (ModelVariantWithParentModel.other_variant_check).
+message WeightsRoutingOtherVariantCheck {
+  bool may_be_chosen = 1;
+  // Why, when may_be_chosen is false.
+  WeightsRoutingOtherVariantReason reason = 2;
+}

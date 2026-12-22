@@ -30,7 +30,7 @@ enum MediaReferenceRole {
   FRAME_AT = 3;
   // Image: a pre-composed identity reference sheet (character face + turnaround panels,
   // props, locations) consumed by reference/in-context conditioning (e.g. the LTX-2.3
-  // Ingredients IC-LoRA). The sheet is used as an identity reference — NOT a start frame.
+  // Ingredients IC-LoRA). The sheet is used as an identity reference - NOT a start frame.
   IDENTITY_SHEET = 10;
   // Image(s): raw identity references of ONE subject; the backend composes a reference
   // sheet from all IDENTITY_IMAGES that share the same `subject_binding`.
@@ -72,6 +72,12 @@ enum MediaReferenceRole {
   // sparks - plays across the render on the clip's own timing; its people, objects, setting, framing, text, logos
   // and sound do not transfer. Every other rule is STYLE_VIDEO's.
   EFFECT_VIDEO = 44;
+  // Video: an INSPIRATION for a new generation. The platform watches the clip (only the first part of a long one)
+  // and plans a new video like it, with the request's own cast, places and words. It needs prompt enhancement.
+  // Without it the clip is not used: a request that also has a prompt or a reference of its own is rendered without
+  // the clip, with an INSPIRATION_NEEDS_ENHANCEMENT warning; a request that has only the clip fails before anything
+  // is rendered.
+  INSPIRATION_VIDEO = 45;
   // Audio: the output's soundtrack IS this audio, held exactly, and the picture follows it (lip sync, rhythm). The
   // delivered audio is the original decoded waveform, never a model's re-synthesis. MiniMax H3 holds it on every
   // chunk; the LTX-2 families take it as their driving audio, WAN S2V as its driving speech. The reference's

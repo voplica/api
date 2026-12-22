@@ -142,11 +142,11 @@ message WorkflowPricing {
   // This is not the final price, but an average hint on what it might usually cost.
   // The final pricing is calculated after workflow is executed.
   // The hint may be automatically updated overtime after enough statistics accumulated.
-  // milli-credits (1/1000 credit). 1 credit = 1 cent.
+  // milli-credits (1/1000 credit).
   uint64 credits_pricing_hint_milli = 1;
   // This is the sum of all `initial_credits_reservation_milli` for all Steps used in the Workflow Variant.
   // That's the minimum amount of credits the user should have available to execute the Workflow.
-  // milli-credits (1/1000 credit). 1 credit = 1 cent.
+  // milli-credits (1/1000 credit).
   uint64 initial_credits_reservation_milli = 2;
 }
 

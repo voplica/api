@@ -17,7 +17,7 @@ option csharp_namespace = "Voplica.Types.Content";
 // created from step outputs). UPLOAD content was uploaded directly by the user
 // (e.g., content generated externally with Midjourney, ComfyUI, etc.).
 //
-// Denormalized on ContentPost for efficient filtering — avoids needing to
+// Denormalized on ContentPost for efficient filtering - avoids needing to
 // inspect the provenance.origin oneof for every query.
 enum ContentOriginType {
   CONTENT_ORIGIN_TYPE_UNSPECIFIED = 0;

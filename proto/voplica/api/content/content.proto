@@ -25,14 +25,14 @@ import "google/protobuf/empty.proto";
 // Create a Content record.
 //
 // Content can be created from two sources:
-// 1. workflow_source — from a workflow step output (for manual creation when the
+// 1. workflow_source - from a workflow step output (for manual creation when the
 //    ContentPublish node was not used, or when the user wants to create content from
 //    a different step/iteration than what was auto-published)
-// 2. upload_source — from a user upload (content generated externally)
+// 2. upload_source - from a user upload (content generated externally)
 //
 // Exactly one source must be set.
 message CreateContentRequest {
-  // The content source — exactly one must be set
+  // The content source - exactly one must be set
   oneof source {
     // Create content from a workflow step output
     WorkflowContentSource workflow_source = 1;
@@ -88,7 +88,7 @@ message ContentFieldsFetchingOptions {
   // If provided, the found file variant groups will be returned for the content's asset
   optional voplica.types.file.FilesRetriever asset_file_retriever = 1;
   // Owner-only: also return the content's raw source FileInfos (presigned) as
-  // `Content.source_files` — the pre-conversion originals. Silently ignored for
+  // `Content.source_files` - the pre-conversion originals. Silently ignored for
   // non-owner viewers. Intended for "watch it before the Asset is READY" UX.
   bool include_source_files = 2;
 }

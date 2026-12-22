@@ -227,7 +227,10 @@ message ImportVersionSelection {
   optional string nsfw_prompt_profile = 10;
   // As CreateModelVariantRequest.weights_coverage, checked like inference_strategy above. The selection's weights file
   // is registered as the checkpoint the value names; the variant stores the value when it is a hybrid value. Absent:
-  // the file is registered by its name, as before.
+  // the file is registered by its path and name - as the reference checkpoint when the nearest folder of its path that
+  // is named transformer or transformer_ref is transformer_ref, or, with no such folder, when its file name or the
+  // provider's version name holds ref, refs, ref2va, r2v or reference as a whole word; as the first / last frame
+  // checkpoint otherwise. The name of a Hugging Face repository is not read.
   optional voplica.types.ai.common.WeightsCoverage weights_coverage = 11;
 }
 

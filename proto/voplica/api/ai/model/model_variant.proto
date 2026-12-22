@@ -22,6 +22,7 @@ import "voplica/types/base/file_type.proto";
 import "voplica/types/ai/common/inference_strategy.proto";
 import "voplica/types/ai/common/lora_usage_strategy.proto";
 import "voplica/types/ai/common/weights_coverage.proto";
+import "voplica/types/ai/common/sampling_presets.proto";
 import "voplica/types/ai/model/prompt_profile.proto";
 
 message CreateModelVariantRequest {
@@ -126,6 +127,12 @@ message GetMultiModelVariantRequest {
   repeated string ids = 1;
   bool with_parent = 2;
   bool with_metadata = 3;
+  // The variant that wants to choose one of `ids` as its other variant (WeightsRouting.other_variant_id). Honoured only
+  // for a caller who may edit that variant; every answered pair then carries other_variant_check.
+  string other_variant_of = 4;
+  // True answers each pair with its parent model's metadata (ModelVariantWithParentModel.parent_model_metadata).
+  // Absent is false.
+  optional bool with_model_metadata = 5;
 }
 
 message ModelVariantWithParentModel {
@@ -134,6 +141,15 @@ message ModelVariantWithParentModel {
   optional voplica.types.ai.model.GenModelVariantMetadata model_variant_metadata = 3;
   // Populated only for the owner.
   optional bool revenue_share_eligible = 4;
+  // The platform's answer to who may be chosen (GetMultiModelVariantRequest.other_variant_of), and to nothing else: who
+  // owns the variant, whether it is public, its revenue sharing, the two models' NSFW settings; the variant itself, a
+  // variant of another family and one of a model that is not a checkpoint may not be chosen either. A variant that
+  // takes part of its files from another model that is not the base model may be chosen. Whether the variant renders a
+  // kind, whether its files passed their check and whether its inference is on are not part of it.
+  voplica.types.ai.common.WeightsRoutingOtherVariantCheck other_variant_check = 5;
+  // The parent model's metadata, as GetModelMetadata answers it to the same caller. Present only when
+  // GetMultiModelVariantRequest.with_model_metadata asks for it.
+  optional voplica.types.ai.model.GenModelMetadata parent_model_metadata = 6;
 }
 
 message GetMultiModelVariantResponse {
@@ -210,12 +226,59 @@ message UpdateModelVariantRequest {
   // UNVERIFIED, stops being usable for generation and for training, and its files are checked again automatically; the
   // response carries the variant in that state, and a check that passes publishes an unpublished variant of a model
   // that publishes its verified variants. Such a request is FAILED_PRECONDITION while the variant's files are being
-  // checked, and when the last such change of a verified variant was made less than the platform's re-check interval
-  // ago. Any request that would change the stored value is FAILED_PRECONDITION while the platform does not accept
-  // changes of this setting, and - unless an administrator makes it - for a variant the platform's automatic model
-  // selection uses. A request that changes model_family is refused while the stored value does not suit the new family:
+  // checked, and when two such changes of the variant were already made within the platform's re-check interval. Any
+  // request that would change the stored value is FAILED_PRECONDITION while the platform does not accept changes of
+  // this setting. A request that changes model_family is refused while the stored value does not suit the new family:
   // send WEIGHTS_COVERAGE_UNSPECIFIED with it.
   optional voplica.types.ai.common.WeightsCoverage weights_coverage = 19;
+  // Sets ModelVariant.weights_routing. Absent leaves it unchanged; a present message REPLACES all six members and
+  // other_variant_id, and an empty message clears them (every kind follows weights_coverage again); other_variant_hold
+  // is ignored. Every member must be a WeightsSource value the platform knows, any member other than
+  // WEIGHTS_SOURCE_UNSPECIFIED needs a checkpoint model whose family's ModelFamilyExtension.weights_routing is true -
+  // and WEIGHTS_SOURCE_OTHER_VARIANT one whose ModelFamilyExtension.weights_routing_other_variant is true - (the family
+  // this request sets, when it sets one), and a member set to WEIGHTS_SOURCE_OTHER_VARIANT needs other_variant_id, or
+  // the request is INVALID_ARGUMENT. A change of a member to or from WEIGHTS_SOURCE_MODEL or
+  // WEIGHTS_SOURCE_FAMILY_BASE, other than by an empty message, is FAILED_PRECONDITION while the platform does not
+  // accept changes of this setting; setting a member to WEIGHTS_SOURCE_OTHER_VARIANT has its own condition (below), and
+  // taking WEIGHTS_SOURCE_OTHER_VARIANT off a member - back to WEIGHTS_SOURCE_UNSPECIFIED - is refused by neither
+  // condition (replacing it with WEIGHTS_SOURCE_MODEL or WEIGHTS_SOURCE_FAMILY_BASE is a change to that value). Any
+  // other change than an empty message or the bare removal of WEIGHTS_SOURCE_OTHER_VARIANT is FAILED_PRECONDITION when
+  // the variant does not hold one transformer-only weights file; when a member is WEIGHTS_SOURCE_MODEL for a kind the
+  // variant's own weights do not serve, or that the platform does not offer yet (as weights_coverage reads after this
+  // request); when a member is WEIGHTS_SOURCE_FAMILY_BASE and the variant is registered on a base of its own; and when
+  // none of text_only, keyframes, picture_references and video_references would resolve to the variant's own weights (a
+  // member set to WEIGHTS_SOURCE_OTHER_VARIANT does not). A request that sets WEIGHTS_SOURCE_OTHER_VARIANT on a member
+  // that did not store it, or names another other_variant_id, is FAILED_PRECONDITION while the platform does not accept
+  // the choice of another variant, and when it newly sets it on a kind the platform does not offer it for yet (a stored
+  // one on such a kind keeps acting and may be kept or removed); and, for each member it newly sets to
+  // WEIGHTS_SOURCE_OTHER_VARIANT - for every such member when it names another other_variant_id - when the named
+  // variant is this variant; when it does not exist or the platform does not accept it for this variant (another
+  // owner's variant that is not public and published, or whose revenue sharing is on, or while the platform accepts no
+  // other owner's variant; a variant of another family; a model that is not a checkpoint); when one of the two models
+  // is marked NSFW and the other prohibits NSFW usage; when its files have not passed their check or its inference is
+  // off; and when it does not render that kind itself (for later_parts: requests with a reference video) - its own
+  // weights do not serve the kind, its own member for the kind is WEIGHTS_SOURCE_FAMILY_BASE or
+  // WEIGHTS_SOURCE_OTHER_VARIANT, or, for text_only, it is a reference checkpoint that is not a hybrid merge and does
+  // not set its own text_only to WEIGHTS_SOURCE_MODEL. Such a request is UNAVAILABLE when the named variant's files
+  // report cannot be read. A named variant that takes part of its files from another model that is not the base model
+  // is not refused: the choice is stored and is not used while that holds (WeightsRouting.other_variant_hold says so to
+  // the owner). A request that keeps the stored members at WEIGHTS_SOURCE_OTHER_VARIANT and the stored other_variant_id
+  // is not checked against the named variant again. A request that changes model_family is refused while the stored
+  // choices do not suit the new family: send an empty weights_routing with it. A request that changes weights_coverage
+  // is refused FAILED_PRECONDITION while the stored choices would then leave none of those four kinds on the variant's
+  // own weights, or hold a choice the platform does not offer for the new value: send the weights_routing change with
+  // it. Nothing is checked again.
+  voplica.types.ai.common.WeightsRouting weights_routing = 20;
+  // Sets ModelVariant.sampling_steps. Absent leaves it unchanged; SAMPLING_STEPS_UNSPECIFIED clears it, also while the
+  // platform does not accept changes of this setting; any other value must be listed in the family's
+  // ModelFamilyExtension.sampling_steps (the family this request sets, when it sets one) and the model must be a
+  // checkpoint, or the request is INVALID_ARGUMENT. A change to another value is FAILED_PRECONDITION while the platform
+  // does not accept changes of this setting. A request that changes model_family is refused while the stored value does
+  // not suit the new family: send SAMPLING_STEPS_UNSPECIFIED with it.
+  optional voplica.types.ai.common.SamplingSteps sampling_steps = 21;
+  // Sets ModelVariant.draft_size, as sampling_steps above, with ModelFamilyExtension.draft_sizes and
+  // DRAFT_SIZE_UNSPECIFIED.
+  optional voplica.types.ai.common.DraftSize draft_size = 22;
 }
 
 message UpdateModelVariantResponse {

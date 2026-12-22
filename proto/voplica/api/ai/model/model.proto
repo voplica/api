@@ -110,6 +110,10 @@ message UpdateModelRequest {
   optional ModelVariantSelectionStrategy default_model_variant = 10;
   // Patch semantics like every other field here; owner-scoped like every other field here.
   optional bool auto_publish = 11;
+  // The extra model's card (LoraModelTypeMetadata), for a LoRA model only. Present replaces the whole card; absent
+  // leaves it unchanged. Only this field writes the card: a model_type_metadata write never changes it while the
+  // model stays a LoRA.
+  optional voplica.types.ai.model.LoraModelTypeMetadata lora_card = 12;
 }
 
 message ModelVariantSelectionStrategy {
@@ -179,7 +183,7 @@ message ListModelsFilters {
   // Case-insensitive model NAME substring search ('%term%'), composed with every other filter above.
   // Server-side guards: blank after trim = no filter; 1 char after trim = INVALID_ARGUMENT (min 2 chars);
   // capped at 100 chars. When set, results are ordered by created_at (keyset) regardless of the
-  // requested trending/last-variant sort key — mirrors the Voices/Characters `query` relation semantics.
+  // requested trending/last-variant sort key - mirrors the Voices/Characters `query` relation semantics.
   optional string query = 15;
 }
 
@@ -216,6 +220,59 @@ message GetModelMetadataRequest {
 
 message GetModelMetadataResponse {
   voplica.types.ai.model.GenModelMetadata model_metadata = 1;
+}
+
+// One thing to look for.
+message ExtraModelSearchIntent {
+  // What to look for.
+  string text = 1;
+  // The kind of subject it is. UNSPECIFIED = any.
+  voplica.types.ai.common.SubjectCategory category = 2;
+}
+
+message ListExtraModelCandidatesRequest {
+  // The base model version the extra models must fit.
+  string base_model_variant_id = 1;
+  // What to look for; empty = by `categories` alone.
+  repeated ExtraModelSearchIntent intents = 2;
+  // The subject kinds to keep; empty = any.
+  repeated voplica.types.ai.common.SubjectCategory categories = 3;
+  // Whether NSFW models may be listed.
+  bool include_nsfw = 4;
+  // Keep only models whose owner allows NSFW use.
+  bool require_nsfw_use_allowed = 5;
+  // The plan the render runs under (what it may use).
+  voplica.types.subscription.StudioSubscriptionType subscription = 6;
+  // The most candidates to return; 0, or more than the service's configured limit, = that limit.
+  uint32 limit = 7;
+  // Versions never to list (already on the render, or refused before).
+  repeated string exclude_model_variant_ids = 8;
+}
+
+// One extra model Auto may consider: only public, published versions that Auto may pick.
+message ExtraModelCandidate {
+  string model_variant_id = 1;
+  string model_id = 2;
+  string name = 3;
+  // The card's `summary`.
+  string summary = 4;
+  voplica.types.ai.common.SubjectCategory category = 5;
+  repeated string trigger_words = 6;
+  // The model's card; absent members = the family's defaults.
+  voplica.types.ai.model.LoraModelTypeMetadata card = 7;
+  bool nsfw = 8;
+  bool allowed_for_nsfw_use = 9;
+  // How well it matches, higher first; comparable within one answer only.
+  float score = 10;
+}
+
+message ListExtraModelCandidatesResponse {
+  // Best first.
+  repeated ExtraModelCandidate candidates = 1;
+  // How the list was found (a token of the service: the search it ran). Informational.
+  string search_mode = 2;
+  // How many matches the filters removed. Informational.
+  uint32 filtered_count = 3;
 }
 
 service ModelService {
@@ -264,6 +321,14 @@ service ModelService {
     };
   }
   rpc ListModels (ListModelsRequest) returns (ListModelsResponse) {
+    option (auth) = {
+      auth_type: NOT_REQUIRED,
+      pat_allowed: true
+    };
+  }
+  // Lists the extra models (LoRAs) that fit a base model version: public, published versions whose owner lets the
+  // platform pick them automatically, at most one version of a model, the best match first.
+  rpc ListExtraModelCandidates (ListExtraModelCandidatesRequest) returns (ListExtraModelCandidatesResponse) {
     option (auth) = {
       auth_type: NOT_REQUIRED,
       pat_allowed: true

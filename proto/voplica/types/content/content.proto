@@ -24,10 +24,10 @@ import "voplica/types/content/provenance_display_level.proto";
 // be shared on the social feed.
 //
 // Content can be created in two ways:
-// 1. From a workflow execution — automatically registered when a step with
+// 1. From a workflow execution - automatically registered when a step with
 //    content_registration config completes, or manually created from step
 //    outputs via CreateContent.
-// 2. From a direct upload — user uploads content that was created externally
+// 2. From a direct upload - user uploads content that was created externally
 //    (e.g., with Midjourney, ComfyUI, or other tools).
 //
 // Each content item owns its files independently (via its own Asset). The provenance
@@ -111,7 +111,7 @@ message ContentMetadata {
 //
 // The provenance is split into:
 // - origin: where the content came from (workflow execution or user upload)
-// - params: generation parameters (models, prompt, seed — shared across both origins)
+// - params: generation parameters (models, prompt, seed - shared across both origins)
 //
 // For workflow content, the full step input/output parameters can be fetched via the
 // Workflow Execution API (GetWorkflowStepOutputs) as long as the execution data hasn't
@@ -169,7 +169,7 @@ message UploadOrigin {
 // using the standard data-linking system (WorkflowResolvableParamValue).
 // For uploaded content, the user can optionally provide these manually.
 //
-// All fields are optional — provenance captures what the author/user provides.
+// All fields are optional - provenance captures what the author/user provides.
 // Unknown or unavailable fields are left empty.
 message GenerationParams {
   // Base model variant IDs used for generation
@@ -195,6 +195,8 @@ message GenerationParams {
   // `seed` is never taken from original content.
   repeated string origin_file_ids = 7;
   repeated string look_ids = 8;
+  // The key of the film template a film was made with. Absent when none was used.
+  optional string template_key = 9;
 }
 
 message ContentAssetPreparationMetadata {

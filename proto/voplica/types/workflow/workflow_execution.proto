@@ -51,13 +51,41 @@ message WorkflowExecution {
   uint32 total_iterations = 15;
   // Total credits reserved at the start of the workflow execution.
   // For child workflows this is 0 because reservations are accounted in the root workflow.
-  // milli-credits (1/1000 credit). 1 credit = 1 cent.
+  // milli-credits (1/1000 credit).
   uint64 credits_reserved_milli = 16;
   uint64 credits_charged_milli = 17;
   // Selected content publish policy
   voplica.types.workflow.common.WorkflowContentPublishPolicy content_publish_policy = 18;
   uint64 credits_reversed_milli = 19;
   uint64 credits_net_charged_milli = 20;
+}
+
+// What a running run is doing right now, worked out when the run is read. Absent whenever it is not known: a client
+// then shows the run's status alone. Which codes a run reports depends on the model and on the step it is in; a run
+// may report none. New codes may be added; a client treats an unknown code like an absent state.
+message WorkflowRunLiveState {
+  WorkflowRunLiveStateCode code = 1;
+  // When this was last seen to be true, in milliseconds since the epoch (for a state reported by the company that
+  // runs the model: when that company last said so).
+  uint64 observed_at = 2;
+  // The part being worked on (from 1) and how many there are, when the work is made of several parts done one after
+  // another and the part is known. Both 0 otherwise.
+  uint32 part = 3;
+  uint32 parts = 4;
+}
+
+enum WorkflowRunLiveStateCode {
+  WORKFLOW_RUN_LIVE_STATE_CODE_UNSPECIFIED = 0;
+  WAITING_FOR_GPU = 1; // waiting for a free graphics card
+  PREPARING_MODEL = 2; // the model is being made ready on its card
+  RENDERING = 3; // being rendered on our graphics card
+  UPSCALING = 4;
+  REFINING = 5;
+  FINISHING = 6; // final passes after the render (smoothing, joining parts)
+  SAVING_RESULT = 7;
+  PROVIDER_WAITING_TO_SEND = 8; // not yet sent to the company that runs the model
+  PROVIDER_QUEUED = 9; // in that company's queue; it (with `part`: this part) has not started
+  PROVIDER_RENDERING = 10; // that company is making it
 }
 
 message WorkflowStepExecution {
@@ -80,7 +108,7 @@ message WorkflowStepExecution {
   // "REVERSAL_NOT_APPLIED:FAILED_PRECONDITION"). Absent while undecided.
   optional string charge_disposition_reason = 12;
   // REVERSED: what payments reversed for this step; WOULD_REVERSE: what it would have (never money returned);
-  // 0 otherwise. milli-credits (1/1000 credit). 1 credit = 1 cent.
+  // 0 otherwise. milli-credits (1/1000 credit).
   uint64 credits_reversed_milli = 13;
   reserved 14;
 }
@@ -106,7 +134,7 @@ message WorkflowStepUsageMetrics {
   uint64 output_bytes = 4;
   uint64 storage_read_bytes = 5;
   uint64 storage_write_bytes = 6;
-  // milli-credits (1/1000 credit). 1 credit = 1 cent.
+  // milli-credits (1/1000 credit).
   uint64 credits_cost_milli = 7;
 }
 

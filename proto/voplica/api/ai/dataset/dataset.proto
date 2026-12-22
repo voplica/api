@@ -178,7 +178,7 @@ message ListDatasetsFilters {
   // Case-insensitive dataset NAME substring search ('%term%'), composed with every other filter above.
   // Server-side guards: blank after trim = no filter; 1 char after trim = INVALID_ARGUMENT (min 2 chars);
   // capped at 100 chars. When set, results are ordered by created_at (keyset) regardless of the
-  // requested trending/last-file sort key — mirrors the Voices/Characters `query` relation semantics.
+  // requested trending/last-file sort key - mirrors the Voices/Characters `query` relation semantics.
   optional string query = 7;
 }
 

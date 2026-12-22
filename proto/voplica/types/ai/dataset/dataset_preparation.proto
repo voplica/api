@@ -445,7 +445,7 @@ message DatasetPreparation {
   string recipe_fingerprint = 4;
   voplica.types.base.AssetType asset_type = 5;
   string owner_id = 6;
-  // Optional user-assigned display name ("Anna — face+body v2"). Pure display metadata:
+  // Optional user-assigned display name ("Anna - face+body v2"). Pure display metadata:
   // mutable via `UpdateDatasetPreparationConfig`, settable at `PrepareDataset` time, and
   // NEVER part of any fingerprint or reuse key. UIs list preparations as `name (id)` and
   // fall back to the recipe name / fingerprint when unnamed.

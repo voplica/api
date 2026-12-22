@@ -57,6 +57,8 @@ message GetWorkflowExecutionResponse {
   map<string, voplica.types.base.NestedParamValue> workflow_output = 3;
   // Errors, warnings, and informational messages from the workflow execution.
   repeated voplica.types.workflow.WorkflowExecutionMessage messages = 4;
+  // What the run is doing right now. Absent whenever it is not known: a client then shows the run's status alone.
+  optional voplica.types.workflow.WorkflowRunLiveState live_state = 5;
 }
 
 message GetWorkflowStepExecutionsRequest {

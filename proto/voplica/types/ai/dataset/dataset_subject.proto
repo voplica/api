@@ -66,7 +66,7 @@ message DatasetSubject {
   repeated DatasetSubjectReference references = 8;
   reserved 9;
   string embedding_model_version = 10;
-  reserved 11; // was `cover_subject_instance_id` (string) — replaced by `short_preview` below.
+  reserved 11; // was `cover_subject_instance_id` (string) - replaced by `short_preview` below.
   uint64 instances_count = 12;
   // Distinct source assets containing at least one assigned instance.
   uint64 assets_count = 13;
@@ -160,7 +160,7 @@ message DatasetSubjectInstance {
   optional float quality_score = 16;
   reserved 17;
   string embedding_model_version = 18;
-  reserved 19; // was `preview_file` (FileInfo) — a preview is always a converted Asset now (`preview`).
+  reserved 19; // was `preview_file` (FileInfo) - a preview is always a converted Asset now (`preview`).
   // Current identity assignment. Empty while UNASSIGNED/USER_REJECTED.
   optional string subject_id = 20;
   SubjectAssignmentState assignment_state = 21;

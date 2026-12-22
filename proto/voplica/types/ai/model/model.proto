@@ -16,6 +16,7 @@ import "voplica/types/ai/common/model_family_type.proto";
 import "voplica/types/ai/common/inference_strategy.proto";
 import "voplica/types/ai/common/lora_usage_strategy.proto";
 import "voplica/types/ai/common/weights_coverage.proto";
+import "voplica/types/ai/common/sampling_presets.proto";
 import "voplica/types/ai/common/controlnet_type.proto";
 import "voplica/types/base/visibility.proto";
 import "voplica/types/base/publish_status.proto";
@@ -202,6 +203,22 @@ message ModelVariant {
   // platform has checked its files again, which starts automatically; a value that only adds or removes "hybrid" acts on
   // the next generation and checks nothing. Independent of sampling_regime, inference_strategy and lora_usage_strategy.
   voplica.types.ai.common.WeightsCoverage weights_coverage = 30;
+  // Per kind of request, whose weights render it (WeightsRouting): this variant's own, the base model of its family,
+  // or another model variant (WeightsRouting.other_variant_id - served only to this variant's owner and to an
+  // administrator; empty to every other caller of the API). Absent - what a variant reads unless its owner chose
+  // otherwise - means every kind follows weights_coverage. Set by the variant's owner or an administrator, for a
+  // variant that holds one weights file and whose model family's ModelFamilyExtension.weights_routing is true.
+  // Independent of sampling_regime, inference_strategy and lora_usage_strategy.
+  voplica.types.ai.common.WeightsRouting weights_routing = 35;
+  // How many steps this variant's own recipe runs while it is marked SAMPLING_REGIME_STEP_DISTILLED (SamplingSteps),
+  // set by its owner or an administrator to a value its model family lists in ModelFamilyExtension.sampling_steps.
+  // SAMPLING_STEPS_UNSPECIFIED means the platform's count for the family.
+  voplica.types.ai.common.SamplingSteps sampling_steps = 36;
+  // The size of the draft a two-pass run of this variant draws first (DraftSize), set by its owner or an
+  // administrator to a value its model family lists in ModelFamilyExtension.draft_sizes. DRAFT_SIZE_UNSPECIFIED
+  // means the platform's draft size for the family. Read only while this variant's own inference_strategy is
+  // INFERENCE_STRATEGY_TWO_PASS.
+  voplica.types.ai.common.DraftSize draft_size = 37;
   optional string creator_id = 23;
   reserved 16 to 22;
   uint64 likes_count = 31;
@@ -281,6 +298,9 @@ message GenModelVariantMetadata {
   // The training half: training is possible with these weights. ModelVariant.training_enabled = trainable AND the
   // family's platform training switch. Every viewer.
   bool trainable = 17;
+  // True when the platform's administrators keep this version, and with it every version of its model, out of
+  // automatic picks. Answered to the model's owner only.
+  optional bool automatic_selection_blocked = 18;
 }
 
 message GenModelTypeMetadata {
@@ -296,7 +316,52 @@ message GenModelTypeMetadata {
 message CheckpointModelTypeMetadata {
 }
 
+// An extra model's card: what its owner says about using it - its strengths, a sentence about it, example prompts,
+// and whether the platform may pick it automatically. What the card leaves out keeps the model family's default.
+// Written with UpdateModelRequest.lora_card.
 message LoraModelTypeMetadata {
+  // One sentence on what the model does, in the owner's words. ABSENT = none.
+  optional string summary = 1;
+  // The owner's default strength. ABSENT = the family's default.
+  optional float default_strength = 2;
+  // An optional usable range the model's owner recommends (`strength_min` to `strength_max`); it never changes a
+  // strength the user set. ABSENT = no recommendation.
+  optional float strength_min = 3;
+  optional float strength_max = 4;
+  // The owner's strengths per base version, per regime and per version of this model (see `ExtraModelStrengthRule` for the
+  // order they are applied in).
+  repeated ExtraModelStrengthRule strength_rules = 5;
+  // Example prompts in the owner's words.
+  repeated string example_prompts = 6;
+  // The owner's switch: true = Auto never picks this model. ABSENT or false = eligible.
+  optional bool automatic_selection_off = 7;
+}
+
+// One strength the owner recommends for a base model version, a regime or one version of the extra model. The first
+// match wins: the strength the request names; the character's; the owner's rule for this base model version; the
+// owner's rule for the render's regime; the owner's rule for this extra model version alone; the owner's
+// default_strength; the model family's default. An owner's strength of 0 is passed over for a model the user
+// chose, and keeps the platform from picking the model itself.
+message ExtraModelStrengthRule {
+  // This rule's extra model version (a variant of the card's model). ABSENT = every version of the model. For the
+  // same base version or regime, a rule that names the extra model's version wins over a rule for every version. A rule
+  // that names nothing else applies after the regime rules.
+  optional string lora_variant_id = 1;
+  // The base model version the rule is for. ABSENT = every base version of `regime`.
+  optional string base_model_variant_id = 2;
+  // The render's regime the rule is for. UNSPECIFIED = any regime.
+  ExtraModelStrengthRegime regime = 3;
+  float strength = 4;
+}
+
+// The regime of a render a strength rule is for: the base model version's own sampling_regime where it is marked,
+// otherwise how the request's inference mode runs that version. Prefixed values: enum values share the package's scope.
+enum ExtraModelStrengthRegime {
+  EXTRA_MODEL_STRENGTH_REGIME_UNSPECIFIED = 0;
+  // A render on the base (raw) recipe.
+  EXTRA_MODEL_STRENGTH_REGIME_BASE = 1;
+  // A render on a distilled recipe.
+  EXTRA_MODEL_STRENGTH_REGIME_DISTILLED = 2;
 }
 
 message ControlnetModelTypeMetadata {

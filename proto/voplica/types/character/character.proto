@@ -75,7 +75,7 @@ message CharacterMetadata {
 // character behaves, sounds and reacts in generated scenes. All fields optional; an empty
 // message is equivalent to no personality.
 message CharacterPersonality {
-  // system_prompt (1): superseded by the structured fields below — the director composes
+  // system_prompt (1): superseded by the structured fields below - the director composes
   // its own persona brief. voice_description (4): a character's VOICE is CharacterVoice
   // (models.main_voice); a prose voice description here duplicated and fought it.
   reserved 1, 4;
@@ -84,7 +84,7 @@ message CharacterPersonality {
   repeated string traits = 2;
   // Background/lore: who they are, where they come from, what shaped them.
   optional string backstory = 3;
-  // Example lines, verbatim, in the character's own voice — one line each.
+  // Example lines, verbatim, in the character's own voice - one line each.
   repeated string example_dialogues = 5;
   // How they talk: tone, vocabulary, pace, catchphrases (prose).
   optional string speaking_style = 6;

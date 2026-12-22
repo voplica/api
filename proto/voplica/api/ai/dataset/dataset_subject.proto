@@ -121,7 +121,7 @@ message UpdateDatasetSubjectRequest {
   string subject_id = 1;
   optional string name = 2;
   optional string description = 3;
-  reserved 4; // was `cover_subject_instance_id` — replaced by the `preview_source` selector below.
+  reserved 4; // was `cover_subject_instance_id` - replaced by the `preview_source` selector below.
   // Full replacement when set (repeated fields cannot be optional; absent = keep).
   repeated voplica.types.ai.dataset.DatasetSubjectReference references = 5;
   bool replace_references = 6;

@@ -32,7 +32,7 @@ and [Authentication](https://docs.voplica.com/authentication/) explain the rest,
 
 ## The TypeScript client
 
-From npmjs.com — no `.npmrc`, no token — install the package, Connect and its Node transport:
+From npmjs.com - no `.npmrc`, no token - install the package, Connect and its Node transport:
 
 ```sh
 npm install @voplica/connect @connectrpc/connect @connectrpc/connect-node

@@ -61,7 +61,7 @@ message OperationPaymentTransaction {
   PaymentTxState state = 5;
   optional uint64 updated_timestamp = 6;
   // Reserved credits amount - charged from user immediately when transaction is created.
-  // milli-credits (1/1000 credit). 1 credit = 1 cent.
+  // milli-credits (1/1000 credit).
   uint64 reserved_credits_milli = 7;
   uint64 total_charged_milli = 8;
   bool free_credits_forbidden = 11;
@@ -92,45 +92,34 @@ message BillingInfo {
   //  string id           = 1;
   // account_id who owns this account
   string account_id = 2;
-  // permanent credits which can be spent across all Voplica services.
-  // 1 credit = 1 cent. 100 credits = 1 dollar (could be called "gollar").
-  // Stored/wire unit is the milli-credit (1/1000 credit); 1 milli-credit = $0.00001.
-  // milli-credits (1/1000 credit). 1 credit = 1 cent.
+  // Anytime credits: they can be spent across all Voplica services and do not expire.
+  // milli-credits (1/1000 credit).
   uint64 permanent_credits_milli = 3;
-  // same as "permanent_credits", but earned.
-  // These credits can act as "permanent_credits",
-  // or exchanged and withdrawn to a bank account.
-  // milli-credits (1/1000 credit). 1 credit = 1 cent.
+  // Earned credits: they can be spent like Anytime credits, or withdrawn to a bank account. They do not expire.
+  // milli-credits (1/1000 credit).
   uint64 earned_credits_milli = 4;
   StudioSubscription studio_subscription = 5; // current studio subscription
   string stripe_customer_id = 6; //id of the customer created in Stripe to manage subscriptions
 }
 
-// Spending priority:
-// - free_credits (i.e. "gas")
-// - subscription_credits
-// - permanent_credits
-// - earned_credits
+// Spending order:
+// - free credits (never for a run started with an API key, and never for a third-party model)
+// - the subscription's credits
+// - Anytime credits (`permanent_credits_milli`)
+// - Earned credits (`earned_credits_milli`)
 message StudioSubscription {
   voplica.types.subscription.StudioSubscriptionType studio_subscription_type = 1; // current studio subscription
   uint64 subscribed_date = 2;
   optional uint64 next_billing_date = 4;
-  // same as "permanent_credits", but received from subscription.
-  // these credits expire by the time "next_billing_date" is reached.
-  // milli-credits (1/1000 credit). 1 credit = 1 cent.
+  // The credits the subscription gives until `next_credit_reset_date`; what is left of them then expires.
+  // milli-credits (1/1000 credit).
   uint64 subscription_limit_credits_milli = 5;
-  // milli-credits (1/1000 credit). 1 credit = 1 cent.
+  // How many of them are spent.
+  // milli-credits (1/1000 credit).
   uint64 subscription_spent_credits_milli = 6;
-  // free credits can act similarly to "permanent_credits", but they
-  // cannot be used to fund other people. Meaning, these credits can never
-  // be converted to "earned_credits" for other people.
-  // In other words, we can call it "gas" or something else.
-  // The meaning of this "gas" is to allow users with Free subscription to
-  // generate some content in Voplica Studio or spend it to some Voplica services,
-  // which don't directly related to funding someone else's work.
-  // This can be called "gas" or "fake_credits" because these credits can't be spent
-  // to generate content from models where creator's fee is used.
-  // milli-credits (1/1000 credit). 1 credit = 1 cent.
+  // Free credits. They pay for no run started with an API key and for no third-party model, and what they pay never
+  // becomes another account's earned credits.
+  // milli-credits (1/1000 credit).
   uint64 free_credits_milli = 7;
   //If user has active subscription, this date contains timestamp when user credits needs to be re-evaluated (new limit and spent)
   optional uint64 next_credit_reset_date = 8;

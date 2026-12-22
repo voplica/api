@@ -194,7 +194,7 @@ message ListCharactersFilters {
     // Case-insensitive character NAME substring search ('%term%'), composed with the other filters above.
     // Server-side guards: blank after trim = no filter; 1 char after trim = INVALID_ARGUMENT (min 2 chars);
     // capped at 100 chars. When set, results are ordered by created_at (keyset) regardless of the
-    // requested trending sort key — mirrors the Voices `query` relation semantics.
+    // requested trending sort key - mirrors the Voices `query` relation semantics.
     string query = 12;
   }
 }
@@ -240,7 +240,7 @@ message GetCharacterPreviewAssetsRequest {
   optional string asset_id_filter = 2;
   // Entity-scoped file retrieval (see voplica.types.file.FilesRetriever): if provided, the found
   // file variant groups will be returned for each preview asset (or for the asset that matched
-  // `asset_id_filter` if provided), resolved with the CHARACTER's access control — public+published
+  // `asset_id_filter` if provided), resolved with the CHARACTER's access control - public+published
   // characters' previews (including video previews) are readable by anyone.
   optional voplica.types.file.FilesRetriever previews_retriever = 3;
 }

@@ -70,7 +70,7 @@ message CharacterLookDraftViewRun {
   // The engine execution that produced (or is producing) this slot, owner-scoped readable.
   string workflow_execution_id = 4;
   // Present only once `status` is COMPLETED: the generated image, registered under the DRAFT
-  // OWNER's file scope (owner_id + origin_id — the file-registration model).
+  // OWNER's file scope (owner_id + origin_id - the file-registration model).
   optional voplica.types.file.FileReference file = 5;
   optional string used_seed = 6;
   // Present only when `status` is FAILED.

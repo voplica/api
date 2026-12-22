@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Voplica API
-  version: "1.15.0"
+  version: "1.16.0"
   description: |-
     Every unary RPC an API key may call, as plain JSON: POST the request message in its standard protobuf JSON form
     to /<package.Service>/<Method> with `Content-Type: application/json`; the response comes back the same way.
@@ -2730,7 +2730,7 @@ components:
             Case-insensitive dataset NAME substring search ('%term%'), composed with every other filter above.
              Server-side guards: blank after trim = no filter; 1 char after trim = INVALID_ARGUMENT (min 2 chars);
              capped at 100 chars. When set, results are ordered by created_at (keyset) regardless of the
-             requested trending/last-file sort key — mirrors the Voices/Characters `query` relation semantics.
+             requested trending/last-file sort key - mirrors the Voices/Characters `query` relation semantics.
       title: ListDatasetsFilters
       additionalProperties: false
     voplica.api.ai.dataset.ListDatasetsRequest:
@@ -3871,6 +3871,65 @@ components:
       type: object
       title: DeleteModelVariantResponse
       additionalProperties: false
+    voplica.api.ai.model.ExtraModelCandidate:
+      type: object
+      properties:
+        modelVariantId:
+          type: string
+          title: model_variant_id
+        modelId:
+          type: string
+          title: model_id
+        name:
+          type: string
+          title: name
+        summary:
+          type: string
+          title: summary
+          description: The card's `summary`.
+        category:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.SubjectCategory'
+          title: category
+        triggerWords:
+          type: array
+          items:
+            type: string
+          title: trigger_words
+        card:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.model.LoraModelTypeMetadata'
+          title: card
+          description: The model's card; absent members = the family's defaults.
+        nsfw:
+          type: boolean
+          title: nsfw
+        allowedForNsfwUse:
+          type: boolean
+          title: allowed_for_nsfw_use
+        score:
+          type: number
+          title: score
+          format: float
+          description: How well it matches, higher first; comparable within one answer only.
+      title: ExtraModelCandidate
+      additionalProperties: false
+      description: 'One extra model Auto may consider: only public, published versions that Auto may pick.'
+    voplica.api.ai.model.ExtraModelSearchIntent:
+      type: object
+      properties:
+        text:
+          type: string
+          title: text
+          description: What to look for.
+        category:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.SubjectCategory'
+          title: category
+          description: The kind of subject it is. UNSPECIFIED = any.
+      title: ExtraModelSearchIntent
+      additionalProperties: false
+      description: One thing to look for.
     voplica.api.ai.model.GetModelImportRequest:
       type: object
       properties:
@@ -4119,6 +4178,20 @@ components:
         withMetadata:
           type: boolean
           title: with_metadata
+        otherVariantOf:
+          type: string
+          title: other_variant_of
+          description: |-
+            The variant that wants to choose one of `ids` as its other variant (WeightsRouting.other_variant_id). Honoured only
+             for a caller who may edit that variant; every answered pair then carries other_variant_check.
+        withModelMetadata:
+          type:
+            - boolean
+            - "null"
+          title: with_model_metadata
+          description: |-
+            True answers each pair with its parent model's metadata (ModelVariantWithParentModel.parent_model_metadata).
+             Absent is false.
       title: GetMultiModelVariantRequest
       additionalProperties: false
     voplica.api.ai.model.GetMultiModelVariantResponse:
@@ -4254,10 +4327,11 @@ components:
             - type: "null"
           title: weights_coverage
           description: |-
-            Which checkpoint the imported weights file is, checked as UpdateModelVariantRequest.weights_coverage checks it. The
-             selection must name a weights file, which is registered as the checkpoint the value names; the variant's stored
-             value becomes the value when it is a hybrid value and WEIGHTS_COVERAGE_UNSPECIFIED otherwise. Absent: the variant's
-             value is left as it is and the file is registered by its name, as before.
+            Which checkpoint the imported weights file is, limited to the values UpdateModelVariantRequest.weights_coverage
+             accepts for the variant. The selection must name a weights file, which is registered as the checkpoint the value
+             names; the variant's stored value becomes the value when it is a hybrid value and WEIGHTS_COVERAGE_UNSPECIFIED
+             otherwise. Absent: the variant's value is left as it is and the file is registered by its path and name, as
+             ImportVersionSelection.weights_coverage describes.
       title: ImportModelVariantFilesRequest
       additionalProperties: false
     voplica.api.ai.model.ImportModelVariantFilesResponse:
@@ -4302,6 +4376,69 @@ components:
           type: string
           title: import_id
       title: ImportModelVariantResponse
+      additionalProperties: false
+    voplica.api.ai.model.ListExtraModelCandidatesRequest:
+      type: object
+      properties:
+        baseModelVariantId:
+          type: string
+          title: base_model_variant_id
+          description: The base model version the extra models must fit.
+        intents:
+          type: array
+          items:
+            $ref: '#/components/schemas/voplica.api.ai.model.ExtraModelSearchIntent'
+          title: intents
+          description: What to look for; empty = by `categories` alone.
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/voplica.types.ai.common.SubjectCategory'
+          title: categories
+          description: The subject kinds to keep; empty = any.
+        includeNsfw:
+          type: boolean
+          title: include_nsfw
+          description: Whether NSFW models may be listed.
+        requireNsfwUseAllowed:
+          type: boolean
+          title: require_nsfw_use_allowed
+          description: Keep only models whose owner allows NSFW use.
+        subscription:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.subscription.StudioSubscriptionType'
+          title: subscription
+          description: The plan the render runs under (what it may use).
+        limit:
+          type: integer
+          title: limit
+          description: The most candidates to return; 0, or more than the service's configured limit, = that limit.
+        excludeModelVariantIds:
+          type: array
+          items:
+            type: string
+          title: exclude_model_variant_ids
+          description: Versions never to list (already on the render, or refused before).
+      title: ListExtraModelCandidatesRequest
+      additionalProperties: false
+    voplica.api.ai.model.ListExtraModelCandidatesResponse:
+      type: object
+      properties:
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/voplica.api.ai.model.ExtraModelCandidate'
+          title: candidates
+          description: Best first.
+        searchMode:
+          type: string
+          title: search_mode
+          description: 'How the list was found (a token of the service: the search it ran). Informational.'
+        filteredCount:
+          type: integer
+          title: filtered_count
+          description: How many matches the filters removed. Informational.
+      title: ListExtraModelCandidatesResponse
       additionalProperties: false
     voplica.api.ai.model.ListModelImportsRequest:
       type: object
@@ -4426,7 +4563,7 @@ components:
             Case-insensitive model NAME substring search ('%term%'), composed with every other filter above.
              Server-side guards: blank after trim = no filter; 1 char after trim = INVALID_ARGUMENT (min 2 chars);
              capped at 100 chars. When set, results are ordered by created_at (keyset) regardless of the
-             requested trending/last-variant sort key — mirrors the Voices/Characters `query` relation semantics.
+             requested trending/last-variant sort key - mirrors the Voices/Characters `query` relation semantics.
       title: ListModelsFilters
       additionalProperties: false
     voplica.api.ai.model.ListModelsRequest:
@@ -4644,6 +4781,24 @@ components:
             - "null"
           title: revenue_share_eligible
           description: Populated only for the owner.
+        otherVariantCheck:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsRoutingOtherVariantCheck'
+          title: other_variant_check
+          description: |-
+            The platform's answer to who may be chosen (GetMultiModelVariantRequest.other_variant_of), and to nothing else: who
+             owns the variant, whether it is public, its revenue sharing, the two models' NSFW settings; the variant itself, a
+             variant of another family and one of a model that is not a checkpoint may not be chosen either. A variant that
+             takes part of its files from another model that is not the base model may be chosen. Whether the variant renders a
+             kind, whether its files passed their check and whether its inference is on are not part of it.
+        parentModelMetadata:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.ai.model.GenModelMetadata'
+            - type: "null"
+          title: parent_model_metadata
+          description: |-
+            The parent model's metadata, as GetModelMetadata answers it to the same caller. Present only when
+             GetMultiModelVariantRequest.with_model_metadata asks for it.
       title: ModelVariantWithParentModel
       additionalProperties: false
     voplica.api.ai.model.ResolveExternalModelRequest:
@@ -4815,6 +4970,15 @@ components:
             - "null"
           title: auto_publish
           description: Patch semantics like every other field here; owner-scoped like every other field here.
+        loraCard:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.ai.model.LoraModelTypeMetadata'
+            - type: "null"
+          title: lora_card
+          description: |-
+            The extra model's card (LoraModelTypeMetadata), for a LoRA model only. Present replaces the whole card; absent
+             leaves it unchanged. Only this field writes the card: a model_type_metadata write never changes it while the
+             model stays a LoRA.
       title: UpdateModelRequest
       additionalProperties: false
     voplica.api.ai.model.UpdateModelResponse:
@@ -4994,11 +5158,72 @@ components:
              UNVERIFIED, stops being usable for generation and for training, and its files are checked again automatically; the
              response carries the variant in that state, and a check that passes publishes an unpublished variant of a model
              that publishes its verified variants. Such a request is FAILED_PRECONDITION while the variant's files are being
-             checked, and when the last such change of a verified variant was made less than the platform's re-check interval
-             ago. Any request that would change the stored value is FAILED_PRECONDITION while the platform does not accept
-             changes of this setting, and - unless an administrator makes it - for a variant the platform's automatic model
-             selection uses. A request that changes model_family is refused while the stored value does not suit the new family:
+             checked, and when two such changes of the variant were already made within the platform's re-check interval. Any
+             request that would change the stored value is FAILED_PRECONDITION while the platform does not accept changes of
+             this setting. A request that changes model_family is refused while the stored value does not suit the new family:
              send WEIGHTS_COVERAGE_UNSPECIFIED with it.
+        weightsRouting:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsRouting'
+          title: weights_routing
+          description: |-
+            Sets ModelVariant.weights_routing. Absent leaves it unchanged; a present message REPLACES all six members and
+             other_variant_id, and an empty message clears them (every kind follows weights_coverage again); other_variant_hold
+             is ignored. Every member must be a WeightsSource value the platform knows, any member other than
+             WEIGHTS_SOURCE_UNSPECIFIED needs a checkpoint model whose family's ModelFamilyExtension.weights_routing is true -
+             and WEIGHTS_SOURCE_OTHER_VARIANT one whose ModelFamilyExtension.weights_routing_other_variant is true - (the family
+             this request sets, when it sets one), and a member set to WEIGHTS_SOURCE_OTHER_VARIANT needs other_variant_id, or
+             the request is INVALID_ARGUMENT. A change of a member to or from WEIGHTS_SOURCE_MODEL or
+             WEIGHTS_SOURCE_FAMILY_BASE, other than by an empty message, is FAILED_PRECONDITION while the platform does not
+             accept changes of this setting; setting a member to WEIGHTS_SOURCE_OTHER_VARIANT has its own condition (below), and
+             taking WEIGHTS_SOURCE_OTHER_VARIANT off a member - back to WEIGHTS_SOURCE_UNSPECIFIED - is refused by neither
+             condition (replacing it with WEIGHTS_SOURCE_MODEL or WEIGHTS_SOURCE_FAMILY_BASE is a change to that value). Any
+             other change than an empty message or the bare removal of WEIGHTS_SOURCE_OTHER_VARIANT is FAILED_PRECONDITION when
+             the variant does not hold one transformer-only weights file; when a member is WEIGHTS_SOURCE_MODEL for a kind the
+             variant's own weights do not serve, or that the platform does not offer yet (as weights_coverage reads after this
+             request); when a member is WEIGHTS_SOURCE_FAMILY_BASE and the variant is registered on a base of its own; and when
+             none of text_only, keyframes, picture_references and video_references would resolve to the variant's own weights (a
+             member set to WEIGHTS_SOURCE_OTHER_VARIANT does not). A request that sets WEIGHTS_SOURCE_OTHER_VARIANT on a member
+             that did not store it, or names another other_variant_id, is FAILED_PRECONDITION while the platform does not accept
+             the choice of another variant, and when it newly sets it on a kind the platform does not offer it for yet (a stored
+             one on such a kind keeps acting and may be kept or removed); and, for each member it newly sets to
+             WEIGHTS_SOURCE_OTHER_VARIANT - for every such member when it names another other_variant_id - when the named
+             variant is this variant; when it does not exist or the platform does not accept it for this variant (another
+             owner's variant that is not public and published, or whose revenue sharing is on, or while the platform accepts no
+             other owner's variant; a variant of another family; a model that is not a checkpoint); when one of the two models
+             is marked NSFW and the other prohibits NSFW usage; when its files have not passed their check or its inference is
+             off; and when it does not render that kind itself (for later_parts: requests with a reference video) - its own
+             weights do not serve the kind, its own member for the kind is WEIGHTS_SOURCE_FAMILY_BASE or
+             WEIGHTS_SOURCE_OTHER_VARIANT, or, for text_only, it is a reference checkpoint that is not a hybrid merge and does
+             not set its own text_only to WEIGHTS_SOURCE_MODEL. Such a request is UNAVAILABLE when the named variant's files
+             report cannot be read. A named variant that takes part of its files from another model that is not the base model
+             is not refused: the choice is stored and is not used while that holds (WeightsRouting.other_variant_hold says so to
+             the owner). A request that keeps the stored members at WEIGHTS_SOURCE_OTHER_VARIANT and the stored other_variant_id
+             is not checked against the named variant again. A request that changes model_family is refused while the stored
+             choices do not suit the new family: send an empty weights_routing with it. A request that changes weights_coverage
+             is refused FAILED_PRECONDITION while the stored choices would then leave none of those four kinds on the variant's
+             own weights, or hold a choice the platform does not offer for the new value: send the weights_routing change with
+             it. Nothing is checked again.
+        samplingSteps:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.SamplingSteps'
+            - type: "null"
+          title: sampling_steps
+          description: |-
+            Sets ModelVariant.sampling_steps. Absent leaves it unchanged; SAMPLING_STEPS_UNSPECIFIED clears it, also while the
+             platform does not accept changes of this setting; any other value must be listed in the family's
+             ModelFamilyExtension.sampling_steps (the family this request sets, when it sets one) and the model must be a
+             checkpoint, or the request is INVALID_ARGUMENT. A change to another value is FAILED_PRECONDITION while the platform
+             does not accept changes of this setting. A request that changes model_family is refused while the stored value does
+             not suit the new family: send SAMPLING_STEPS_UNSPECIFIED with it.
+        draftSize:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.DraftSize'
+            - type: "null"
+          title: draft_size
+          description: |-
+            Sets ModelVariant.draft_size, as sampling_steps above, with ModelFamilyExtension.draft_sizes and
+             DRAFT_SIZE_UNSPECIFIED.
       title: UpdateModelVariantRequest
       additionalProperties: false
     voplica.api.ai.model.UpdateModelVariantResponse:
@@ -6601,7 +6826,7 @@ components:
           description: |-
             Entity-scoped file retrieval (see voplica.types.file.FilesRetriever): if provided, the found
              file variant groups will be returned for each preview asset (or for the asset that matched
-             `asset_id_filter` if provided), resolved with the CHARACTER's access control — public+published
+             `asset_id_filter` if provided), resolved with the CHARACTER's access control - public+published
              characters' previews (including video previews) are readable by anyone.
       title: GetCharacterPreviewAssetsRequest
       additionalProperties: false
@@ -7031,7 +7256,7 @@ components:
                 Case-insensitive character NAME substring search ('%term%'), composed with the other filters above.
                  Server-side guards: blank after trim = no filter; 1 char after trim = INVALID_ARGUMENT (min 2 chars);
                  capped at 100 chars. When set, results are ordered by created_at (keyset) regardless of the
-                 requested trending sort key — mirrors the Voices `query` relation semantics.
+                 requested trending sort key - mirrors the Voices `query` relation semantics.
           title: query
         - type: object
           properties:
@@ -7486,7 +7711,7 @@ components:
           title: include_source_files
           description: |-
             Owner-only: also return the content's raw source FileInfos (presigned) as
-             `Content.source_files` — the pre-conversion originals. Silently ignored for
+             `Content.source_files` - the pre-conversion originals. Silently ignored for
              non-owner viewers. Intended for "watch it before the Asset is READY" UX.
       title: ContentFieldsFetchingOptions
       additionalProperties: false
@@ -7578,10 +7803,10 @@ components:
         Create a Content record.
 
          Content can be created from two sources:
-         1. workflow_source — from a workflow step output (for manual creation when the
+         1. workflow_source - from a workflow step output (for manual creation when the
             ContentPublish node was not used, or when the user wants to create content from
             a different step/iteration than what was auto-published)
-         2. upload_source — from a user upload (content generated externally)
+         2. upload_source - from a user upload (content generated externally)
 
          Exactly one source must be set.
     voplica.api.content.CreateContentResponse:
@@ -9270,6 +9495,12 @@ components:
             $ref: '#/components/schemas/voplica.types.workflow.WorkflowExecutionMessage'
           title: messages
           description: Errors, warnings, and informational messages from the workflow execution.
+        liveState:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.workflow.WorkflowRunLiveState'
+            - type: "null"
+          title: live_state
+          description: 'What the run is doing right now. Absent whenever it is not known: a client then shows the run''s status alone.'
       title: GetWorkflowExecutionResponse
       additionalProperties: false
     voplica.api.workflow.GetWorkflowMetadataRequest:
@@ -9982,7 +10213,7 @@ components:
             Case-insensitive workflow NAME substring search ('%term%'), composed with every other filter above.
              Server-side guards: blank after trim = no filter; 1 char after trim = INVALID_ARGUMENT (min 2 chars);
              capped at 100 chars. When set, results are ordered by created_at (keyset) regardless of the
-             requested trending/last-variant sort key — mirrors the Voices/Characters `query` relation semantics.
+             requested trending/last-variant sort key - mirrors the Voices/Characters `query` relation semantics.
       title: ListWorkflowsFilters
       additionalProperties: false
     voplica.api.workflow.ListWorkflowsRequest:
@@ -10572,6 +10803,20 @@ components:
         - INT32
         - BOOL
         - FLOAT8
+    voplica.types.ai.common.DraftSize:
+      type: string
+      title: DraftSize
+      enum:
+        - DRAFT_SIZE_UNSPECIFIED
+        - DRAFT_SIZE_0_3_MP
+        - DRAFT_SIZE_0_5_MP
+      description: |-
+        The size of the draft a two-pass run (INFERENCE_STRATEGY_TWO_PASS) draws before it refines at the requested size,
+         in megapixels of 1024 x 1024 at the requested aspect. It is read while the variant's own inference_strategy is
+         INFERENCE_STRATEGY_TWO_PASS and a run takes two passes. Where the requested size leaves too little room above the
+         chosen draft, the platform's draft size for the family is used. A variant may choose only a value its model family
+         lists in ModelFamilyExtension.draft_sizes. Values may be added; a reader that does not know a value treats it as
+         DRAFT_SIZE_UNSPECIFIED. Compare values by name.
     voplica.types.ai.common.InferenceStrategy:
       type: string
       title: InferenceStrategy
@@ -10647,6 +10892,11 @@ components:
         - SEED_AUDIO_1_5
         - NANO_BANANA_3
         - IDEOGRAM_4_6
+        - SEEDANCE_2_0_MINI
+        - SEEDANCE_2_6
+        - MUSE_VIDEO_2
+        - MUSE_IMAGE_2
+        - LYRIA_4
     voplica.types.ai.common.ModelFileRole:
       type: string
       title: ModelFileRole
@@ -10775,6 +11025,22 @@ components:
         - QUANT_SVDQ_FP4
         - QUANT_FP8_SCALED
         - QUANT_NVFP4
+    voplica.types.ai.common.SamplingSteps:
+      type: string
+      title: SamplingSteps
+      enum:
+        - SAMPLING_STEPS_UNSPECIFIED
+        - SAMPLING_STEPS_8
+        - SAMPLING_STEPS_10
+        - SAMPLING_STEPS_12
+      description: |-
+        How many steps (model evaluations) the own recipe of a step-distilled checkpoint variant runs in one generation
+         call. It is read while the variant is marked SAMPLING_REGIME_STEP_DISTILLED, in every inference mode. A step count
+         a request names itself still wins (it counts the points of the schedule: N runs N - 1 evaluations), and a call the
+         family's base model renders runs the base model's own recipe. A variant may choose only a value its model family
+         lists in ModelFamilyExtension.sampling_steps. A run is charged like any other, by the GPU time it uses: more steps
+         take longer. Values may be added; a reader that does not know a value treats it as SAMPLING_STEPS_UNSPECIFIED.
+         Compare values by name.
     voplica.types.ai.common.SubjectCategory:
       type: string
       title: SubjectCategory
@@ -10884,6 +11150,179 @@ components:
          administrator sets the value; a variant may choose only a value its model family lists in
          ModelFamilyExtension.weights_coverages. A variant that holds the whole model is not read by this setting. Values may
          be added; a reader that does not know a value treats it as WEIGHTS_COVERAGE_UNSPECIFIED. Compare values by name.
+    voplica.types.ai.common.WeightsRouting:
+      type: object
+      properties:
+        textOnly:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsSource'
+          title: text_only
+          description: A prompt alone, with or without a soundtrack the video follows.
+        keyframes:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsSource'
+          title: keyframes
+          description: A start frame, an end frame or both, and no reference.
+        pictureReferences:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsSource'
+          title: picture_references
+          description: |-
+            Reference pictures: a character or its look, a place picture, a style picture. A start or an end frame sent
+             together with any reference counts as a reference picture: it conditions the video and is not pinned.
+        videoReferences:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsSource'
+          title: video_references
+          description: |-
+            Reference videos: a style or an effect video, a video to edit, a video to continue. The later parts of a long video
+             also count as one wherever the platform continues that video the older way - by telling each next call to continue
+             the previous part's last frames as a video. Set to WEIGHTS_SOURCE_OTHER_VARIANT it moves no later part of a video
+             this variant starts itself. A first / last frame checkpoint that is not a hybrid merge needs it, or later_parts,
+             set to WEIGHTS_SOURCE_OTHER_VARIANT beside keyframes: otherwise a video that starts from a start or an end frame is
+             not handed over.
+        voiceReferences:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsSource'
+          title: voice_references
+          description: |-
+            A voice or another sound reference beside a reference picture or video. WEIGHTS_SOURCE_FAMILY_BASE: every request
+             that uses one is rendered by the family's base model. A voice with nothing visual beside it, or beside a soundtrack
+             the video follows, is not used by any model of the family.
+        laterParts:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsSource'
+          title: later_parts
+          description: |-
+            The parts after the first of a video longer than the model renders in one call, when the video starts from text or
+             from a start or an end frame. WEIGHTS_SOURCE_UNSPECIFIED: the family's base model for a first / last frame
+             checkpoint that is not a hybrid merge, the variant's own weights otherwise. WEIGHTS_SOURCE_MODEL: the variant's own
+             weights wherever they can continue the first part, the family's base model otherwise; for a first / last frame
+             checkpoint that is not a hybrid merge it is accepted only where the platform offers it.
+             WEIGHTS_SOURCE_OTHER_VARIANT: moves no later part by itself; it counts only for a video whose first part the other
+             variant renders too. A long video that starts with references is rendered throughout by the weights that rendered
+             its first part, whatever this member says - the other variant's, where that variant renders the first part - except
+             where the platform continues it the older way (see video_references). A run's output says which weights rendered
+             each part.
+        otherVariantId:
+          type: string
+          title: other_variant_id
+          description: |-
+            The one other model variant every member set to WEIGHTS_SOURCE_OTHER_VARIANT names: a checkpoint variant the
+             platform accepts for it. Read only while such a member is set; a member set to WEIGHTS_SOURCE_OTHER_VARIANT
+             without it does nothing. Served only to this variant's owner and to an administrator, and only while the
+             platform accepts the variant it names, and uses it, as this variant's other variant (see other_variant_hold);
+             to every other caller of the API it is served empty.
+        otherVariantHold:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsRoutingOtherVariantHold'
+          title: other_variant_hold
+          description: |-
+            Set by the platform only, and only on a variant served to its owner or an administrator: the variant the owner
+             chose, while the platform does not accept it, or does not use it, as this variant's other variant. other_variant_id
+             is then served empty, so the choice does nothing for any reader; this member lets the owner's page name the choice
+             and say why. Ignored on a request: to keep a held choice when the routing is written again, send its variant_id as
+             other_variant_id.
+      title: WeightsRouting
+      additionalProperties: false
+      description: |-
+        Per kind of request, whose weights render it for a checkpoint variant that holds one weights file: the variant's own
+         weights, the base model of its family, or another model variant (WEIGHTS_SOURCE_OTHER_VARIANT). A member left at
+         WEIGHTS_SOURCE_UNSPECIFIED is rendered as it was before this setting existed, by the variant's weights_coverage
+         alone: a first / last frame checkpoint renders text-only requests and requests with a start or an end frame itself; a
+         reference checkpoint renders requests with references and the later parts of a long video itself; a hybrid merge
+         renders every kind itself; the family's base model renders the rest - for a reference checkpoint that includes
+         text-only requests (except where the platform renders a variant's text-only requests on its own weights already), and
+         for a first / last frame checkpoint the later parts of a long video. WEIGHTS_SOURCE_MODEL is accepted only for a kind
+         the variant's own weights serve - text-only requests always; requests with a start or an end frame for a first / last
+         frame checkpoint; requests with references for a reference checkpoint; every kind for a hybrid merge - and stops
+         acting while the variant's weights_coverage no longer serves that kind. WEIGHTS_SOURCE_FAMILY_BASE is accepted for
+         every kind, for a variant the platform's base model stands behind: a variant registered on a base of its own
+         (based_on_model_variant_id) is refused it. At least one of text_only, keyframes, picture_references and
+         video_references must resolve to the variant's own weights. A request that carries references of several kinds is
+         rendered by the variant's own weights only when each of those kinds resolves to them. A call the base model renders
+         runs the base model's own recipe: the variant's sampling_regime, inference_strategy, sampling_steps, draft_size and
+         lora_usage_strategy do not act in it. A change acts on the next generation and checks nothing.
+         WEIGHTS_SOURCE_OTHER_VARIANT is accepted for every member, and only for the kinds the platform offers it for: the
+         request is rendered by the variant other_variant_id names, with that variant's own settings - its sampling_regime,
+         inference_strategy, sampling_steps, draft_size, lora_usage_strategy and prompt profiles - and the run stays this
+         variant's. It is accepted only when the variant other_variant_id names renders that kind itself - for later_parts:
+         requests with a reference video - whether or not this variant's own weights serve the kind, and acts only while the
+         named variant can render it and takes none of its files from another model that is not the base model: otherwise the
+         kind is rendered as if it were WEIGHTS_SOURCE_UNSPECIFIED. A variant that takes part of its files from another model
+         that is not the base model may be chosen; the choice is not used while that holds. A stored choice may act on no
+         request: where the other variant could not render a whole video of that kind (for keyframes it must render reference
+         videos itself too), and where either variant is a first / last frame file that is not a hybrid merge, registered on a
+         named base. A request that carries several kinds is rendered by the other variant only when no kind in it resolves to
+         the family's base model and the other variant renders every kind in it itself. A request is handed over whole or not
+         at all: only where the other variant would render the first part and every later part of the video, whatever its
+         length. A request whose later parts would fall to other weights is rendered as if the kind were
+         WEIGHTS_SOURCE_UNSPECIFIED. One video is never rendered by two variants. The other variant's own routing is never
+         followed, neither to a third variant nor to the family's base model. Whether one request is handed over is decided
+         per request; a request that is not is rendered as if the kind were WEIGHTS_SOURCE_UNSPECIFIED and is never refused
+         because of this choice - among others a request whose user may not run the other variant (an unpublished variant
+         serves its owner's own requests only), a request the platform cannot tell to be free of NSFW content when the other
+         variant's model is another model that prohibits NSFW usage, a request the other variant's own checks would refuse, a
+         later attempt of a job whose first attempt failed, and a request of one of the platform's own services.
+    voplica.types.ai.common.WeightsRoutingOtherVariantCheck:
+      type: object
+      properties:
+        mayBeChosen:
+          type: boolean
+          title: may_be_chosen
+        reason:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsRoutingOtherVariantReason'
+          title: reason
+          description: Why, when may_be_chosen is false.
+      title: WeightsRoutingOtherVariantCheck
+      additionalProperties: false
+      description: |-
+        The platform's answer to whether a variant may be chosen as another variant's renderer
+         (ModelVariantWithParentModel.other_variant_check).
+    voplica.types.ai.common.WeightsRoutingOtherVariantHold:
+      type: object
+      properties:
+        variantId:
+          type: string
+          title: variant_id
+          description: The stored choice.
+        reason:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsRoutingOtherVariantReason'
+          title: reason
+      title: WeightsRoutingOtherVariantHold
+      additionalProperties: false
+      description: |-
+        A choice of another model variant (WeightsRouting.other_variant_id) that the platform does not accept, or does not
+         use, as served to the choosing variant's owner or an administrator (WeightsRouting.other_variant_hold).
+    voplica.types.ai.common.WeightsRoutingOtherVariantReason:
+      type: string
+      title: WeightsRoutingOtherVariantReason
+      enum:
+        - WEIGHTS_ROUTING_OTHER_VARIANT_REASON_UNSPECIFIED
+        - WEIGHTS_ROUTING_OTHER_VARIANT_GONE
+        - WEIGHTS_ROUTING_OTHER_VARIANT_NOT_PUBLIC
+        - WEIGHTS_ROUTING_OTHER_VARIANT_REVENUE_SHARING
+        - WEIGHTS_ROUTING_OTHER_VARIANT_NSFW_NOT_COMPATIBLE
+        - WEIGHTS_ROUTING_OTHER_VARIANT_OTHER_OWNERS_OFF
+        - WEIGHTS_ROUTING_OTHER_VARIANT_NEEDS_ANOTHER_MODEL
+      description: |-
+        Why the platform does not accept a variant as another variant's renderer, or does not use a stored choice of it.
+         Values may be added; a reader that does not know a value treats it as
+         WEIGHTS_ROUTING_OTHER_VARIANT_REASON_UNSPECIFIED.
+    voplica.types.ai.common.WeightsSource:
+      type: string
+      title: WeightsSource
+      enum:
+        - WEIGHTS_SOURCE_UNSPECIFIED
+        - WEIGHTS_SOURCE_MODEL
+        - WEIGHTS_SOURCE_FAMILY_BASE
+        - WEIGHTS_SOURCE_OTHER_VARIANT
+      description: |-
+        Whose weights render a request: what the owner of a model variant chooses for a kind of request (see
+         WeightsRouting). Values may be added; a reader that does not know a value treats it as
+         WEIGHTS_SOURCE_UNSPECIFIED, and does not write such a routing back. Compare values by name.
     voplica.types.ai.dataset.AudioDatasetPreparationRecipe:
       type: object
       properties:
@@ -11428,7 +11867,7 @@ components:
             - "null"
           title: name
           description: |-
-            Optional user-assigned display name ("Anna — face+body v2"). Pure display metadata:
+            Optional user-assigned display name ("Anna - face+body v2"). Pure display metadata:
              mutable via `UpdateDatasetPreparationConfig`, settable at `PrepareDataset` time, and
              NEVER part of any fingerprint or reuse key. UIs list preparations as `name (id)` and
              fall back to the recipe name / fingerprint when unnamed.
@@ -13630,6 +14069,51 @@ components:
         - TOKEN_OK
         - TOKEN_MISSING
         - TOKEN_INVALID
+    voplica.types.ai.model.ExtraModelStrengthRegime:
+      type: string
+      title: ExtraModelStrengthRegime
+      enum:
+        - EXTRA_MODEL_STRENGTH_REGIME_UNSPECIFIED
+        - EXTRA_MODEL_STRENGTH_REGIME_BASE
+        - EXTRA_MODEL_STRENGTH_REGIME_DISTILLED
+      description: |-
+        The regime of a render a strength rule is for: the base model version's own sampling_regime where it is marked,
+         otherwise how the request's inference mode runs that version. Prefixed values: enum values share the package's scope.
+    voplica.types.ai.model.ExtraModelStrengthRule:
+      type: object
+      properties:
+        loraVariantId:
+          type:
+            - string
+            - "null"
+          title: lora_variant_id
+          description: |-
+            This rule's extra model version (a variant of the card's model). ABSENT = every version of the model. For the
+             same base version or regime, a rule that names the extra model's version wins over a rule for every version. A rule
+             that names nothing else applies after the regime rules.
+        baseModelVariantId:
+          type:
+            - string
+            - "null"
+          title: base_model_variant_id
+          description: The base model version the rule is for. ABSENT = every base version of `regime`.
+        regime:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.model.ExtraModelStrengthRegime'
+          title: regime
+          description: The render's regime the rule is for. UNSPECIFIED = any regime.
+        strength:
+          type: number
+          title: strength
+          format: float
+      title: ExtraModelStrengthRule
+      additionalProperties: false
+      description: |-
+        One strength the owner recommends for a base model version, a regime or one version of the extra model. The first
+         match wins: the strength the request names; the character's; the owner's rule for this base model version; the
+         owner's rule for the render's regime; the owner's rule for this extra model version alone; the owner's
+         default_strength; the model family's default. An owner's strength of 0 is passed over for a model the user
+         chose, and keeps the platform from picking the model itself.
     voplica.types.ai.model.GenModel:
       type: object
       properties:
@@ -13978,6 +14462,14 @@ components:
           description: |-
             The training half: training is possible with these weights. ModelVariant.training_enabled = trainable AND the
              family's platform training switch. Every viewer.
+        automaticSelectionBlocked:
+          type:
+            - boolean
+            - "null"
+          title: automatic_selection_blocked
+          description: |-
+            True when the platform's administrators keep this version, and with it every version of its model, out of
+             automatic picks. Answered to the model's owner only.
       title: GenModelVariantMetadata
       additionalProperties: false
     voplica.types.ai.model.ImportModelFields:
@@ -14157,13 +14649,69 @@ components:
           description: |-
             As CreateModelVariantRequest.weights_coverage, checked like inference_strategy above. The selection's weights file
              is registered as the checkpoint the value names; the variant stores the value when it is a hybrid value. Absent:
-             the file is registered by its name, as before.
+             the file is registered by its path and name - as the reference checkpoint when the nearest folder of its path that
+             is named transformer or transformer_ref is transformer_ref, or, with no such folder, when its file name or the
+             provider's version name holds ref, refs, ref2va, r2v or reference as a whole word; as the first / last frame
+             checkpoint otherwise. The name of a Hugging Face repository is not read.
       title: ImportVersionSelection
       additionalProperties: false
     voplica.types.ai.model.LoraModelTypeMetadata:
       type: object
+      properties:
+        summary:
+          type:
+            - string
+            - "null"
+          title: summary
+          description: One sentence on what the model does, in the owner's words. ABSENT = none.
+        defaultStrength:
+          type:
+            - number
+            - "null"
+          title: default_strength
+          format: float
+          description: The owner's default strength. ABSENT = the family's default.
+        strengthMin:
+          type:
+            - number
+            - "null"
+          title: strength_min
+          format: float
+          description: |-
+            An optional usable range the model's owner recommends (`strength_min` to `strength_max`); it never changes a
+             strength the user set. ABSENT = no recommendation.
+        strengthMax:
+          type:
+            - number
+            - "null"
+          title: strength_max
+          format: float
+        strengthRules:
+          type: array
+          items:
+            $ref: '#/components/schemas/voplica.types.ai.model.ExtraModelStrengthRule'
+          title: strength_rules
+          description: |-
+            The owner's strengths per base version, per regime and per version of this model (see `ExtraModelStrengthRule` for the
+             order they are applied in).
+        examplePrompts:
+          type: array
+          items:
+            type: string
+          title: example_prompts
+          description: Example prompts in the owner's words.
+        automaticSelectionOff:
+          type:
+            - boolean
+            - "null"
+          title: automatic_selection_off
+          description: 'The owner''s switch: true = Auto never picks this model. ABSENT or false = eligible.'
       title: LoraModelTypeMetadata
       additionalProperties: false
+      description: |-
+        An extra model's card: what its owner says about using it - its strengths, a sentence about it, example prompts,
+         and whether the platform may pick it automatically. What the card leaves out keeps the model family's default.
+         Written with UpdateModelRequest.lora_card.
     voplica.types.ai.model.ModelFilesVerificationMethod:
       type: string
       title: ModelFilesVerificationMethod
@@ -14572,6 +15120,34 @@ components:
              names another checkpoint than the one the variant's files were last checked as makes the variant unverified until the
              platform has checked its files again, which starts automatically; a value that only adds or removes "hybrid" acts on
              the next generation and checks nothing. Independent of sampling_regime, inference_strategy and lora_usage_strategy.
+        weightsRouting:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.WeightsRouting'
+          title: weights_routing
+          description: |-
+            Per kind of request, whose weights render it (WeightsRouting): this variant's own, the base model of its family,
+             or another model variant (WeightsRouting.other_variant_id - served only to this variant's owner and to an
+             administrator; empty to every other caller of the API). Absent - what a variant reads unless its owner chose
+             otherwise - means every kind follows weights_coverage. Set by the variant's owner or an administrator, for a
+             variant that holds one weights file and whose model family's ModelFamilyExtension.weights_routing is true.
+             Independent of sampling_regime, inference_strategy and lora_usage_strategy.
+        samplingSteps:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.SamplingSteps'
+          title: sampling_steps
+          description: |-
+            How many steps this variant's own recipe runs while it is marked SAMPLING_REGIME_STEP_DISTILLED (SamplingSteps),
+             set by its owner or an administrator to a value its model family lists in ModelFamilyExtension.sampling_steps.
+             SAMPLING_STEPS_UNSPECIFIED means the platform's count for the family.
+        draftSize:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.ai.common.DraftSize'
+          title: draft_size
+          description: |-
+            The size of the draft a two-pass run of this variant draws first (DraftSize), set by its owner or an
+             administrator to a value its model family lists in ModelFamilyExtension.draft_sizes. DRAFT_SIZE_UNSPECIFIED
+             means the platform's draft size for the family. Read only while this variant's own inference_strategy is
+             INFERENCE_STRATEGY_TWO_PASS.
         creatorId:
           type:
             - string
@@ -17747,7 +18323,7 @@ components:
           title: file
           description: |-
             Present only once `status` is COMPLETED: the generated image, registered under the DRAFT
-             OWNER's file scope (owner_id + origin_id — the file-registration model).
+             OWNER's file scope (owner_id + origin_id - the file-registration model).
         usedSeed:
           type:
             - string
@@ -17895,7 +18471,7 @@ components:
           items:
             type: string
           title: example_dialogues
-          description: Example lines, verbatim, in the character's own voice — one line each.
+          description: Example lines, verbatim, in the character's own voice - one line each.
         speakingStyle:
           type:
             - string
@@ -18070,10 +18646,10 @@ components:
          be shared on the social feed.
 
          Content can be created in two ways:
-         1. From a workflow execution — automatically registered when a step with
+         1. From a workflow execution - automatically registered when a step with
             content_registration config completes, or manually created from step
             outputs via CreateContent.
-         2. From a direct upload — user uploads content that was created externally
+         2. From a direct upload - user uploads content that was created externally
             (e.g., with Midjourney, ComfyUI, or other tools).
 
          Each content item owns its files independently (via its own Asset). The provenance
@@ -18183,7 +18759,7 @@ components:
          created from step outputs). UPLOAD content was uploaded directly by the user
          (e.g., content generated externally with Midjourney, ComfyUI, etc.).
 
-         Denormalized on ContentPost for efficient filtering — avoids needing to
+         Denormalized on ContentPost for efficient filtering - avoids needing to
          inspect the provenance.origin oneof for every query.
     voplica.types.content.ContentProvenance:
       type: object
@@ -18240,7 +18816,7 @@ components:
 
          The provenance is split into:
          - origin: where the content came from (workflow execution or user upload)
-         - params: generation parameters (models, prompt, seed — shared across both origins)
+         - params: generation parameters (models, prompt, seed - shared across both origins)
 
          For workflow content, the full step input/output parameters can be fetched via the
          Workflow Execution API (GetWorkflowStepOutputs) as long as the execution data hasn't
@@ -18304,6 +18880,12 @@ components:
           items:
             type: string
           title: look_ids
+        templateKey:
+          type:
+            - string
+            - "null"
+          title: template_key
+          description: The key of the film template a film was made with. Absent when none was used.
       title: GenerationParams
       additionalProperties: false
       description: |-
@@ -18315,7 +18897,7 @@ components:
          using the standard data-linking system (WorkflowResolvableParamValue).
          For uploaded content, the user can optionally provide these manually.
 
-         All fields are optional — provenance captures what the author/user provides.
+         All fields are optional - provenance captures what the author/user provides.
          Unknown or unavailable fields are left empty.
     voplica.types.content.ProvenanceDisplayLevel:
       type: string
@@ -21188,19 +21770,15 @@ components:
           title: permanent_credits_milli
           format: int64
           description: |-
-            permanent credits which can be spent across all Voplica services.
-             1 credit = 1 cent. 100 credits = 1 dollar (could be called "gollar").
-             Stored/wire unit is the milli-credit (1/1000 credit); 1 milli-credit = $0.00001.
-             milli-credits (1/1000 credit). 1 credit = 1 cent.
+            Anytime credits: they can be spent across all Voplica services and do not expire.
+             milli-credits (1/1000 credit).
         earnedCreditsMilli:
           type: string
           title: earned_credits_milli
           format: int64
           description: |-
-            same as "permanent_credits", but earned.
-             These credits can act as "permanent_credits",
-             or exchanged and withdrawn to a bank account.
-             milli-credits (1/1000 credit). 1 credit = 1 cent.
+            Earned credits: they can be spent like Anytime credits, or withdrawn to a bank account. They do not expire.
+             milli-credits (1/1000 credit).
         studioSubscription:
           allOf:
             - $ref: '#/components/schemas/voplica.types.payment.StudioSubscription'
@@ -21246,7 +21824,7 @@ components:
           format: int64
           description: |-
             Reserved credits amount - charged from user immediately when transaction is created.
-             milli-credits (1/1000 credit). 1 credit = 1 cent.
+             milli-credits (1/1000 credit).
         totalChargedMilli:
           type: string
           title: total_charged_milli
@@ -21410,29 +21988,23 @@ components:
           title: subscription_limit_credits_milli
           format: int64
           description: |-
-            same as "permanent_credits", but received from subscription.
-             these credits expire by the time "next_billing_date" is reached.
-             milli-credits (1/1000 credit). 1 credit = 1 cent.
+            The credits the subscription gives until `next_credit_reset_date`; what is left of them then expires.
+             milli-credits (1/1000 credit).
         subscriptionSpentCreditsMilli:
           type: string
           title: subscription_spent_credits_milli
           format: int64
-          description: milli-credits (1/1000 credit). 1 credit = 1 cent.
+          description: |-
+            How many of them are spent.
+             milli-credits (1/1000 credit).
         freeCreditsMilli:
           type: string
           title: free_credits_milli
           format: int64
           description: |-
-            free credits can act similarly to "permanent_credits", but they
-             cannot be used to fund other people. Meaning, these credits can never
-             be converted to "earned_credits" for other people.
-             In other words, we can call it "gas" or something else.
-             The meaning of this "gas" is to allow users with Free subscription to
-             generate some content in Voplica Studio or spend it to some Voplica services,
-             which don't directly related to funding someone else's work.
-             This can be called "gas" or "fake_credits" because these credits can't be spent
-             to generate content from models where creator's fee is used.
-             milli-credits (1/1000 credit). 1 credit = 1 cent.
+            Free credits. They pay for no run started with an API key and for no third-party model, and what they pay never
+             becomes another account's earned credits.
+             milli-credits (1/1000 credit).
         nextCreditResetDate:
           type:
             - string
@@ -21448,11 +22020,11 @@ components:
       title: StudioSubscription
       additionalProperties: false
       description: |-
-        Spending priority:
-         - free_credits (i.e. "gas")
-         - subscription_credits
-         - permanent_credits
-         - earned_credits
+        Spending order:
+         - free credits (never for a run started with an API key, and never for a third-party model)
+         - the subscription's credits
+         - Anytime credits (`permanent_credits_milli`)
+         - Earned credits (`earned_credits_milli`)
     voplica.types.price.OperationType:
       type: string
       title: OperationType
@@ -21762,7 +22334,7 @@ components:
           description: |-
             Total credits reserved at the start of the workflow execution.
              For child workflows this is 0 because reservations are accounted in the root workflow.
-             milli-credits (1/1000 credit). 1 credit = 1 cent.
+             milli-credits (1/1000 credit).
         creditsChargedMilli:
           type: string
           title: credits_charged_milli
@@ -22176,7 +22748,7 @@ components:
              This is not the final price, but an average hint on what it might usually cost.
              The final pricing is calculated after node iteration is executed.
              The hint may be automatically updated overtime after enough statistics accumulated.
-             milli-credits (1/1000 credit). 1 credit = 1 cent.
+             milli-credits (1/1000 credit).
         initialCreditsReservationMilli:
           type: string
           title: initial_credits_reservation_milli
@@ -22187,7 +22759,7 @@ components:
              - built-in API node. If the node calls other services then pricing is based not solely on run time but
                also on how much those services cost.
              - Known nodes that usually run for much longer (like LoRa training) or for shorter periods (like CPU-based image modification)
-             milli-credits (1/1000 credit). 1 credit = 1 cent.
+             milli-credits (1/1000 credit).
       title: WorkflowNodeVariantPricing
       additionalProperties: false
     voplica.types.workflow.WorkflowOutput:
@@ -22376,7 +22948,7 @@ components:
              This is not the final price, but an average hint on what it might usually cost.
              The final pricing is calculated after workflow is executed.
              The hint may be automatically updated overtime after enough statistics accumulated.
-             milli-credits (1/1000 credit). 1 credit = 1 cent.
+             milli-credits (1/1000 credit).
         initialCreditsReservationMilli:
           type: string
           title: initial_credits_reservation_milli
@@ -22384,7 +22956,7 @@ components:
           description: |-
             This is the sum of all `initial_credits_reservation_milli` for all Steps used in the Workflow Variant.
              That's the minimum amount of credits the user should have available to execute the Workflow.
-             milli-credits (1/1000 credit). 1 credit = 1 cent.
+             milli-credits (1/1000 credit).
       title: WorkflowPricing
       additionalProperties: false
     voplica.types.workflow.WorkflowPrivacyMode:
@@ -22559,6 +23131,50 @@ components:
             If evaluated to `false` then `value` resolution is skipped and the provided `fallback_strategy` applies.
              If fallback strategy is not provided - `value` becomes `unresolved`.
       title: WorkflowResolvableParamValue
+    voplica.types.workflow.WorkflowRunLiveState:
+      type: object
+      properties:
+        code:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.workflow.WorkflowRunLiveStateCode'
+          title: code
+        observedAt:
+          type: string
+          title: observed_at
+          format: int64
+          description: |-
+            When this was last seen to be true, in milliseconds since the epoch (for a state reported by the company that
+             runs the model: when that company last said so).
+        part:
+          type: integer
+          title: part
+          description: |-
+            The part being worked on (from 1) and how many there are, when the work is made of several parts done one after
+             another and the part is known. Both 0 otherwise.
+        parts:
+          type: integer
+          title: parts
+      title: WorkflowRunLiveState
+      additionalProperties: false
+      description: |-
+        What a running run is doing right now, worked out when the run is read. Absent whenever it is not known: a client
+         then shows the run's status alone. Which codes a run reports depends on the model and on the step it is in; a run
+         may report none. New codes may be added; a client treats an unknown code like an absent state.
+    voplica.types.workflow.WorkflowRunLiveStateCode:
+      type: string
+      title: WorkflowRunLiveStateCode
+      enum:
+        - WORKFLOW_RUN_LIVE_STATE_CODE_UNSPECIFIED
+        - WAITING_FOR_GPU
+        - PREPARING_MODEL
+        - RENDERING
+        - UPSCALING
+        - REFINING
+        - FINISHING
+        - SAVING_RESULT
+        - PROVIDER_WAITING_TO_SEND
+        - PROVIDER_QUEUED
+        - PROVIDER_RENDERING
     voplica.types.workflow.WorkflowRunPolicy:
       type: object
       properties:
@@ -22822,7 +23438,7 @@ components:
           format: int64
           description: |-
             REVERSED: what payments reversed for this step; WOULD_REVERSE: what it would have (never money returned);
-             0 otherwise. milli-credits (1/1000 credit). 1 credit = 1 cent.
+             0 otherwise. milli-credits (1/1000 credit).
       title: WorkflowStepExecution
       additionalProperties: false
     voplica.types.workflow.WorkflowStepInputParamReference:
@@ -23062,7 +23678,7 @@ components:
           type: string
           title: credits_cost_milli
           format: int64
-          description: milli-credits (1/1000 credit). 1 credit = 1 cent.
+          description: milli-credits (1/1000 credit).
       title: WorkflowStepUsageMetrics
       additionalProperties: false
     voplica.types.workflow.WorkflowValueSpec:
@@ -26444,6 +27060,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/voplica.api.ai.model.GetModelMetadataResponse'
+  /voplica.api.ai.model.ModelService/ListExtraModelCandidates:
+    post:
+      tags:
+        - voplica.api.ai.model.ModelService
+      summary: ListExtraModelCandidates
+      description: |-
+        Lists the extra models (LoRAs) that fit a base model version: public, published versions whose owner lets the
+         platform pick them automatically, at most one version of a model, the best match first.
+      operationId: ModelService_ListExtraModelCandidates
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/voplica.api.ai.model.ListExtraModelCandidatesRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/voplica.api.ai.model.ListExtraModelCandidatesResponse'
   /voplica.api.ai.model.ModelService/ListModels:
     post:
       tags:
