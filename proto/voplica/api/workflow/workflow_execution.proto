@@ -20,7 +20,8 @@ import "voplica/types/workflow/privacy_mode.proto";
 
 message ExecuteWorkflowRequest {
   string workflow_variant_id = 1;
-  // Visibility of this workflow execution
+  // Visibility of this workflow execution. Send PRIVATE: only you can read your executions, whatever stands here.
+  // What becomes of the content that an execution makes is said in content_publish_policy.
   voplica.types.base.VisibilityType visibility = 2;
   map<string, voplica.types.base.NestedParamValue> workflow_input = 3;
   // Idempotency key to prevent duplicate executions (e.g. user double-clicks "run").

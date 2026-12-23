@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Voplica API
-  version: "1.16.0"
+  version: "1.17.0"
   description: |-
     Every unary RPC an API key may call, as plain JSON: POST the request message in its standard protobuf JSON form
     to /<package.Service>/<Method> with `Content-Type: application/json`; the response comes back the same way.
@@ -3886,7 +3886,10 @@ components:
         summary:
           type: string
           title: summary
-          description: The card's `summary`.
+          description: |-
+            What the model does, in one sentence. For administrators and the platform itself: the version's
+             `GenModelVariantMetadata.automatic_selection_summary`, else the card's `summary`; where a person emptied the
+             version's, it is empty. For any other caller: the card's `summary`. Empty = none.
         category:
           allOf:
             - $ref: '#/components/schemas/voplica.types.ai.common.SubjectCategory'
@@ -5224,6 +5227,23 @@ components:
           description: |-
             Sets ModelVariant.draft_size, as sampling_steps above, with ModelFamilyExtension.draft_sizes and
              DRAFT_SIZE_UNSPECIFIED.
+        automaticSelectionSummary:
+          type:
+            - string
+            - "null"
+          title: automatic_selection_summary
+          description: |-
+            Sets GenModelVariantMetadata.automatic_selection_summary, for a variant of an extra model (LoRA) only. Absent
+             leaves it unchanged. Send it only when the person changed the text: a text that differs from the stored one is the
+             person's own, an older text of the platform included. A person's text is folded to one line, and the platform never
+             writes over it. An empty text means that the person wants none, and the platform writes none either; a text of
+             blanks only is an empty text. A text that folds to the stored one changes nothing, not even who wrote it; nor does
+             an empty text where none is stored. An owner's change, an emptied text included, is taken over by the model's other
+             variants that no person has written or emptied yet; that of an administrator who is not the owner stays on this
+             variant. A variant added to the model later starts with the owner's newest summary as OWNER's, an emptied one
+             included. INVALID_ARGUMENT when the member is present, even empty, for a model of another type, and for a text
+             longer than the platform allows. Writable by the variant's owner or an administrator, as every other field of this
+             request.
       title: UpdateModelVariantRequest
       additionalProperties: false
     voplica.api.ai.model.UpdateModelVariantResponse:
@@ -9071,6 +9091,544 @@ components:
       enum:
         - OPERATION_TRANSACTION_SORT_KEY_UNSPECIFIED
         - OPERATION_TRANSACTION_CREATED_AT
+    voplica.api.voice.AddVoicePreviewAssetRequest:
+      type: object
+      properties:
+        voiceId:
+          type: string
+          title: voice_id
+        assetId:
+          type: string
+          title: asset_id
+          description: |-
+            A picture or a video of yours (an IMAGE_ASSET or a VIDEO_ASSET). One that Voplica rejected or took down is refused
+             with FAILED_PRECONDITION.
+      title: AddVoicePreviewAssetRequest
+      additionalProperties: false
+    voplica.api.voice.AddVoicePreviewAssetResponse:
+      type: object
+      title: AddVoicePreviewAssetResponse
+      additionalProperties: false
+    voplica.api.voice.CreateVoiceRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          title: name
+          description: The voice's name.
+        description:
+          type:
+            - string
+            - "null"
+          title: description
+          description: What the voice sounds like, in words.
+        visibility:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.base.VisibilityType'
+          title: visibility
+          description: |-
+            PRIVATE or PUBLIC. Send one of the two: without it the voice is not public and reads back VISIBILITY_UNSPECIFIED.
+             Other people see a PUBLIC voice once it is published (UpdateVoicePublishStatus).
+        nsfw:
+          type: boolean
+          title: nsfw
+          description: True when the voice is meant for NSFW content.
+        referenceAudio:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.file.FileReference'
+            - type: "null"
+          title: reference_audio
+          description: |-
+            The sample: an audio file of yours, by its id (`file_id`). Best is a clean clip of the voice speaking, 5 to 15 seconds
+             long. Send `reference_audio_asset_id` with it. A voice can also get its sample later (UpdateVoice).
+        referenceTranscript:
+          type:
+            - string
+            - "null"
+          title: reference_transcript
+          description: What the sample says.
+        language:
+          type:
+            - string
+            - "null"
+          title: language
+          description: The language the voice speaks, as a short code such as `en`.
+        referenceAudioAssetId:
+          type:
+            - string
+            - "null"
+          title: reference_audio_asset_id
+          description: |-
+            The asset of the same audio file: FinalizeFileUpload answers it for an upload. It must be yours; any other is refused
+             with INVALID_ARGUMENT, and one that Voplica rejected or took down with FAILED_PRECONDITION. Without it the voice has no
+             sample to listen to, and none for a speech request that names the voice by its id.
+      title: CreateVoiceRequest
+      additionalProperties: false
+    voplica.api.voice.CreateVoiceResponse:
+      type: object
+      properties:
+        voiceId:
+          type: string
+          title: voice_id
+      title: CreateVoiceResponse
+      additionalProperties: false
+    voplica.api.voice.DeleteVoicePreviewAssetRequest:
+      type: object
+      properties:
+        voiceId:
+          type: string
+          title: voice_id
+        assetId:
+          type: string
+          title: asset_id
+      title: DeleteVoicePreviewAssetRequest
+      additionalProperties: false
+    voplica.api.voice.DeleteVoicePreviewAssetResponse:
+      type: object
+      title: DeleteVoicePreviewAssetResponse
+      additionalProperties: false
+    voplica.api.voice.DeleteVoiceRequest:
+      type: object
+      properties:
+        voiceId:
+          type: string
+          title: voice_id
+      title: DeleteVoiceRequest
+      additionalProperties: false
+    voplica.api.voice.DeleteVoiceResponse:
+      type: object
+      title: DeleteVoiceResponse
+      additionalProperties: false
+    voplica.api.voice.GetMultiVoicesRequest:
+      type: object
+      properties:
+        voiceIds:
+          type: array
+          items:
+            type: string
+          title: voice_ids
+          description: At most 100.
+        fieldsFetchingOptions:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.api.voice.VoiceFieldsFetchingOptions'
+            - type: "null"
+          title: fields_fetching_options
+      title: GetMultiVoicesRequest
+      additionalProperties: false
+    voplica.api.voice.GetMultiVoicesResponse:
+      type: object
+      properties:
+        voices:
+          type: array
+          items:
+            $ref: '#/components/schemas/voplica.api.voice.VoiceWithMetadata'
+          title: voices
+          description: In the order of `voice_ids`. A voice that does not exist, or that you may not see, is left out.
+      title: GetMultiVoicesResponse
+      additionalProperties: false
+    voplica.api.voice.GetVoicePreviewAssetsRequest:
+      type: object
+      properties:
+        voiceId:
+          type: string
+          title: voice_id
+        retriever:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.file.FilesRetriever'
+            - type: "null"
+          title: retriever
+          description: 'Which files of each preview the answer carries, with a link to download each. Absent: the assets alone.'
+        assetIdFilter:
+          type:
+            - string
+            - "null"
+          title: asset_id_filter
+          description: 'Only this one of the voice''s previews. Absent: all of them.'
+      title: GetVoicePreviewAssetsRequest
+      additionalProperties: false
+    voplica.api.voice.GetVoicePreviewAssetsResponse:
+      type: object
+      properties:
+        previews:
+          type: array
+          items:
+            $ref: '#/components/schemas/voplica.types.file.AssetFileVariantGroups'
+          title: previews
+          description: 0 to 10 pictures and videos, the newest first.
+      title: GetVoicePreviewAssetsResponse
+      additionalProperties: false
+    voplica.api.voice.GetVoiceRequest:
+      type: object
+      anyOf:
+        - type: object
+          properties:
+            idempotencyKey:
+              type: string
+              title: idempotency_key
+              description: The key of a voice Voplica provides, such as `voice.public.warm_narrator`.
+          title: idempotency_key
+        - type: object
+          properties:
+            voiceId:
+              type: string
+              title: voice_id
+          title: voice_id
+      unevaluatedProperties: false
+      not:
+        allOf:
+          - anyOf:
+              - required:
+                  - idempotencyKey
+              - required:
+                  - voiceId
+          - not:
+              oneOf:
+                - required:
+                    - idempotencyKey
+                - required:
+                    - voiceId
+      properties:
+        fieldsFetchingOptions:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.api.voice.VoiceFieldsFetchingOptions'
+            - type: "null"
+          title: fields_fetching_options
+      title: GetVoiceRequest
+    voplica.api.voice.GetVoiceResponse:
+      type: object
+      properties:
+        voice:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.voice.Voice'
+          title: voice
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.voice.VoiceMetadata'
+          title: metadata
+        referenceAudioFiles:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.file.AssetFileVariantGroups'
+            - type: "null"
+          title: reference_audio_files
+          description: The sample's files, only when the request asks for them (VoiceFieldsFetchingOptions.reference_audio_retriever).
+      title: GetVoiceResponse
+      additionalProperties: false
+    voplica.api.voice.ListVoicesFilters:
+      type: object
+      anyOf:
+        - type: object
+          properties:
+            noRelationFilter:
+              allOf:
+                - $ref: '#/components/schemas/google.protobuf.Empty'
+              title: no_relation_filter
+          title: no_relation_filter
+        - type: object
+          properties:
+            query:
+              type: string
+              title: query
+              description: |-
+                A part of the voice's name, in upper or lower case: at least 2 characters, of which the first 100 count. One
+                 character alone is refused with INVALID_ARGUMENT, and an empty text is no filter. With a text the list is sorted by
+                 creation time, whatever `sort_key` says.
+          title: query
+        - type: object
+          properties:
+            tag:
+              type: string
+              title: tag
+              description: Only voices with this tag, written as the voice carries it.
+          title: tag
+      unevaluatedProperties: false
+      not:
+        allOf:
+          - anyOf:
+              - required:
+                  - noRelationFilter
+              - required:
+                  - query
+              - required:
+                  - tag
+          - not:
+              oneOf:
+                - required:
+                    - noRelationFilter
+                - required:
+                    - query
+                - required:
+                    - tag
+      properties:
+        ownerId:
+          type:
+            - string
+            - "null"
+          title: owner_id
+          description: |-
+            Your own user id lists your own voices, published or not. Without it, or with somebody else's, the list holds only
+             voices that are PUBLIC and PUBLISHED.
+        visibility:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.base.VisibilityType'
+            - type: "null"
+          title: visibility
+          description: Read only with your own `owner_id`.
+        status:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.base.PublishStatus'
+            - type: "null"
+          title: status
+          description: Read only with your own `owner_id`.
+        nsfw:
+          type:
+            - boolean
+            - "null"
+          title: nsfw
+          description: 'True: only voices marked NSFW. False: none of them. Absent: both.'
+        language:
+          type:
+            - string
+            - "null"
+          title: language
+          description: Only voices with exactly this language, such as `en`.
+      title: ListVoicesFilters
+    voplica.api.voice.ListVoicesRequest:
+      type: object
+      properties:
+        filters:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.api.voice.ListVoicesFilters'
+            - type: "null"
+          title: filters
+        limit:
+          type: string
+          title: limit
+          format: int64
+          description: 'How many voices a page holds at most. Required: 1 to 100.'
+        sort:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.api.voice.ListVoicesSorting'
+            - type: "null"
+          title: sort
+          description: 'Absent: the newest first.'
+        fieldsFetchingOptions:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.api.voice.VoiceFieldsFetchingOptions'
+            - type: "null"
+          title: fields_fetching_options
+        cursor:
+          type:
+            - string
+            - "null"
+          title: cursor
+          description: 'For another page: `next_token` of an earlier answer, or its `prev_token` with `before`. Absent for the first page.'
+        before:
+          type: boolean
+          title: before
+          description: True reads the page before `cursor`, false the page after it.
+        checkMoreAvailable:
+          type: boolean
+          title: check_more_available
+          description: True answers `more_available` too.
+      title: ListVoicesRequest
+      additionalProperties: false
+    voplica.api.voice.ListVoicesResponse:
+      type: object
+      properties:
+        voices:
+          type: array
+          items:
+            $ref: '#/components/schemas/voplica.api.voice.VoiceWithMetadata'
+          title: voices
+        nextToken:
+          type:
+            - string
+            - "null"
+          title: next_token
+          description: The `cursor` of the page after this one. Absent when this page is empty.
+        prevToken:
+          type:
+            - string
+            - "null"
+          title: prev_token
+          description: The `cursor` of the page before this one, with `before`. Absent when this page is empty.
+        moreAvailable:
+          type:
+            - boolean
+            - "null"
+          title: more_available
+          description: Whether more voices follow in the direction read, only when the request asks (`check_more_available`).
+      title: ListVoicesResponse
+      additionalProperties: false
+    voplica.api.voice.ListVoicesSorting:
+      type: object
+      properties:
+        sortKey:
+          allOf:
+            - $ref: '#/components/schemas/voplica.api.voice.VoiceSortKey'
+          title: sort_key
+        ascSort:
+          type: boolean
+          title: asc_sort
+          description: 'False: the newest, or the highest score, first.'
+      title: ListVoicesSorting
+      additionalProperties: false
+    voplica.api.voice.UpdateVoicePublishStatusRequest:
+      type: object
+      properties:
+        voiceId:
+          type: string
+          title: voice_id
+        status:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.base.PublishStatus'
+          title: status
+          description: PUBLISHED, or UNPUBLISHED to take the voice back.
+      title: UpdateVoicePublishStatusRequest
+      additionalProperties: false
+    voplica.api.voice.UpdateVoicePublishStatusResponse:
+      type: object
+      properties:
+        voice:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.voice.Voice'
+          title: voice
+      title: UpdateVoicePublishStatusResponse
+      additionalProperties: false
+    voplica.api.voice.UpdateVoiceRequest:
+      type: object
+      properties:
+        voiceId:
+          type: string
+          title: voice_id
+        name:
+          type:
+            - string
+            - "null"
+          title: name
+        description:
+          type:
+            - string
+            - "null"
+          title: description
+        visibility:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.base.VisibilityType'
+            - type: "null"
+          title: visibility
+        nsfw:
+          type:
+            - boolean
+            - "null"
+          title: nsfw
+        referenceAudio:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.file.FileReference'
+            - type: "null"
+          title: reference_audio
+          description: Another sample. Send `reference_audio_asset_id` with it, and `reference_transcript`, which belongs to the sample.
+        referenceTranscript:
+          type:
+            - string
+            - "null"
+          title: reference_transcript
+        language:
+          type:
+            - string
+            - "null"
+          title: language
+          description: An empty text removes the language.
+        tags:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.base.StringArray'
+            - type: "null"
+          title: tags
+          description: 'Replaces all the voice''s tags: at most 5, stored in lower case. An empty list removes them.'
+        defaultPreview:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.file.AssetSelectionStrategy'
+            - type: "null"
+          title: default_preview
+        safeDefaultPreview:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.file.SafePreviewSelection'
+            - type: "null"
+          title: safe_default_preview
+          description: |-
+            Sets or clears the safe default preview (Voice.safe_default_preview); unset = unchanged. use_asset_id must name a
+             preview already attached to this voice.
+        extraMetadataJson:
+          type:
+            - string
+            - "null"
+          title: extra_metadata_json
+          description: |-
+            Notes about the voice, as a JSON document: where its sample comes from, for example. Everybody who may see the voice
+             can read them.
+        referenceAudioAssetId:
+          type:
+            - string
+            - "null"
+          title: reference_audio_asset_id
+          description: 'The asset of the new sample: see CreateVoiceRequest.reference_audio_asset_id.'
+      title: UpdateVoiceRequest
+      additionalProperties: false
+      description: Changes only the fields that are set.
+    voplica.api.voice.UpdateVoiceResponse:
+      type: object
+      properties:
+        voice:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.voice.Voice'
+          title: voice
+      title: UpdateVoiceResponse
+      additionalProperties: false
+    voplica.api.voice.VoiceFieldsFetchingOptions:
+      type: object
+      properties:
+        defaultPreviewRetriever:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.file.FilesRetriever'
+            - type: "null"
+          title: default_preview_retriever
+          description: 'For the voice''s picture or video: Voice.default_preview and Voice.safe_default_preview.'
+        referenceAudioRetriever:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.file.FilesRetriever'
+            - type: "null"
+          title: reference_audio_retriever
+          description: 'For the voice''s sample: `reference_audio_files` of the answer.'
+      title: VoiceFieldsFetchingOptions
+      additionalProperties: false
+      description: |-
+        Which of a voice's files the answer carries, each with a link to download it (`uri`). Without these options the answer
+         names the assets alone. Everybody who may see the voice may ask for its files.
+    voplica.api.voice.VoiceSortKey:
+      type: string
+      title: VoiceSortKey
+      enum:
+        - VOICE_SORT_KEY_UNSPECIFIED
+        - VOICE_CREATED_AT
+        - VOICE_TRENDING_SCORE
+    voplica.api.voice.VoiceWithMetadata:
+      type: object
+      properties:
+        voice:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.voice.Voice'
+          title: voice
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.voice.VoiceMetadata'
+          title: metadata
+        referenceAudioFiles:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.file.AssetFileVariantGroups'
+            - type: "null"
+          title: reference_audio_files
+          description: The sample's files, only when the request asks for them (VoiceFieldsFetchingOptions.reference_audio_retriever).
+      title: VoiceWithMetadata
+      additionalProperties: false
     voplica.api.workflow.AddWorkflowVariantPreviewAssetRequest:
       type: object
       properties:
@@ -9246,7 +9804,9 @@ components:
           allOf:
             - $ref: '#/components/schemas/voplica.types.base.VisibilityType'
           title: visibility
-          description: Visibility of this workflow execution
+          description: |-
+            Visibility of this workflow execution. Send PRIVATE: only you can read your executions, whatever stands here.
+             What becomes of the content that an execution makes is said in content_publish_policy.
         workflowInput:
           type: object
           title: workflow_input
@@ -13710,6 +14270,18 @@ components:
         Where a subject occurs inside a VIDEO asset: one contiguous TRACK of the same subject.
          The same person re-appearing after a long absence may be a second track (second instance)
          - assign both to the same `DatasetSubject`.
+    voplica.types.ai.model.AutomaticSelectionSummarySource:
+      type: string
+      title: AutomaticSelectionSummarySource
+      enum:
+        - AUTOMATIC_SELECTION_SUMMARY_SOURCE_UNSPECIFIED
+        - AUTOMATIC_SELECTION_SUMMARY_SOURCE_PLATFORM
+        - AUTOMATIC_SELECTION_SUMMARY_SOURCE_OWNER
+        - AUTOMATIC_SELECTION_SUMMARY_SOURCE_STAFF
+      description: |-
+        Who wrote a variant's `GenModelVariantMetadata.automatic_selection_summary`. The platform writes one only while no
+         person has: what a person wrote or emptied, it never changes. A variant added to the model later starts with the
+         owner's newest summary as OWNER's, an emptied one included.
     voplica.types.ai.model.CheckpointModelTypeMetadata:
       type: object
       title: CheckpointModelTypeMetadata
@@ -14470,6 +15042,25 @@ components:
           description: |-
             True when the platform's administrators keep this version, and with it every version of its model, out of
              automatic picks. Answered to the model's owner only.
+        automaticSelectionSummary:
+          type:
+            - string
+            - "null"
+          title: automatic_selection_summary
+          description: |-
+            One line on what this variant of an extra model (LoRA) adds to a picture or a video, written for the platform's
+             automatic pick of extra models and not for visitors. Served to the variant's owner, to administrators and to the
+             platform itself; absent for every other caller, and while there is none. Never served empty: an emptied summary is
+             absent.
+        automaticSelectionSummarySource:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.ai.model.AutomaticSelectionSummarySource'
+            - type: "null"
+          title: automatic_selection_summary_source
+          description: |-
+            Who wrote `automatic_selection_summary`; served to the same callers. OWNER or STAFF beside an absent summary: this
+             person emptied it, the variant has none and the platform writes none. For a caller who is served them, any other
+             absent summary is one nobody has written yet.
       title: GenModelVariantMetadata
       additionalProperties: false
     voplica.types.ai.model.ImportModelFields:
@@ -14663,7 +15254,10 @@ components:
             - string
             - "null"
           title: summary
-          description: One sentence on what the model does, in the owner's words. ABSENT = none.
+          description: |-
+            One sentence on what the model does, in the owner's words, for everybody who may see the model. ABSENT = none. The
+             platform's automatic pick reads a version's own `GenModelVariantMetadata.automatic_selection_summary` first, and
+             this sentence only where the version has none and no person emptied it.
         defaultStrength:
           type:
             - number
@@ -18532,6 +19126,9 @@ components:
             - string
             - "null"
           title: voice_id
+          description: |-
+            A voice of the voice library (voplica.api.voice.VoiceService): one of yours, or one that is public. When it is set, its own
+             sample, transcript and language are used instead of the members above.
       title: CharacterVoice
       additionalProperties: false
     voplica.types.content.Content:
@@ -22094,6 +22691,126 @@ components:
         Third-party platforms whose user-owned API tokens the vault can hold.
          Only CIVITAI and HUGGING_FACE have consumers today (model import); the other values reserve
          the names of platforms the owner listed for future per-user keys.
+    voplica.types.voice.Voice:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+        name:
+          type: string
+          title: name
+        ownerId:
+          type: string
+          title: owner_id
+        visibility:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.base.VisibilityType'
+          title: visibility
+        createdAt:
+          type: string
+          title: created_at
+          format: int64
+          description: When the voice was made, in seconds since the Unix epoch.
+        status:
+          allOf:
+            - $ref: '#/components/schemas/voplica.types.base.PublishStatus'
+          title: status
+        defaultPreview:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.file.AssetFileVariantGroups'
+            - type: "null"
+          title: default_preview
+          description: |-
+            The picture or video the voice is shown with; absent when it has none. Its files come only when the request asks for
+             them (VoiceFieldsFetchingOptions.default_preview_retriever). To hear the voice, ask for its sample
+             (VoiceFieldsFetchingOptions.reference_audio_retriever).
+        safeDefaultPreview:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.file.AssetFileVariantGroups'
+            - type: "null"
+          title: safe_default_preview
+          description: |-
+            The owner's choice of a safe alternative to default_preview; absent when none is set. Filled like default_preview:
+             file_variant_groups are returned only if requested explicitly (the same retriever).
+        nsfw:
+          type: boolean
+          title: nsfw
+          description: True when the voice is meant for NSFW content.
+        likesCount:
+          type: string
+          title: likes_count
+          format: int64
+          description: Engagement metrics (read-only, updated by the platform).
+        engagementCount:
+          type: string
+          title: engagement_count
+          format: int64
+        viewsCount:
+          type: string
+          title: views_count
+          format: int64
+      title: Voice
+      additionalProperties: false
+      description: |-
+        A voice of the library: a sample of speech and what describes it. Speech can be made with it, and a character can speak
+         with it (CharacterVoice.voice_id).
+    voplica.types.voice.VoiceMetadata:
+      type: object
+      properties:
+        referenceAudio:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.file.FileReference'
+            - type: "null"
+          title: reference_audio
+          description: The voice's sample.
+        referenceTranscript:
+          type:
+            - string
+            - "null"
+          title: reference_transcript
+          description: What the sample says.
+        language:
+          type:
+            - string
+            - "null"
+          title: language
+          description: The language the voice speaks, as a short code such as `en`.
+        description:
+          type: string
+          title: description
+          description: What the voice sounds like, in words.
+        defaultPreviewManualSelected:
+          type: boolean
+          title: default_preview_manual_selected
+          description: True when the owner chose the default preview; false when it is the newest one.
+        tags:
+          type: array
+          items:
+            type: string
+          title: tags
+          description: The voice's tags, in lower case (ListVoicesFilters.tag).
+        extraMetadataJson:
+          type:
+            - string
+            - "null"
+          title: extra_metadata_json
+          description: |-
+            Notes about the voice, as a JSON document: how its sample was made, for example. Everybody who may see the voice can
+             read them.
+        referenceAudioAssetId:
+          type:
+            - string
+            - "null"
+          title: reference_audio_asset_id
+          description: |-
+            The asset of the sample's audio file. Absent: the voice has no sample to listen to, and none for a speech request that
+             names the voice by its id.
+      title: VoiceMetadata
+      additionalProperties: false
+      description: |-
+        What describes a voice, beside its name. Everybody who may see the voice reads all of it, and the owner's user id on the
+         voice.
     voplica.types.workflow.NodeVariantShortPreview:
       type: object
       properties:
@@ -22282,7 +22999,7 @@ components:
           allOf:
             - $ref: '#/components/schemas/voplica.types.base.VisibilityType'
           title: visibility
-          description: Visibility of this workflow execution
+          description: Visibility that this workflow execution was started with. Only its owner can read it, whatever stands here.
         workflowInput:
           type: object
           title: workflow_input
@@ -23968,8 +24685,8 @@ components:
             - type: "null"
           title: default_visibility
           description: |-
-            Visibility for auto-created content. If not set, inherits from the workflow
-             execution's visibility setting.
+            Visibility for auto-created content. If not set, the content is PRIVATE. The visibility of the
+             workflow execution itself plays no part here.
         expectedMpaRating:
           oneOf:
             - $ref: '#/components/schemas/voplica.types.base.MPARating'
@@ -23998,7 +24715,7 @@ components:
          If not provided in ExecuteWorkflowRequest, the default behavior is:
          - enabled = true (content is auto-created for publishable steps)
          - auto_publish_final = false (all content starts as DRAFT)
-         - visibility and MPA rating inherited from the workflow execution
+         - the content is PRIVATE, whatever the visibility of the workflow execution
     voplica.types.workflow.common.WorkflowContentPublishStage:
       type: string
       title: WorkflowContentPublishStage
@@ -31183,6 +31900,408 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/voplica.api.payment.ListOperationTransactionsResponse'
+  /voplica.api.voice.VoiceService/AddVoicePreviewAsset:
+    post:
+      tags:
+        - voplica.api.voice.VoiceService
+      summary: AddVoicePreviewAsset
+      description: |-
+        Adds a picture or a video to a voice of yours, at most 10. The newest one is the voice's default preview, unless you
+         chose another (UpdateVoiceRequest.default_preview). An account can add a limited number a day and a month; over it the
+         call answers RESOURCE_EXHAUSTED.
+      operationId: VoiceService_AddVoicePreviewAsset
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/voplica.api.voice.AddVoicePreviewAssetRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/voplica.api.voice.AddVoicePreviewAssetResponse'
+  /voplica.api.voice.VoiceService/CreateVoice:
+    post:
+      tags:
+        - voplica.api.voice.VoiceService
+      summary: CreateVoice
+      description: |-
+        Makes a voice of yours from an audio file of yours, such as one you uploaded (FilesService/InitFileUpload). It starts
+         unpublished: other people see it only once you publish it (UpdateVoicePublishStatus). Creating or using a real person's
+         voice requires that person's permission (https://voplica.com/terms-of-use). An account can make a limited number of
+         voices a day and a month; over it the call answers RESOURCE_EXHAUSTED.
+      operationId: VoiceService_CreateVoice
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/voplica.api.voice.CreateVoiceRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/voplica.api.voice.CreateVoiceResponse'
+  /voplica.api.voice.VoiceService/DeleteVoice:
+    post:
+      tags:
+        - voplica.api.voice.VoiceService
+      summary: DeleteVoice
+      description: Deletes a voice of yours. The files of its sample and its previews stay in your account.
+      operationId: VoiceService_DeleteVoice
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/voplica.api.voice.DeleteVoiceRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/voplica.api.voice.DeleteVoiceResponse'
+  /voplica.api.voice.VoiceService/DeleteVoicePreviewAsset:
+    post:
+      tags:
+        - voplica.api.voice.VoiceService
+      summary: DeleteVoicePreviewAsset
+      description: Takes a picture or a video off a voice of yours. The asset itself stays in your account.
+      operationId: VoiceService_DeleteVoicePreviewAsset
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/voplica.api.voice.DeleteVoicePreviewAssetRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/voplica.api.voice.DeleteVoicePreviewAssetResponse'
+  /voplica.api.voice.VoiceService/GetMultiVoices:
+    post:
+      tags:
+        - voplica.api.voice.VoiceService
+      summary: GetMultiVoices
+      description: Reads several voices by their ids.
+      operationId: VoiceService_GetMultiVoices
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/voplica.api.voice.GetMultiVoicesRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/voplica.api.voice.GetMultiVoicesResponse'
+  /voplica.api.voice.VoiceService/GetVoice:
+    post:
+      tags:
+        - voplica.api.voice.VoiceService
+      summary: GetVoice
+      description: Reads one voice and what describes it, by its id or its key.
+      operationId: VoiceService_GetVoice
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/voplica.api.voice.GetVoiceRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/voplica.api.voice.GetVoiceResponse'
+  /voplica.api.voice.VoiceService/GetVoicePreviewAssets:
+    post:
+      tags:
+        - voplica.api.voice.VoiceService
+      summary: GetVoicePreviewAssets
+      description: Lists a voice's pictures and videos.
+      operationId: VoiceService_GetVoicePreviewAssets
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/voplica.api.voice.GetVoicePreviewAssetsRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/voplica.api.voice.GetVoicePreviewAssetsResponse'
+  /voplica.api.voice.VoiceService/ListVoices:
+    post:
+      tags:
+        - voplica.api.voice.VoiceService
+      summary: ListVoices
+      description: 'Lists voices, a page at a time: the public ones, or your own with your user id in `filters.owner_id`.'
+      operationId: VoiceService_ListVoices
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/voplica.api.voice.ListVoicesRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/voplica.api.voice.ListVoicesResponse'
+  /voplica.api.voice.VoiceService/UpdateVoice:
+    post:
+      tags:
+        - voplica.api.voice.VoiceService
+      summary: UpdateVoice
+      description: |-
+        Changes a voice of yours: its name, its description, its sample and what else UpdateVoiceRequest names. An account can
+         make a limited number of changes a day and a month; over it the call answers RESOURCE_EXHAUSTED.
+      operationId: VoiceService_UpdateVoice
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/voplica.api.voice.UpdateVoiceRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/voplica.api.voice.UpdateVoiceResponse'
+  /voplica.api.voice.VoiceService/UpdateVoicePublishStatus:
+    post:
+      tags:
+        - voplica.api.voice.VoiceService
+      summary: UpdateVoicePublishStatus
+      description: |-
+        Publishes a voice of yours, or takes it back. A voice that is PUBLISHED and PUBLIC is open to everybody: they can
+         find it, listen to it and make speech with it. Other people get the files of its sample and its previews once
+         Voplica's rating allows it. A call counts toward UpdateVoice's limit.
+      operationId: VoiceService_UpdateVoicePublishStatus
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/voplica.api.voice.UpdateVoicePublishStatusRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/voplica.api.voice.UpdateVoicePublishStatusResponse'
   /voplica.api.workflow.NodeRegistryService/GetNode:
     post:
       tags:
@@ -32444,6 +33563,11 @@ tags:
     description: The notification service.
   - name: voplica.api.payment.PaymentService
     description: The payment service.
+  - name: voplica.api.voice.VoiceService
+    description: |-
+      The voice library: the voices you make and the ones other people make public. A speech request can name a voice by its id.
+       You always see your own voices. Other people see a voice, with a key or without one, only when it is both PUBLIC and
+       PUBLISHED. A voice that is not there for you, or not yours to change, answers NOT_FOUND.
   - name: voplica.api.workflow.NodeRegistryService
   - name: voplica.api.workflow.TypesSpecService
   - name: voplica.api.workflow.WorkflowService

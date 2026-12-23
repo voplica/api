@@ -23,12 +23,12 @@ import "voplica/types/workflow/common/workflow_content_publish_stage.proto";
 // If not provided in ExecuteWorkflowRequest, the default behavior is:
 // - enabled = true (content is auto-created for publishable steps)
 // - auto_publish_final = false (all content starts as DRAFT)
-// - visibility and MPA rating inherited from the workflow execution
+// - the content is PRIVATE, whatever the visibility of the workflow execution
 message WorkflowContentPublishPolicy {
   // If unspecified - if not set, inherits from the workflow variant `default_publish_stage`.
   optional WorkflowContentPublishStage publish_stage = 1;
-  // Visibility for auto-created content. If not set, inherits from the workflow
-  // execution's visibility setting.
+  // Visibility for auto-created content. If not set, the content is PRIVATE. The visibility of the
+  // workflow execution itself plays no part here.
   optional voplica.types.base.VisibilityType default_visibility = 2;
   // MPA rating for auto-created content.
   // If the content is detected to be produced with higher-level mpa_rating this content will not be auto-published.

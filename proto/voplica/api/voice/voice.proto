@@ -1,0 +1,311 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.api.voice;
+option java_multiple_files = true;
+option java_package = "com.voplica.api.voice";
+option go_package = "voplica.com/api/voice";
+option csharp_namespace = "Voplica.Api.Voice";
+import "voplica/auth.proto";
+import "voplica/types/voice/voice.proto";
+import "voplica/types/base/visibility.proto";
+import "voplica/types/base/publish_status.proto";
+import "voplica/types/base/string_array.proto";
+import "voplica/types/file/files.proto";
+import "google/protobuf/empty.proto";
+
+message CreateVoiceRequest {
+  // The voice's name.
+  string name = 1;
+  // What the voice sounds like, in words.
+  optional string description = 2;
+  // PRIVATE or PUBLIC. Send one of the two: without it the voice is not public and reads back VISIBILITY_UNSPECIFIED.
+  // Other people see a PUBLIC voice once it is published (UpdateVoicePublishStatus).
+  voplica.types.base.VisibilityType visibility = 3;
+  // True when the voice is meant for NSFW content.
+  bool nsfw = 4;
+  // The sample: an audio file of yours, by its id (`file_id`). Best is a clean clip of the voice speaking, 5 to 15 seconds
+  // long. Send `reference_audio_asset_id` with it. A voice can also get its sample later (UpdateVoice).
+  optional voplica.types.file.FileReference reference_audio = 5;
+  // What the sample says.
+  optional string reference_transcript = 6;
+  // The language the voice speaks, as a short code such as `en`.
+  optional string language = 7;
+  // The asset of the same audio file: FinalizeFileUpload answers it for an upload. It must be yours; any other is refused
+  // with INVALID_ARGUMENT, and one that Voplica rejected or took down with FAILED_PRECONDITION. Without it the voice has no
+  // sample to listen to, and none for a speech request that names the voice by its id.
+  optional string reference_audio_asset_id = 8;
+}
+
+message CreateVoiceResponse {
+  string voice_id = 1;
+}
+
+// Changes only the fields that are set.
+message UpdateVoiceRequest {
+  string voice_id = 1;
+  optional string name = 2;
+  optional string description = 3;
+  optional voplica.types.base.VisibilityType visibility = 4;
+  optional bool nsfw = 5;
+  // Another sample. Send `reference_audio_asset_id` with it, and `reference_transcript`, which belongs to the sample.
+  optional voplica.types.file.FileReference reference_audio = 6;
+  optional string reference_transcript = 7;
+  // An empty text removes the language.
+  optional string language = 8;
+  // Replaces all the voice's tags: at most 5, stored in lower case. An empty list removes them.
+  optional voplica.types.base.StringArray tags = 9;
+  optional voplica.types.file.AssetSelectionStrategy default_preview = 10;
+  // Sets or clears the safe default preview (Voice.safe_default_preview); unset = unchanged. use_asset_id must name a
+  // preview already attached to this voice.
+  optional voplica.types.file.SafePreviewSelection safe_default_preview = 13;
+  // Notes about the voice, as a JSON document: where its sample comes from, for example. Everybody who may see the voice
+  // can read them.
+  optional string extra_metadata_json = 11;
+  // The asset of the new sample: see CreateVoiceRequest.reference_audio_asset_id.
+  optional string reference_audio_asset_id = 12;
+}
+
+message UpdateVoiceResponse {
+  voplica.types.voice.Voice voice = 1;
+}
+
+message UpdateVoicePublishStatusRequest {
+  string voice_id = 1;
+  // PUBLISHED, or UNPUBLISHED to take the voice back.
+  voplica.types.base.PublishStatus status = 2;
+}
+
+message UpdateVoicePublishStatusResponse {
+  voplica.types.voice.Voice voice = 1;
+}
+
+message DeleteVoiceRequest {
+  string voice_id = 1;
+}
+
+message DeleteVoiceResponse {
+}
+
+// Which of a voice's files the answer carries, each with a link to download it (`uri`). Without these options the answer
+// names the assets alone. Everybody who may see the voice may ask for its files.
+message VoiceFieldsFetchingOptions {
+  // For the voice's picture or video: Voice.default_preview and Voice.safe_default_preview.
+  optional voplica.types.file.FilesRetriever default_preview_retriever = 1;
+  // For the voice's sample: `reference_audio_files` of the answer.
+  optional voplica.types.file.FilesRetriever reference_audio_retriever = 2;
+}
+
+message GetVoiceRequest {
+  oneof attribute {
+    string voice_id = 1;
+    // The key of a voice Voplica provides, such as `voice.public.warm_narrator`.
+    string idempotency_key = 2;
+  }
+  optional VoiceFieldsFetchingOptions fields_fetching_options = 3;
+}
+
+message GetVoiceResponse {
+  voplica.types.voice.Voice voice = 1;
+  voplica.types.voice.VoiceMetadata metadata = 2;
+  // The sample's files, only when the request asks for them (VoiceFieldsFetchingOptions.reference_audio_retriever).
+  optional voplica.types.file.AssetFileVariantGroups reference_audio_files = 3;
+}
+
+message GetMultiVoicesRequest {
+  // At most 100.
+  repeated string voice_ids = 1;
+  optional VoiceFieldsFetchingOptions fields_fetching_options = 2;
+}
+
+message VoiceWithMetadata {
+  voplica.types.voice.Voice voice = 1;
+  voplica.types.voice.VoiceMetadata metadata = 2;
+  // The sample's files, only when the request asks for them (VoiceFieldsFetchingOptions.reference_audio_retriever).
+  optional voplica.types.file.AssetFileVariantGroups reference_audio_files = 3;
+}
+
+message GetMultiVoicesResponse {
+  // In the order of `voice_ids`. A voice that does not exist, or that you may not see, is left out.
+  repeated VoiceWithMetadata voices = 1;
+}
+
+enum VoiceSortKey {
+  // Read as VOICE_CREATED_AT.
+  VOICE_SORT_KEY_UNSPECIFIED = 0;
+  VOICE_CREATED_AT = 1;
+  VOICE_TRENDING_SCORE = 2;
+}
+
+message ListVoicesSorting {
+  VoiceSortKey sort_key = 1;
+  // False: the newest, or the highest score, first.
+  bool asc_sort = 2;
+}
+
+message ListVoicesFilters {
+  // Your own user id lists your own voices, published or not. Without it, or with somebody else's, the list holds only
+  // voices that are PUBLIC and PUBLISHED.
+  optional string owner_id = 1;
+  // Read only with your own `owner_id`.
+  optional voplica.types.base.VisibilityType visibility = 2;
+  // Read only with your own `owner_id`.
+  optional voplica.types.base.PublishStatus status = 3;
+  // True: only voices marked NSFW. False: none of them. Absent: both.
+  optional bool nsfw = 4;
+  // Only voices with exactly this language, such as `en`.
+  optional string language = 5;
+  oneof relation {
+    google.protobuf.Empty no_relation_filter = 10;
+    // Only voices with this tag, written as the voice carries it.
+    string tag = 11;
+    // A part of the voice's name, in upper or lower case: at least 2 characters, of which the first 100 count. One
+    // character alone is refused with INVALID_ARGUMENT, and an empty text is no filter. With a text the list is sorted by
+    // creation time, whatever `sort_key` says.
+    string query = 12;
+  }
+}
+
+message ListVoicesRequest {
+  optional ListVoicesFilters filters = 1;
+  // How many voices a page holds at most. Required: 1 to 100.
+  int64 limit = 2;
+  // Absent: the newest first.
+  optional ListVoicesSorting sort = 3;
+  optional VoiceFieldsFetchingOptions fields_fetching_options = 4;
+  // For another page: `next_token` of an earlier answer, or its `prev_token` with `before`. Absent for the first page.
+  optional string cursor = 10;
+  // True reads the page before `cursor`, false the page after it.
+  bool before = 11;
+  // True answers `more_available` too.
+  bool check_more_available = 12;
+}
+
+message ListVoicesResponse {
+  repeated VoiceWithMetadata voices = 1;
+  // The `cursor` of the page after this one. Absent when this page is empty.
+  optional string next_token = 2;
+  // The `cursor` of the page before this one, with `before`. Absent when this page is empty.
+  optional string prev_token = 3;
+  // Whether more voices follow in the direction read, only when the request asks (`check_more_available`).
+  optional bool more_available = 4;
+}
+
+message AddVoicePreviewAssetRequest {
+  string voice_id = 1;
+  // A picture or a video of yours (an IMAGE_ASSET or a VIDEO_ASSET). One that Voplica rejected or took down is refused
+  // with FAILED_PRECONDITION.
+  string asset_id = 2;
+}
+
+message AddVoicePreviewAssetResponse {
+}
+
+message DeleteVoicePreviewAssetRequest {
+  string voice_id = 1;
+  string asset_id = 2;
+}
+
+message DeleteVoicePreviewAssetResponse {
+}
+
+message GetVoicePreviewAssetsRequest {
+  string voice_id = 1;
+  // Which files of each preview the answer carries, with a link to download each. Absent: the assets alone.
+  optional voplica.types.file.FilesRetriever retriever = 2;
+  // Only this one of the voice's previews. Absent: all of them.
+  optional string asset_id_filter = 3;
+}
+
+message GetVoicePreviewAssetsResponse {
+  // 0 to 10 pictures and videos, the newest first.
+  repeated voplica.types.file.AssetFileVariantGroups previews = 1;
+}
+
+// The voice library: the voices you make and the ones other people make public. A speech request can name a voice by its id.
+// You always see your own voices. Other people see a voice, with a key or without one, only when it is both PUBLIC and
+// PUBLISHED. A voice that is not there for you, or not yours to change, answers NOT_FOUND.
+service VoiceService {
+  // Makes a voice of yours from an audio file of yours, such as one you uploaded (FilesService/InitFileUpload). It starts
+  // unpublished: other people see it only once you publish it (UpdateVoicePublishStatus). Creating or using a real person's
+  // voice requires that person's permission (https://voplica.com/terms-of-use). An account can make a limited number of
+  // voices a day and a month; over it the call answers RESOURCE_EXHAUSTED.
+  rpc CreateVoice (CreateVoiceRequest) returns (CreateVoiceResponse) {
+    option (auth) = {
+      auth_type: ANY_USER,
+      pat_allowed: true
+    };
+  }
+  // Changes a voice of yours: its name, its description, its sample and what else UpdateVoiceRequest names. An account can
+  // make a limited number of changes a day and a month; over it the call answers RESOURCE_EXHAUSTED.
+  rpc UpdateVoice (UpdateVoiceRequest) returns (UpdateVoiceResponse) {
+    option (auth) = {
+      auth_type: ANY_USER,
+      pat_allowed: true
+    };
+  }
+  // Publishes a voice of yours, or takes it back. A voice that is PUBLISHED and PUBLIC is open to everybody: they can
+  // find it, listen to it and make speech with it. Other people get the files of its sample and its previews once
+  // Voplica's rating allows it. A call counts toward UpdateVoice's limit.
+  rpc UpdateVoicePublishStatus (UpdateVoicePublishStatusRequest) returns (UpdateVoicePublishStatusResponse) {
+    option (auth) = {
+      auth_type: ANY_USER,
+      pat_allowed: true
+    };
+  }
+  // Deletes a voice of yours. The files of its sample and its previews stay in your account.
+  rpc DeleteVoice (DeleteVoiceRequest) returns (DeleteVoiceResponse) {
+    option (auth) = {
+      auth_type: ANY_USER,
+      pat_allowed: true
+    };
+  }
+  // Reads one voice and what describes it, by its id or its key.
+  rpc GetVoice (GetVoiceRequest) returns (GetVoiceResponse) {
+    option (auth) = {
+      auth_type: NOT_REQUIRED,
+      pat_allowed: true
+    };
+  }
+  // Reads several voices by their ids.
+  rpc GetMultiVoices (GetMultiVoicesRequest) returns (GetMultiVoicesResponse) {
+    option (auth) = {
+      auth_type: NOT_REQUIRED,
+      pat_allowed: true
+    };
+  }
+  // Lists voices, a page at a time: the public ones, or your own with your user id in `filters.owner_id`.
+  rpc ListVoices (ListVoicesRequest) returns (ListVoicesResponse) {
+    option (auth) = {
+      auth_type: NOT_REQUIRED,
+      pat_allowed: true
+    };
+  }
+  // Adds a picture or a video to a voice of yours, at most 10. The newest one is the voice's default preview, unless you
+  // chose another (UpdateVoiceRequest.default_preview). An account can add a limited number a day and a month; over it the
+  // call answers RESOURCE_EXHAUSTED.
+  rpc AddVoicePreviewAsset (AddVoicePreviewAssetRequest) returns (AddVoicePreviewAssetResponse) {
+    option (auth) = {
+      auth_type: ANY_USER,
+      pat_allowed: true
+    };
+  }
+  // Takes a picture or a video off a voice of yours. The asset itself stays in your account.
+  rpc DeleteVoicePreviewAsset (DeleteVoicePreviewAssetRequest) returns (DeleteVoicePreviewAssetResponse) {
+    option (auth) = {
+      auth_type: ANY_USER,
+      pat_allowed: true
+    };
+  }
+  // Lists a voice's pictures and videos.
+  rpc GetVoicePreviewAssets (GetVoicePreviewAssetsRequest) returns (GetVoicePreviewAssetsResponse) {
+    option (auth) = {
+      auth_type: NOT_REQUIRED,
+      pat_allowed: true
+    };
+  }
+}

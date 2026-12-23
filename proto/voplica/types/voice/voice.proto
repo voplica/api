@@ -1,0 +1,64 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.types.voice;
+option java_multiple_files = true;
+option java_package = "com.voplica.types.voice";
+option go_package = "voplica.com/types/voice";
+option csharp_namespace = "Voplica.Types.Voice";
+import "voplica/types/base/visibility.proto";
+import "voplica/types/base/publish_status.proto";
+import "voplica/types/file/files.proto";
+
+// A voice of the library: a sample of speech and what describes it. Speech can be made with it, and a character can speak
+// with it (CharacterVoice.voice_id).
+message Voice {
+  string id = 1;
+  string name = 2;
+  string owner_id = 3;
+  voplica.types.base.VisibilityType visibility = 4;
+  // When the voice was made, in seconds since the Unix epoch.
+  uint64 created_at = 6;
+  voplica.types.base.PublishStatus status = 7;
+  // The picture or video the voice is shown with; absent when it has none. Its files come only when the request asks for
+  // them (VoiceFieldsFetchingOptions.default_preview_retriever). To hear the voice, ask for its sample
+  // (VoiceFieldsFetchingOptions.reference_audio_retriever).
+  optional voplica.types.file.AssetFileVariantGroups default_preview = 8;
+  // The owner's choice of a safe alternative to default_preview; absent when none is set. Filled like default_preview:
+  // file_variant_groups are returned only if requested explicitly (the same retriever).
+  optional voplica.types.file.AssetFileVariantGroups safe_default_preview = 10;
+  // True when the voice is meant for NSFW content.
+  bool nsfw = 9;
+  // Engagement metrics (read-only, updated by the platform).
+  uint64 likes_count = 20;
+  uint64 engagement_count = 21;
+  uint64 views_count = 22;
+  reserved 11;
+}
+
+// What describes a voice, beside its name. Everybody who may see the voice reads all of it, and the owner's user id on the
+// voice.
+message VoiceMetadata {
+  // The voice's sample.
+  optional voplica.types.file.FileReference reference_audio = 1;
+  // What the sample says.
+  optional string reference_transcript = 2;
+  // The language the voice speaks, as a short code such as `en`.
+  optional string language = 3;
+  // What the voice sounds like, in words.
+  string description = 4;
+  // True when the owner chose the default preview; false when it is the newest one.
+  bool default_preview_manual_selected = 5;
+  // The voice's tags, in lower case (ListVoicesFilters.tag).
+  repeated string tags = 6;
+  // Notes about the voice, as a JSON document: how its sample was made, for example. Everybody who may see the voice can
+  // read them.
+  optional string extra_metadata_json = 7;
+  // The asset of the sample's audio file. Absent: the voice has no sample to listen to, and none for a speech request that
+  // names the voice by its id.
+  optional string reference_audio_asset_id = 8;
+}

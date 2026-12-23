@@ -260,6 +260,21 @@ enum RevenueShareEligibility {
   REVENUE_SHARE_DUPLICATE_CONTENT = 10;
 }
 
+// Who wrote a variant's `GenModelVariantMetadata.automatic_selection_summary`. The platform writes one only while no
+// person has: what a person wrote or emptied, it never changes. A variant added to the model later starts with the
+// owner's newest summary as OWNER's, an emptied one included.
+enum AutomaticSelectionSummarySource {
+  // No writer is named. Read it like an absent source.
+  AUTOMATIC_SELECTION_SUMMARY_SOURCE_UNSPECIFIED = 0;
+  // The platform wrote it, from what the model and the variant say of themselves (such as their names, the description
+  // and the trigger words). It may write it again after one of these was edited.
+  AUTOMATIC_SELECTION_SUMMARY_SOURCE_PLATFORM = 1;
+  // The variant's owner wrote it, or emptied it.
+  AUTOMATIC_SELECTION_SUMMARY_SOURCE_OWNER = 2;
+  // An administrator who is not the owner wrote it, or emptied it.
+  AUTOMATIC_SELECTION_SUMMARY_SOURCE_STAFF = 3;
+}
+
 message GenModelVariantMetadata {
   // Manually set default preview asset.
   // If `false` - it means that the default preview is using `latest` asset selection strategy.
@@ -301,6 +316,15 @@ message GenModelVariantMetadata {
   // True when the platform's administrators keep this version, and with it every version of its model, out of
   // automatic picks. Answered to the model's owner only.
   optional bool automatic_selection_blocked = 18;
+  // One line on what this variant of an extra model (LoRA) adds to a picture or a video, written for the platform's
+  // automatic pick of extra models and not for visitors. Served to the variant's owner, to administrators and to the
+  // platform itself; absent for every other caller, and while there is none. Never served empty: an emptied summary is
+  // absent.
+  optional string automatic_selection_summary = 19;
+  // Who wrote `automatic_selection_summary`; served to the same callers. OWNER or STAFF beside an absent summary: this
+  // person emptied it, the variant has none and the platform writes none. For a caller who is served them, any other
+  // absent summary is one nobody has written yet.
+  optional AutomaticSelectionSummarySource automatic_selection_summary_source = 20;
 }
 
 message GenModelTypeMetadata {
@@ -320,7 +344,9 @@ message CheckpointModelTypeMetadata {
 // and whether the platform may pick it automatically. What the card leaves out keeps the model family's default.
 // Written with UpdateModelRequest.lora_card.
 message LoraModelTypeMetadata {
-  // One sentence on what the model does, in the owner's words. ABSENT = none.
+  // One sentence on what the model does, in the owner's words, for everybody who may see the model. ABSENT = none. The
+  // platform's automatic pick reads a version's own `GenModelVariantMetadata.automatic_selection_summary` first, and
+  // this sentence only where the version has none and no person emptied it.
   optional string summary = 1;
   // The owner's default strength. ABSENT = the family's default.
   optional float default_strength = 2;

@@ -115,5 +115,7 @@ message CharacterVoice {
   optional string audio_dataset_id = 2;
   optional string reference_transcript = 3;
   optional string language = 4;
+  // A voice of the voice library (voplica.api.voice.VoiceService): one of yours, or one that is public. When it is set, its own
+  // sample, transcript and language are used instead of the members above.
   optional string voice_id = 5;
 }

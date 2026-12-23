@@ -16,7 +16,8 @@ enum WorkflowChargeDisposition {
   // The step's charges stand: a user-caused, provider-billed or unknown failure class, or nothing keyed to
   // this step to reverse.
   WORKFLOW_CHARGE_DISPOSITION_CHARGED = 1;
-  // A platform failure class: the step's charges were reversed (credits_reversed_milli).
+  // A platform failure class: the step's charges were reversed, or only those of the part of its work that a fault of
+  // ours lost (credits_reversed_milli is what came back).
   WORKFLOW_CHARGE_DISPOSITION_REVERSED = 2;
   // The same decision recorded while nothing moves (the switch in LOG_ONLY): credits_reversed_milli is what
   // WOULD have been reversed and is never money returned.

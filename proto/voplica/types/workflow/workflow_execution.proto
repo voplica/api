@@ -32,7 +32,7 @@ message WorkflowExecution {
   uint64 last_updated_at = 6;
   // Owner of this workflow execution
   string owner_id = 7;
-  // Visibility of this workflow execution
+  // Visibility that this workflow execution was started with. Only its owner can read it, whatever stands here.
   voplica.types.base.VisibilityType visibility = 8;
   map<string, voplica.types.base.NestedParamValue> workflow_input = 9;
   // For child workflow executions: the parent workflow execution that triggered this child.

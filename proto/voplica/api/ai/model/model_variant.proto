@@ -279,6 +279,18 @@ message UpdateModelVariantRequest {
   // Sets ModelVariant.draft_size, as sampling_steps above, with ModelFamilyExtension.draft_sizes and
   // DRAFT_SIZE_UNSPECIFIED.
   optional voplica.types.ai.common.DraftSize draft_size = 22;
+  // Sets GenModelVariantMetadata.automatic_selection_summary, for a variant of an extra model (LoRA) only. Absent
+  // leaves it unchanged. Send it only when the person changed the text: a text that differs from the stored one is the
+  // person's own, an older text of the platform included. A person's text is folded to one line, and the platform never
+  // writes over it. An empty text means that the person wants none, and the platform writes none either; a text of
+  // blanks only is an empty text. A text that folds to the stored one changes nothing, not even who wrote it; nor does
+  // an empty text where none is stored. An owner's change, an emptied text included, is taken over by the model's other
+  // variants that no person has written or emptied yet; that of an administrator who is not the owner stays on this
+  // variant. A variant added to the model later starts with the owner's newest summary as OWNER's, an emptied one
+  // included. INVALID_ARGUMENT when the member is present, even empty, for a model of another type, and for a text
+  // longer than the platform allows. Writable by the variant's owner or an administrator, as every other field of this
+  // request.
+  optional string automatic_selection_summary = 23;
 }
 
 message UpdateModelVariantResponse {

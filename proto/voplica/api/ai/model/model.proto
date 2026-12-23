@@ -254,7 +254,9 @@ message ExtraModelCandidate {
   string model_variant_id = 1;
   string model_id = 2;
   string name = 3;
-  // The card's `summary`.
+  // What the model does, in one sentence. For administrators and the platform itself: the version's
+  // `GenModelVariantMetadata.automatic_selection_summary`, else the card's `summary`; where a person emptied the
+  // version's, it is empty. For any other caller: the card's `summary`. Empty = none.
   string summary = 4;
   voplica.types.ai.common.SubjectCategory category = 5;
   repeated string trigger_words = 6;
