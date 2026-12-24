@@ -11,6 +11,7 @@ on:
   pull_request:
     paths:
       - "clients/typescript/**"
+      - "clients/testdata/**"
       - "proto/**"
       - ".github/workflows/client.yml"
   workflow_dispatch:

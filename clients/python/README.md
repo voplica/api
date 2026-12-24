@@ -58,6 +58,68 @@ print(info.billing_info.permanent_credits_milli)
 failed call raises `urllib.error.HTTPError`; its body is the JSON error, with its `code` and `message`. Use your key
 on a server only: a key in an app that other people install can be read by anyone.
 
+## A job
+
+A video, an image or a sound is made by a run of a workflow. Its request and its answer have types of their own, such as
+`BaseVideoGenerationInput` and `BaseVideoGenerationOutput`: the editor completes the fields, and a misspelt one is an
+error before anything is sent. A run itself takes and answers values that fit every workflow, so two functions of
+`voplica.jobs` stand between: `to_workflow_input` for a request, `from_workflow_output` for an answer. With the `call` of
+the first call above:
+
+```python
+import time
+
+from voplica.api.workflow import workflow_execution_pb2 as runs
+from voplica.api.workflow import workflow_variant_pb2 as workflows
+from voplica.jobs import from_workflow_output, to_workflow_input
+from voplica.types.ai.video.generation_pb2 import BaseVideoGenerationInput, BaseVideoGenerationOutput
+from voplica.types.base import job_status_pb2, visibility_pb2
+
+RUNS = "voplica.api.workflow.WorkflowExecutionService"
+
+workflow = call(
+    "voplica.api.workflow.WorkflowVariantService/GetWorkflowVariant",
+    workflows.GetWorkflowVariantRequest(idempotency_key="workflow.video.gen.enriched.v1"),
+    workflows.GetWorkflowVariantResponse(),
+).workflow_variant
+video = BaseVideoGenerationInput(
+    prompt="A paper boat drifts on a calm pond at dawn.",
+    num_frames=243,  # 10 seconds
+)
+started = call(
+    f"{RUNS}/ExecuteWorkflow",
+    runs.ExecuteWorkflowRequest(
+        workflow_variant_id=workflow.variant_id,
+        visibility=visibility_pb2.PRIVATE,
+        workflow_input={"main": to_workflow_input(video)},
+    ),
+    runs.ExecuteWorkflowResponse(),
+)
+
+while True:
+    run = call(
+        f"{RUNS}/GetWorkflowExecution",
+        runs.GetWorkflowExecutionRequest(workflow_execution_id=started.workflow_execution_id),
+        runs.GetWorkflowExecutionResponse(),
+    )
+    if run.workflow_execution.status in (job_status_pb2.COMPLETED, job_status_pb2.FAILED, job_status_pb2.CANCELLED):
+        break
+    time.sleep(5)
+
+if run.workflow_execution.status == job_status_pb2.COMPLETED:
+    output = from_workflow_output(run.workflow_output["data"], BaseVideoGenerationOutput)
+    print("The video's file:", output.inference_output.video.id)
+    for warning in output.warnings:
+        print(warning.code, warning.message)
+else:
+    print(run.messages)
+```
+
+`from_workflow_output` skips the fields that your version of the package doesn't know. It raises `ValueError` when the
+output is not there, or when it is a text, a number or a list and not a message.
+[The jobs](https://docs.voplica.com/video/text-to-video/) in the documentation name each workflow, its inputs and its
+outputs.
+
 ## gRPC
 
 Each `*_pb2_grpc` module holds its services' client stubs (`PaymentServiceStub`), servicers and registration

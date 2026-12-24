@@ -8,7 +8,10 @@
 // values with `export`. Importing the module by its own path (`@voplica/connect/voplica/api/ai/dataset/dataset_pb`)
 // keeps every plain name. The barrel fails rather than guess when two modules sharing a name derive the same prefix,
 // or when an alias would equal another export of the root.
-import { readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+//
+// The modules of helpers/ are written by hand. buf empties src/ on every run, so they are copied into it here, and the
+// root exports them too: a name of theirs that a generated module also exports fails the barrel.
+import { copyFileSync, existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -34,8 +37,15 @@ function generatedModules(srcDir, dir = '') {
 	return found.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
-/** The text of src/index.ts for the generated modules under `srcDir`. */
-export function generateBarrel(srcDir) {
+/** Copies the hand-written modules of `helpersDir` (none when it is not there) into `srcDir`; returns their file names. */
+export function copyHelpers(helpersDir, srcDir) {
+	const names = existsSync(helpersDir) ? readdirSync(helpersDir).filter((name) => name.endsWith('.ts')).sort() : [];
+	for (const name of names) copyFileSync(join(helpersDir, name), join(srcDir, name));
+	return names;
+}
+
+/** The text of src/index.ts for the generated modules under `srcDir`, and the hand-written `helpers` beside them. */
+export function generateBarrel(srcDir, helpers = []) {
 	const modules = generatedModules(srcDir).map((path) => {
 		const text = readFileSync(join(srcDir, path), 'utf8');
 		return {
@@ -88,12 +98,17 @@ export function generateBarrel(srcDir) {
 		if (types.length) lines.push(`export type { ${types.join(', ')} } from "${module.specifier}";`);
 		if (values.length) lines.push(`export { ${values.join(', ')} } from "${module.specifier}";`);
 	}
+	for (const path of helpers) {
+		lines.push(`export * from "./${path.replace(/\.ts$/, '.js')}";`);
+		for (const match of readFileSync(join(srcDir, path), 'utf8').matchAll(EXPORT_DECL)) claim(match[2], { path });
+	}
 	return `${lines.join('\n')}\n`;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
 	const src = fileURLToPath(new URL('../src/', import.meta.url));
-	const text = generateBarrel(src);
+	const helpers = copyHelpers(fileURLToPath(new URL('../helpers/', import.meta.url)), src);
+	const text = generateBarrel(src, helpers);
 	writeFileSync(join(src, 'index.ts'), text);
 	const aliased = [...text.matchAll(/ as /g)].length;
 	console.log(`barrel: src/index.ts re-exports ${text.split('\n').filter((l) => l.startsWith('export')).length} lines, ${aliased} aliased names`);

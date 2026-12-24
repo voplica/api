@@ -84,7 +84,7 @@ test('buf runs the template from the repository root, where its paths start', ()
 	assert.ok(existsSync(join(root, 'proto')), 'there is no proto/ at the root');
 	assert.match(read('buf.yaml'), /^\s*- path: proto$/m, 'the root buf.yaml does not hold the module proto');
 	assert.deepEqual(values(template, 'out'), plugins.map(() => 'clients/go/gen'), 'every plugin writes into clients/go/gen (relative to the root)');
-	assert.deepEqual(values(template, 'opt'), plugins.map(() => 'paths=source_relative'));
+	assert.deepEqual(values(template, 'opt'), plugins.map(() => 'module=github.com/voplica/api/clients/go/gen'), 'a file is not put into the directory of its Go package');
 	const generateSteps = steps().filter((step) => step.some((line) => line.includes(generate)));
 	assert.equal(generateSteps.length, 1, `go.yml: no single step runs ${generate}`);
 	assert.ok(!generateSteps[0].some((line) => line.startsWith('working-directory:')), `go.yml: ${generate} does not run at the root`);
@@ -100,8 +100,11 @@ test('buf runs the template from the repository root, where its paths start', ()
 test('the generated packages belong to the module of clients/go/go.mod', () => {
 	const { module, requires } = goMod();
 	assert.equal(module, 'github.com/voplica/api/clients/go');
-	assert.deepEqual(values(template, 'file_option'), ['go_package_prefix']);
-	assert.deepEqual(values(template, 'value'), [`${module}/gen`], 'the Go packages are not under the module');
+	const reference = `${module}/gen/voplica/types/ai/common/reference`;
+	assert.deepEqual(values(template, 'file_option'), ['go_package_prefix', 'go_package', 'go_package']);
+	assert.deepEqual(values(template, 'value'), [`${module}/gen`, reference, reference], 'the Go packages are not under the module');
+	assert.deepEqual(values(template, 'path'), ['media_reference', 'image_reference'].map((name) => `voplica/types/ai/common/${name}.proto`));
+	for (const path of values(template, 'path')) assert.ok(existsSync(join(root, 'proto', path)), `${path} is not published: its row in the template does nothing`);
 	assert.equal(values(template, 'enabled')[0], 'true', 'managed mode is off');
 	assert.match(read('clients/go/.gitignore'), /^\/?gen\/$/m, 'gen/ is not ignored');
 	const generator = values(template, 'remote').find((remote) => remote.startsWith('buf.build/protocolbuffers/go:')).split(':')[1];
@@ -109,13 +112,16 @@ test('the generated packages belong to the module of clients/go/go.mod', () => {
 	assert.ok(requires.has('google.golang.org/grpc'), 'the gRPC stubs need google.golang.org/grpc');
 });
 
-test('the README shows example/main.go as it is, and names no API version', () => {
+test('the README shows the two examples as they are, and names no API version', () => {
 	const readme = read('clients/go/README.md');
 	const blocks = [...readme.matchAll(/```go\n([\s\S]*?)```/g)].map((match) => match[1]);
-	assert.deepEqual(blocks, [read('clients/go/example/main.go')], 'README: the Go block is not example/main.go');
+	const video = read('clients/go/example/video/main.go');
+	// Of the second example the README shows the part that a job adds: the function that makes the video.
+	const job = video.slice(video.indexOf('// makeVideo '), video.indexOf('\nfunc main() {'));
+	assert.deepEqual(blocks, [read('clients/go/example/main.go'), job], 'README: the Go blocks are not example/main.go and the job of example/video/main.go');
 	const version = read('VERSION').trim();
 	const named = new RegExp(`(?<![\\w.])v?${version.replaceAll('.', '\\.')}(?![\\w.])`);
-	for (const [name, text] of [['README.md', readme], ['example/main.go', blocks[0]]]) {
+	for (const [name, text] of [['README.md', readme], ['example/main.go', blocks[0]], ['example/video/main.go', video]]) {
 		assert.doesNotMatch(text, named, `${name} names the version ${version}: it is read from VERSION`);
 		assert.doesNotMatch(text, /(?:--branch|checkout|tag:?)\s+v\d+\.\d+\.\d+/, `${name} names a release tag`);
 	}
@@ -126,7 +132,7 @@ test('the Go workflow is triggered by the Go client, its inputs and tags, and on
 	const on = /^on:\n([\s\S]*?)^\S/m.exec(workflow)?.[1] ?? '';
 	assert.match(on, /^ {2}push:\n {4}tags: \["v\*"\]$/m);
 	assert.match(on, /^ {2}workflow_dispatch:$/m);
-	for (const path of ['clients/go/**', 'proto/**', 'buf.yaml', 'clients/typescript/package-lock.json', '.github/workflows/go.yml']) {
+	for (const path of ['clients/go/**', 'clients/testdata/**', 'proto/**', 'buf.yaml', 'clients/typescript/package-lock.json', '.github/workflows/go.yml']) {
 		assert.ok(on.includes(`      - "${path}"`), `go.yml: a pull request that changes ${path} does not run it`);
 	}
 	assert.match(workflow, /^permissions:\n {2}contents: read\n(?! )/m, 'go.yml: the permissions are not contents: read alone');
@@ -156,7 +162,7 @@ test('the Go workflow installs buf, checks this file, generates, then builds, ve
 	assert.ok(list[go].includes('go-version-file: clients/go/go.mod'), 'go.yml: Go is not the version go.mod names');
 	const build = at((line) => line === 'go build ./...', 'builds the module');
 	assert.ok(list[build].includes('working-directory: clients/go'), 'go.yml: the module is not built in clients/go');
-	for (const command of ['go mod tidy -diff', 'go vet ./...', 'go test ./...']) {
+	for (const command of ['go mod tidy -diff', 'go vet ./...', 'go test -count=1 ./...']) {
 		assert.ok(list[build].includes(command), `go.yml: the build step does not run ${command}`);
 	}
 	assert.ok(checkout < npm && npm < shape && shape < gen && gen < go && go < build, 'go.yml: the steps are out of order');

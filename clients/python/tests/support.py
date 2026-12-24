@@ -13,6 +13,8 @@ REPO_ROOT = PACKAGE_DIR.parent.parent
 PROTO_DIR = pathlib.Path(os.environ.get("VOPLICA_API_PROTO_DIR") or REPO_ROOT / "proto")
 WORKFLOW = REPO_ROOT / ".github" / "workflows" / "python.yml"
 PYPROJECT = PACKAGE_DIR / "pyproject.toml"
+HELPERS = PACKAGE_DIR / "helpers"  # the package's hand-written modules, which scripts/generate.py copies into voplica/
+JOBS = PACKAGE_DIR.parent / "testdata" / "jobs.json"  # what every client's job helper writes and reads
 FLOOR_REQUIREMENTS = PACKAGE_DIR / "requirements-floor.txt"
 
 # Strings, line comments and block comments in one pass, in source order (as clients/typescript/test/services.mjs):

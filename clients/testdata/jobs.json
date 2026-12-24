@@ -1,0 +1,322 @@
+{
+  "about": "What the job helpers of every client write and read, the same for TypeScript, Python, Java and Go. Each request: a typed message and the value of ExecuteWorkflowRequest.workflow_input that it becomes. Each answer: a value of GetWorkflowExecutionResponse.workflow_output and the typed message that it is read into. Each refused: a value that is no such message, in whole or in part, so reading it is an error and never an empty message.",
+  "requests": [
+    {
+      "name": "a new video, with every kind of member",
+      "type": "voplica.types.ai.video.BaseVideoGenerationInput",
+      "message": {
+        "prompt": "A paper boat drifts on a calm pond at dawn.",
+        "baseModelId": "MODEL",
+        "characterRefs": [{ "characterId": "CHARACTER", "withVoice": false }],
+        "seed": "42",
+        "generationMode": "I2V",
+        "extraModels": [{ "modelVariantId": "LORA", "recommendedWeight": 0.8 }],
+        "numFrames": 243,
+        "frameRate": 29.97,
+        "upsampleParams": {},
+        "references": [
+          { "file": { "fileId": "PICTURE" }, "role": "START_FRAME", "name": "boat" },
+          { "file": { "fileId": "SONG" }, "role": "DRIVING_AUDIO", "audioWindow": { "startMs": "1000", "endMs": "11125" } }
+        ],
+        "inferenceMode": "FAST",
+        "automaticExtraModels": false
+      },
+      "value": {
+        "mapLiteral": {
+          "map": {
+            "prompt": { "literal": { "stringValue": "A paper boat drifts on a calm pond at dawn." } },
+            "base_model_id": { "literal": { "stringValue": "MODEL" } },
+            "character_refs": {
+              "listLiteral": {
+                "values": [
+                  {
+                    "mapLiteral": {
+                      "map": {
+                        "character_id": { "literal": { "stringValue": "CHARACTER" } },
+                        "with_voice": { "literal": { "boolValue": false } }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "seed": { "literal": { "stringValue": "42" } },
+            "generation_mode": { "literal": { "stringValue": "I2V" } },
+            "extra_models": {
+              "listLiteral": {
+                "values": [
+                  {
+                    "mapLiteral": {
+                      "map": {
+                        "model_variant_id": { "literal": { "stringValue": "LORA" } },
+                        "recommended_weight": { "literal": { "doubleValue": 0.8 } }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "num_frames": { "literal": { "int32Value": 243 } },
+            "frame_rate": { "literal": { "doubleValue": 29.97 } },
+            "upsample_params": { "mapLiteral": {} },
+            "references": {
+              "listLiteral": {
+                "values": [
+                  {
+                    "mapLiteral": {
+                      "map": {
+                        "file": { "mapLiteral": { "map": { "file_id": { "literal": { "stringValue": "PICTURE" } } } } },
+                        "role": { "literal": { "stringValue": "START_FRAME" } },
+                        "name": { "literal": { "stringValue": "boat" } }
+                      }
+                    }
+                  },
+                  {
+                    "mapLiteral": {
+                      "map": {
+                        "file": { "mapLiteral": { "map": { "file_id": { "literal": { "stringValue": "SONG" } } } } },
+                        "role": { "literal": { "stringValue": "DRIVING_AUDIO" } },
+                        "audio_window": {
+                          "mapLiteral": {
+                            "map": {
+                              "start_ms": { "literal": { "stringValue": "1000" } },
+                              "end_ms": { "literal": { "stringValue": "11125" } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "inference_mode": { "literal": { "stringValue": "FAST" } },
+            "automatic_extra_models": { "literal": { "boolValue": false } }
+          }
+        }
+      }
+    },
+    {
+      "name": "the refinement beside it",
+      "type": "voplica.types.ai.video.VideoRefinementParams",
+      "message": { "parts": ["VIDEO_REFINE_PART_FACE"], "maxPeople": 2, "refineModelVariantId": "" },
+      "value": {
+        "mapLiteral": {
+          "map": {
+            "parts": { "listLiteral": { "values": [{ "literal": { "stringValue": "VIDEO_REFINE_PART_FACE" } }] } },
+            "max_people": { "literal": { "int32Value": 2 } },
+            "refine_model_variant_id": { "literal": { "stringValue": "" } }
+          }
+        }
+      }
+    },
+    {
+      "name": "the size of a larger image",
+      "type": "voplica.types.image.ImageScale",
+      "message": { "size": { "width": 2048, "height": 1536 } },
+      "value": {
+        "mapLiteral": {
+          "map": {
+            "size": {
+              "mapLiteral": {
+                "map": { "width": { "literal": { "int32Value": 2048 } }, "height": { "literal": { "int32Value": 1536 } } }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "the largest whole number of 32 bits, and one beyond it",
+      "type": "voplica.types.image.ImageScale",
+      "message": { "size": { "width": 2147483647, "height": 2147483648 } },
+      "value": {
+        "mapLiteral": {
+          "map": {
+            "size": {
+              "mapLiteral": {
+                "map": {
+                  "width": { "literal": { "int32Value": 2147483647 } },
+                  "height": { "literal": { "doubleValue": 2147483648 } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "a song of a whole number of seconds",
+      "type": "voplica.types.ai.audio.BaseAudioGenerationInput",
+      "message": { "prompt": "Slow piano, rain on a window.", "lyrics": "[instrumental]", "durationSeconds": 90 },
+      "value": {
+        "mapLiteral": {
+          "map": {
+            "prompt": { "literal": { "stringValue": "Slow piano, rain on a window." } },
+            "lyrics": { "literal": { "stringValue": "[instrumental]" } },
+            "duration_seconds": { "literal": { "int32Value": 90 } }
+          }
+        }
+      }
+    }
+  ],
+  "answers": [
+    {
+      "name": "a new video, with a warning and with members of a later version",
+      "type": "voplica.types.ai.video.BaseVideoGenerationOutput",
+      "value": {
+        "mapLiteral": {
+          "map": {
+            "inference_output": {
+              "mapLiteral": {
+                "map": {
+                  "video": {
+                    "mapLiteral": {
+                      "map": {
+                        "id": { "literal": { "stringValue": "FILE" } },
+                        "mime_type": { "literal": { "stringValue": "VIDEO_MP4" } },
+                        "size_bytes": { "literal": { "int64Value": "7340032" } },
+                        "metadata": {
+                          "mapLiteral": {
+                            "map": {
+                              "video": {
+                                "mapLiteral": {
+                                  "map": {
+                                    "width": { "literal": { "int32Value": 1344 } },
+                                    "height": { "literal": { "int32Value": 768 } },
+                                    "length_ms": { "literal": { "int64Value": "10125" } },
+                                    "fps": { "literal": { "doubleValue": 24 } }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "member_of_a_later_version": { "literal": { "stringValue": "skipped" } }
+                      }
+                    }
+                  },
+                  "seed": { "literal": { "stringValue": "42" } }
+                }
+              }
+            },
+            "record_of_a_later_version": { "mapLiteral": { "map": { "number": { "literal": { "int32Value": 8 } } } } },
+            "warnings": {
+              "listLiteral": {
+                "values": [
+                  {
+                    "mapLiteral": {
+                      "map": {
+                        "code": { "literal": { "stringValue": "INFERENCE_MODE_FALLBACK" } },
+                        "message": { "literal": { "stringValue": "Fast mode is not available; it ran in balanced mode." } },
+                        "subjects": {
+                          "listLiteral": { "values": [{ "literal": { "stringValue": "fast" } }, { "literal": { "stringValue": "balanced" } }] }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "message": {
+        "inferenceOutput": {
+          "video": {
+            "id": "FILE",
+            "mimeType": "VIDEO_MP4",
+            "sizeBytes": "7340032",
+            "metadata": { "video": { "width": 1344, "height": 768, "lengthMs": "10125", "fps": 24 } }
+          },
+          "seed": "42"
+        },
+        "warnings": [
+          {
+            "code": "INFERENCE_MODE_FALLBACK",
+            "message": "Fast mode is not available; it ran in balanced mode.",
+            "subjects": ["fast", "balanced"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "speech, in a kind of file that this version does not know",
+      "type": "voplica.types.ai.audio.TtsOutput",
+      "value": {
+        "mapLiteral": {
+          "map": {
+            "audio": {
+              "mapLiteral": {
+                "map": {
+                  "id": { "literal": { "stringValue": "SPEECH" } },
+                  "mime_type": { "literal": { "stringValue": "AUDIO_OF_A_LATER_VERSION" } }
+                }
+              }
+            },
+            "duration_seconds": { "literal": { "floatValue": 3.5 } },
+            "sample_rate": { "literal": { "int32Value": 24000 } }
+          }
+        }
+      },
+      "message": { "audio": { "id": "SPEECH" }, "durationSeconds": 3.5, "sampleRate": 24000 }
+    },
+    {
+      "name": "members that have no value",
+      "type": "voplica.types.ai.audio.TtsOutput",
+      "value": {
+        "mapLiteral": {
+          "map": {
+            "audio": {},
+            "duration_seconds": { "literal": {} },
+            "sample_rate": { "literal": { "nullValue": null } }
+          }
+        }
+      },
+      "message": {}
+    },
+    {
+      "name": "an answer without a member",
+      "type": "voplica.types.ai.video.VideoRefineOutput",
+      "value": { "mapLiteral": {} },
+      "message": {}
+    }
+  ],
+  "refused": [
+    {
+      "name": "a text, not a map",
+      "type": "voplica.types.ai.video.BaseVideoGenerationOutput",
+      "value": { "literal": { "stringValue": "a text" } }
+    },
+    {
+      "name": "a number, not a map",
+      "type": "voplica.types.ai.video.BaseVideoGenerationOutput",
+      "value": { "literal": { "int32Value": 7 } }
+    },
+    {
+      "name": "null, not a map",
+      "type": "voplica.types.ai.video.BaseVideoGenerationOutput",
+      "value": { "literal": { "nullValue": null } }
+    },
+    {
+      "name": "an empty list, not a map",
+      "type": "voplica.types.ai.video.BaseVideoGenerationOutput",
+      "value": { "listLiteral": {} }
+    },
+    {
+      "name": "a text where a message stands, under its JSON name",
+      "type": "voplica.types.ai.video.BaseVideoGenerationOutput",
+      "value": { "mapLiteral": { "map": { "inferenceOutput": { "literal": { "stringValue": "a text" } } } } }
+    },
+    {
+      "name": "an empty list where a message stands",
+      "type": "voplica.types.ai.video.BaseVideoGenerationOutput",
+      "value": { "mapLiteral": { "map": { "inference_output": { "listLiteral": {} } } } }
+    },
+    {
+      "name": "a text in a list of messages",
+      "type": "voplica.types.ai.video.BaseVideoGenerationOutput",
+      "value": { "mapLiteral": { "map": { "warnings": { "listLiteral": { "values": [{ "literal": { "stringValue": "a text" } }] } } } } }
+    }
+  ]
+}

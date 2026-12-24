@@ -38,8 +38,8 @@ it. If another dependency brings an older protobuf-java (3.x), declare the POM's
 ## Requests and responses as JSON
 
 The native gRPC endpoint opens soon. Today the JSON API is served, and these classes give you type-safe requests and
-responses for it: `JsonFormat` of `com.google.protobuf:protobuf-java-util` (at the protobuf-java version above) turns a
-message into the JSON the API takes, and the API's JSON back into a message. Every RPC is a `POST` of its request to
+responses for it: `JsonFormat` of `com.google.protobuf:protobuf-java-util`, which comes with the package, turns a message
+into the JSON the API takes, and the API's JSON back into a message. Every RPC is a `POST` of its request to
 `https://api.voplica.com/<package>.<Service>/<Method>`; an API key goes in the `Authorization` header:
 
 ```java
@@ -69,6 +69,60 @@ System.out.println(response.getBillingInfo());
 ```
 
 `ignoringUnknownFields()` keeps a client working when a later version of the API adds a field.
+
+## A job
+
+A video, an image or a sound is made by a run of a workflow. Its request and its answer have types of their own, such as
+`BaseVideoGenerationInput` and `BaseVideoGenerationOutput`: the editor completes the fields, and a misspelt one doesn't
+compile. A run itself takes and answers values that fit every workflow, so two methods of `com.voplica.client.Jobs` stand
+between: `toWorkflowInput` for a request, `fromWorkflowOutput` for an answer. Here `call(method, request, response)`
+sends a request and reads its answer as the example above does:
+
+```java
+import com.voplica.api.workflow.ExecuteWorkflowRequest;
+import com.voplica.api.workflow.ExecuteWorkflowResponse;
+import com.voplica.api.workflow.GetWorkflowExecutionRequest;
+import com.voplica.api.workflow.GetWorkflowExecutionResponse;
+import com.voplica.api.workflow.GetWorkflowVariantRequest;
+import com.voplica.api.workflow.GetWorkflowVariantResponse;
+import com.voplica.client.Jobs;
+import com.voplica.types.ai.video.BaseVideoGenerationInput;
+import com.voplica.types.ai.video.BaseVideoGenerationOutput;
+import com.voplica.types.base.JobStatus;
+import com.voplica.types.base.VisibilityType;
+
+BaseVideoGenerationOutput makeVideo(BaseVideoGenerationInput video) throws IOException, InterruptedException {
+    GetWorkflowVariantResponse.Builder workflow = GetWorkflowVariantResponse.newBuilder();
+    call("voplica.api.workflow.WorkflowVariantService/GetWorkflowVariant",
+            GetWorkflowVariantRequest.newBuilder().setIdempotencyKey("workflow.video.gen.enriched.v1").build(), workflow);
+
+    ExecuteWorkflowResponse.Builder started = ExecuteWorkflowResponse.newBuilder();
+    call("voplica.api.workflow.WorkflowExecutionService/ExecuteWorkflow", ExecuteWorkflowRequest.newBuilder()
+            .setWorkflowVariantId(workflow.getWorkflowVariant().getVariantId())
+            .setVisibility(VisibilityType.PRIVATE)
+            .putWorkflowInput("main", Jobs.toWorkflowInput(video))
+            .build(), started);
+
+    GetWorkflowExecutionRequest look = GetWorkflowExecutionRequest.newBuilder()
+            .setWorkflowExecutionId(started.getWorkflowExecutionId()).build();
+    while (true) {
+        GetWorkflowExecutionResponse.Builder run = GetWorkflowExecutionResponse.newBuilder();
+        call("voplica.api.workflow.WorkflowExecutionService/GetWorkflowExecution", look, run);
+        JobStatus status = run.getWorkflowExecution().getStatus();
+        if (status == JobStatus.COMPLETED) {
+            return Jobs.fromWorkflowOutput(run.getWorkflowOutputMap().get("data"), BaseVideoGenerationOutput.getDefaultInstance());
+        }
+        if (status == JobStatus.FAILED || status == JobStatus.CANCELLED) {
+            throw new IllegalStateException("the run ended as " + status + ": " + run.getMessagesList());
+        }
+        Thread.sleep(waitMillis);
+    }
+}
+```
+
+`fromWorkflowOutput` skips the fields that your version of the package doesn't know, and throws
+`IllegalArgumentException` when the output is not there. [The jobs](https://docs.voplica.com/video/text-to-video/) in the
+documentation name each workflow, its inputs and its outputs.
 
 ## gRPC
 

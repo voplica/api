@@ -11,6 +11,7 @@ on:
   pull_request:
     paths:
       - "clients/java/**"
+      - "clients/testdata/**"
       - "proto/**"
       - "VERSION"
       - ".github/workflows/java.yml"

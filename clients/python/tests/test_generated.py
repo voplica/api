@@ -29,7 +29,8 @@ def package_dir():
 class GeneratedPackage(unittest.TestCase):
     def test_every_published_proto_has_its_messages_types_and_grpc_modules(self):
         root = package_dir()
-        expected = {"py.typed"}
+        expected = {"py.typed"} | {path.name for path in support.HELPERS.glob("*.py")}
+        self.assertIn("jobs.py", expected)
         for proto in support.proto_files():
             stem = proto[len("voplica/") : -len(".proto")]
             expected |= {f"{stem}_pb2.py", f"{stem}_pb2.pyi", f"{stem}_pb2_grpc.py"}

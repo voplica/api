@@ -6,9 +6,10 @@ stubs (`*_pb2_grpc.py`) into voplica/, beside pyproject.toml. The import root is
 paths: voplica/api/payment/payment.proto is `voplica.api.payment.payment_pb2`, and the generated modules import each
 other by those absolute names.
 
-The run also writes voplica/py.typed (PEP 561: the stubs are the package's types) and copies the repository's VERSION
-(the package's version, which pyproject.toml reads) and LICENSE beside pyproject.toml. voplica/ is removed first, so a
-module of an earlier run never reaches a package. The last line is the manifest: the sha256 of the sorted
+The run also writes voplica/py.typed (PEP 561: the stubs are the package's types), copies the modules of helpers/,
+which are written by hand, into voplica/ (helpers/jobs.py is `voplica.jobs`), and copies the repository's VERSION (the
+package's version, which pyproject.toml reads) and LICENSE beside pyproject.toml. voplica/ is removed first, so a module
+of an earlier run never reaches a package. The last line is the manifest: the sha256 of the sorted
 `<sha256>  <path>` lines of every file in voplica/, the same for the same definitions and the same generator.
 
 Usage: python scripts/generate.py [--proto DIR]
@@ -25,6 +26,7 @@ import sys
 PACKAGE_DIR = pathlib.Path(__file__).resolve().parent.parent
 REPO_ROOT = PACKAGE_DIR.parent.parent
 OUTPUT = PACKAGE_DIR / "voplica"
+HELPERS = PACKAGE_DIR / "helpers"
 SUFFIXES = ("_pb2.py", "_pb2.pyi", "_pb2_grpc.py")
 
 
@@ -101,9 +103,12 @@ def main(argv=None):
     if status != 0:
         fail(f"protoc exited with {status}")
     (OUTPUT / "py.typed").write_bytes(b"")
+    helpers = sorted(path.name for path in HELPERS.glob("*.py"))
+    for name in helpers:
+        (OUTPUT / name).write_bytes((HELPERS / name).read_bytes())
 
     stems = [proto[len("voplica/") : -len(".proto")] for proto in protos]
-    expected = {"py.typed"} | {stem + suffix for stem in stems for suffix in SUFFIXES}
+    expected = {"py.typed", *helpers} | {stem + suffix for stem in stems for suffix in SUFFIXES}
     written = {path.relative_to(OUTPUT).as_posix() for path in OUTPUT.rglob("*") if path.is_file()}
     if written != expected:
         fail(f"protoc wrote {sorted(written - expected)[:3]} and not {sorted(expected - written)[:3]}")
@@ -115,6 +120,7 @@ def main(argv=None):
     tools = f"grpcio-tools {importlib.metadata.version('grpcio-tools')}"
     print(f"generate.py: {tools} (protobuf gencode {gencode.group(1) if gencode else '?'}), {proto_root}")
     print(f"generate.py: voplica/ holds {len(protos)} of each of {', '.join('*' + s for s in SUFFIXES)}, and py.typed")
+    print(f"generate.py: and the helpers {', '.join(helpers)}")
     print(f"generate.py: VERSION {version} and LICENSE copied beside pyproject.toml")
     count, digest = manifest()
     print(f"generate.py: manifest {count} files sha256 {digest}")

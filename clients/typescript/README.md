@@ -8,7 +8,7 @@ The documentation: https://docs.voplica.com/clients/
 
 ## Install
 
-From npmjs.com — no `.npmrc`, no token — install the package, Connect and its Node transport:
+From npmjs.com, with no `.npmrc` and no token, install the package, Connect and its Node transport:
 
 ```sh
 npm install @voplica/connect @connectrpc/connect @connectrpc/connect-node
@@ -67,6 +67,63 @@ try {
   throw error;
 }
 ```
+
+## A job
+
+A video, an image or a sound is made by a run of a workflow. Its request and its answer have types of their own, such as
+`BaseVideoGenerationInput` and `BaseVideoGenerationOutput`: the editor completes the fields, and a misspelt one doesn't
+compile. A run itself takes and answers values that fit every workflow, so two functions stand between:
+`toWorkflowInput` for a request, `fromWorkflowOutput` for an answer. With the `transport` of the client above:
+
+```ts
+import { createClient } from "@connectrpc/connect";
+import {
+  BaseVideoGenerationInputSchema,
+  BaseVideoGenerationOutputSchema,
+  fromWorkflowOutput,
+  JobStatus,
+  toWorkflowInput,
+  VisibilityType,
+  WorkflowExecutionService,
+  WorkflowVariantService,
+} from "@voplica/connect";
+
+const workflows = createClient(WorkflowVariantService, transport);
+const runs = createClient(WorkflowExecutionService, transport);
+
+const { workflowVariant } = await workflows.getWorkflowVariant({
+  attribute: { case: "idempotencyKey", value: "workflow.video.gen.enriched.v1" },
+});
+const { workflowExecutionId } = await runs.executeWorkflow({
+  workflowVariantId: workflowVariant?.variantId,
+  visibility: VisibilityType.PRIVATE,
+  workflowInput: {
+    main: toWorkflowInput(BaseVideoGenerationInputSchema, {
+      prompt: "A paper boat drifts on a calm pond at dawn.",
+      numFrames: 243, // 10 seconds
+    }),
+  },
+});
+
+const ended = new Set<JobStatus | undefined>([JobStatus.COMPLETED, JobStatus.FAILED, JobStatus.CANCELLED]);
+let run = await runs.getWorkflowExecution({ workflowExecutionId });
+while (!ended.has(run.workflowExecution?.status)) {
+  await new Promise((resolve) => setTimeout(resolve, 5000));
+  run = await runs.getWorkflowExecution({ workflowExecutionId });
+}
+
+if (run.workflowExecution?.status === JobStatus.COMPLETED) {
+  const { inferenceOutput, warnings } = fromWorkflowOutput(BaseVideoGenerationOutputSchema, run.workflowOutput.data);
+  console.log("The video's file:", inferenceOutput?.video?.id);
+  for (const { code, message } of warnings) console.log(code, message);
+} else {
+  console.error(run.messages);
+}
+```
+
+`fromWorkflowOutput` skips the fields that your version of the package doesn't know, and throws when the output is not
+there. [The jobs](https://docs.voplica.com/video/text-to-video/) in the documentation name each workflow, its inputs and
+its outputs.
 
 ## Names
 

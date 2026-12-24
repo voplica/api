@@ -72,7 +72,7 @@ class PublicationTest {
         assertEquals("scm:git:https://github.com/voplica/api.git", text(scm, "connection"));
         assertEquals("scm:git:ssh://git@github.com/voplica/api.git", text(scm, "developerConnection"));
 
-        // The runtime and the stub library, at the versions the code is generated for, on the consumer's compile path.
+        // The runtime, its JSON and the stub library, at the versions the code is generated for, on the consumer's compile path.
         Map<String, String> dependencies = new TreeMap<>();
         for (Element dependency : children(child(project, "dependencies"), "dependency")) {
             assertEquals("compile", text(dependency, "scope"), text(dependency, "artifactId"));
@@ -81,6 +81,7 @@ class PublicationTest {
         String grpc = System.getProperty("voplica.grpcVersion");
         assertEquals(Map.of(
                 "com.google.protobuf:protobuf-java", System.getProperty("voplica.protobufVersion"),
+                "com.google.protobuf:protobuf-java-util", System.getProperty("voplica.protobufVersion"),
                 "io.grpc:grpc-protobuf", grpc,
                 "io.grpc:grpc-stub", grpc), dependencies);
     }
@@ -106,6 +107,7 @@ class PublicationTest {
         try (JarFile jar = new JarFile(System.getProperty("voplica.jar"))) {
             assertLicence(jar);
             assertNotNull(jar.getEntry("com/voplica/api/ai/model/ModelVariantServiceGrpc.class"));
+            assertNotNull(jar.getEntry("com/voplica/client/Jobs.class"));
             Attributes manifest = jar.getManifest().getMainAttributes();
             assertEquals("com.voplica.api", manifest.getValue("Automatic-Module-Name"));
             assertEquals(VERSION, manifest.getValue("Implementation-Version"));
@@ -126,6 +128,7 @@ class PublicationTest {
         assertTrue(generated.size() > 100, "only " + generated.size() + " generated sources");
         try (JarFile jar = new JarFile(System.getProperty("voplica.sourcesJar"))) {
             assertLicence(jar);
+            assertNotNull(jar.getEntry("com/voplica/client/Jobs.java"), "the sources jar lacks the class written by hand");
             for (String source : generated) {
                 assertNotNull(jar.getEntry(source), "the sources jar lacks " + source);
             }
@@ -138,6 +141,7 @@ class PublicationTest {
             assertLicence(jar);
             assertNotNull(jar.getEntry("index.html"), "the javadoc jar has no index.html");
             assertNotNull(jar.getEntry("com/voplica/api/ai/model/ModelVariantServiceGrpc.html"));
+            assertNotNull(jar.getEntry("com/voplica/client/Jobs.html"));
         }
     }
 

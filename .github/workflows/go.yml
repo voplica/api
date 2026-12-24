@@ -11,6 +11,7 @@ on:
   pull_request:
     paths:
       - "clients/go/**"
+      - "clients/testdata/**"
       - "proto/**"
       - "buf.yaml"
       - "clients/typescript/package-lock.json"
@@ -61,4 +62,5 @@ jobs:
           go mod tidy -diff
           go build ./...
           go vet ./...
-          go test ./...
+          # -count=1: the examples in clients/testdata/ are outside the module, so Go's test cache doesn't see a change of theirs.
+          go test -count=1 ./...

@@ -1,5 +1,6 @@
 # voplica-api, the Python client of the Voplica API: generated from ../../proto by scripts/generate.py (which also
-# copies ../../VERSION and ../../LICENSE here), built and published by .github/workflows/python.yml.
+# copies the hand-written modules of helpers/ into the package, and ../../VERSION and ../../LICENSE here), built and
+# published by .github/workflows/python.yml.
 [build-system]
 requires = ["setuptools==83.0.0"]
 build-backend = "setuptools.build_meta"

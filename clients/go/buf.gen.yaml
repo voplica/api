@@ -14,13 +14,22 @@ managed:
     # .../gen/voplica/api/payment for voplica/api/payment/payment.proto.
     - file_option: go_package_prefix
       value: github.com/voplica/api/clients/go/gen
+    # Two files are a package of their own, .../common/reference: MediaReference and ImageReference name a file, and the
+    # package of the files uses types of .../common. Two Go packages can't import each other.
+    - file_option: go_package
+      path: voplica/types/ai/common/media_reference.proto
+      value: github.com/voplica/api/clients/go/gen/voplica/types/ai/common/reference
+    - file_option: go_package
+      path: voplica/types/ai/common/image_reference.proto
+      value: github.com/voplica/api/clients/go/gen/voplica/types/ai/common/reference
 inputs:
   - directory: proto
 plugins:
-  # Run on the Buf Schema Registry, at these versions; the runtime clients/go/go.mod requires is at least as new.
+  # Run on the Buf Schema Registry, at these versions; the runtime clients/go/go.mod requires is at least as new. `module`
+  # puts each file into the directory of its Go package, below gen/.
   - remote: buf.build/protocolbuffers/go:v1.36.12
     out: clients/go/gen
-    opt: paths=source_relative
+    opt: module=github.com/voplica/api/clients/go/gen
   - remote: buf.build/grpc/go:v1.6.2
     out: clients/go/gen
-    opt: paths=source_relative
+    opt: module=github.com/voplica/api/clients/go/gen

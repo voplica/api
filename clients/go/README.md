@@ -53,7 +53,10 @@ go mod tidy
 ```
 
 Each directory under `proto/` is one Go package: `proto/voplica/api/payment/payment.proto` is in
-`github.com/voplica/api/clients/go/gen/voplica/api/payment`, package `payment`.
+`github.com/voplica/api/clients/go/gen/voplica/api/payment`, package `payment`. Two files are a package of their own:
+the types of `voplica/types/ai/common/media_reference.proto` and `image_reference.proto`, such as `MediaReference` and
+`MediaReferenceRole`, are in `.../gen/voplica/types/ai/common/reference`, package `reference`. If you generate the code with
+a template of your own, take over the two `go_package` overrides of `buf.gen.yaml`: without them Go reports an import cycle.
 
 ## A call
 
@@ -138,6 +141,56 @@ func main() {
 as strings. A call that fails answers with another HTTP status and a JSON body with a `code` and a `message`;
 [the JSON API](https://docs.voplica.com/api/) describes the protocol and its errors. Keep the key on your server: never
 in a web page, in an app that other people install or in a public repository.
+
+## A job
+
+A video, an image or a sound is made by a run of a workflow. Its request and its answer have types of their own, such as
+`video.BaseVideoGenerationInput` and `video.BaseVideoGenerationOutput`: the editor completes the fields, and a misspelt
+one doesn't compile. A run itself takes and answers values that fit every workflow, so two functions of the package
+[`jobs`](jobs/jobs.go) stand between: `jobs.ToWorkflowInput` for a request, `jobs.FromWorkflowOutput` for an answer. This is
+the job of [`example/video/main.go`](example/video/main.go), with the `call` of the example above. It costs credits; run
+it in `clients/go`: `go run ./example/video`.
+
+```go
+// makeVideo starts a run that makes a video, waits for its end and returns its answer.
+func makeVideo(request *video.BaseVideoGenerationInput) (*video.BaseVideoGenerationOutput, error) {
+	found := &workflow.GetWorkflowVariantResponse{}
+	key := &workflow.GetWorkflowVariantRequest_IdempotencyKey{IdempotencyKey: "workflow.video.gen.enriched.v1"}
+	if err := call("voplica.api.workflow.WorkflowVariantService/GetWorkflowVariant", &workflow.GetWorkflowVariantRequest{Attribute: key}, found); err != nil {
+		return nil, err
+	}
+	input, err := jobs.ToWorkflowInput(request)
+	if err != nil {
+		return nil, err
+	}
+	started := &workflow.ExecuteWorkflowResponse{}
+	if err := call(runs+"ExecuteWorkflow", &workflow.ExecuteWorkflowRequest{
+		WorkflowVariantId: found.GetWorkflowVariant().GetVariantId(),
+		Visibility:        base.VisibilityType_PRIVATE,
+		WorkflowInput:     map[string]*base.NestedParamValue{"main": input},
+	}, started); err != nil {
+		return nil, err
+	}
+	for {
+		run := &workflow.GetWorkflowExecutionResponse{}
+		if err := call(runs+"GetWorkflowExecution", &workflow.GetWorkflowExecutionRequest{WorkflowExecutionId: started.GetWorkflowExecutionId()}, run); err != nil {
+			return nil, err
+		}
+		switch status := run.GetWorkflowExecution().GetStatus(); status {
+		case base.JobStatus_COMPLETED:
+			output := &video.BaseVideoGenerationOutput{}
+			return output, jobs.FromWorkflowOutput(run.GetWorkflowOutput()["data"], output)
+		case base.JobStatus_FAILED, base.JobStatus_CANCELLED:
+			return nil, fmt.Errorf("the run ended as %v: %v", status, run.GetMessages())
+		}
+		time.Sleep(wait)
+	}
+}
+```
+
+`jobs.FromWorkflowOutput` skips the fields that your version of the definitions doesn't know, and returns an error when the
+output is not there. [The jobs](https://docs.voplica.com/video/text-to-video/) in the documentation name each workflow, its
+inputs and its outputs.
 
 ## Versions and licence
 
