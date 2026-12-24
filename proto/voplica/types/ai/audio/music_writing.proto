@@ -1,0 +1,36 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.types.ai.audio;
+option java_multiple_files = true;
+option java_package = "com.voplica.types.ai.audio";
+option go_package = "voplica.com/types/ai/audio";
+option csharp_namespace = "Voplica.Types.Ai.Audio";
+import "voplica/types/ai/common/generation_mode.proto";
+
+// A wish from which the description and the words of a song are written: `main` of `workflow.music.write.v1`, and
+// `lyrics_prompt` of `workflow.music.gen.v2.v1`.
+message MusicWritingRequest {
+  // What the song is about, in your words; without it no song is written. In `workflow.music.gen.v2.v1` it takes the
+  // place of the `prompt` and the `lyrics` of `main`, which are then not read.
+  string prompt = 1;
+  // The length in seconds that the words are written for; it sets how many parts the song gets, and promises no length.
+  // Left out, a whole song is written. `workflow.music.write.v1` alone reads it: `workflow.music.gen.v2.v1` takes the
+  // length from `duration_seconds` of `main`.
+  optional float duration_seconds = 2;
+}
+
+// The description and the words of a song that was written for you: the output `data` of `workflow.music.write.v1`.
+message MusicWritingResult {
+  // The description of the music. Send it as the `prompt` of a `BaseAudioGenerationInput`.
+  string track_description = 1;
+  // The words of the song, with a tag such as `[verse]` on a line of its own before each part. Send them as the
+  // `lyrics` of a `BaseAudioGenerationInput`.
+  string lyrics = 2;
+  // What the writer changed or left out, such as `SONGWRITER_RETURNED_INSTRUMENTAL` when the song has no words to sing.
+  repeated voplica.types.ai.common.GenerationWarning warnings = 3;
+}

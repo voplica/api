@@ -1,0 +1,70 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.types.ai.video;
+option java_package = "com.voplica.types.ai.video";
+option java_multiple_files = true;
+option go_package = "voplica.com/types/ai/video";
+option csharp_namespace = "Voplica.Types.Ai.Video";
+import "voplica/types/ai/common/media_reference.proto";
+import "voplica/types/ai/video/video_gen.proto";
+import "voplica/types/character/character_reference.proto";
+import "voplica/types/ai/common/generation_mode.proto";
+import "voplica/types/ai/common/inference_mode.proto";
+import "voplica/types/ai/video/video_edit_intent.proto";
+
+// An edit of a finished video, by an instruction or with a character in the place of a person, sent as `data` of
+// `workflow.video.edit.v1` on MiniMax H3 and of `workflow.video.edit.provider.v1` on a third-party model.
+message VideoEditInput {
+  // What to change in the video, used as you wrote it; in a character swap, what else to change. Left out, the run
+  // fails, except in a character swap. A text that is too long fails it too, and the message names the limit.
+  string prompt = 1;
+  // The model that edits, by the `variant_id` of its version. Left out, the run fails: for an edit Voplica chooses
+  // none. A model that makes no edits fails it too: https://docs.voplica.com/video/models/ lists those that do.
+  string base_model_id = 3;
+  // The video to edit; its `role` is set for you. Left out, the run fails, and so does a video that is too short for
+  // a third-party model. Of one that is longer than the model edits only the first part is edited, and no warning
+  // says so: https://docs.voplica.com/video/models/ has the lengths.
+  voplica.types.ai.common.MediaReference source_video = 4;
+  // Pictures of what the edit should show, or of who comes in: `IDENTITY_IMAGES`, with one `subject_binding` for each
+  // person or thing; left out, none. MiniMax H3 also takes a `STYLE_IMAGE`. A role that the model does not take fails
+  // the run or is left out with a warning: `MediaReference.role` says which.
+  repeated voplica.types.ai.common.MediaReference references = 5;
+  // Characters whose pictures the edit uses, without the description of their look; left out, none. MiniMax H3 reads
+  // them in every edit, a third-party model in a character swap alone. An edit uses no LoRA, so a character that has
+  // one for MiniMax H3 needs its `look_id` there.
+  repeated voplica.types.character.CharacterReference character_refs = 6;
+  // The number that the randomness starts from: a whole number, written as text; left out, it is random. HappyWan and
+  // Muse Video 2 take none, and a warning says so.
+  optional string seed = 8;
+  // The width of your own video, in pixels. On MiniMax H3 it gives the result its shape, with a short side of at most
+  // 768 pixels: left out it is 1344, and a portrait video comes back as a wide one. A third-party model takes the
+  // shape from your video and uses the size for the resolution alone; left out, 720p.
+  optional uint32 width = 9;
+  // The height of your own video, in pixels. Left out, 768 on MiniMax H3, whatever your video has, and 720p on a
+  // third-party model. The rest is as for `width`.
+  optional uint32 height = 10;
+  // The length of the result, in frames. On MiniMax H3 send the seconds of your video x 24: left out, only its first
+  // 5.2 seconds are edited, and no warning says so. A third-party model takes the length from your video.
+  optional uint32 num_frames = 11;
+  reserved 13;
+  reserved "quality_tier";
+  // Speed or fidelity: `FAST` takes fewer steps, `ORIGINAL` takes more and is slower. Left out, the same as `AUTO`:
+  // Voplica chooses, as a rule `BALANCED`. MiniMax H3 reads it; a third-party model does not.
+  voplica.types.ai.common.InferenceMode inference_mode = 15;
+  // Makes the edit a character swap: you say who comes in and who goes, and Voplica writes the instruction. Left out,
+  // it is a plain edit by your `prompt`. Every model that edits can swap.
+  VideoEditIntent edit_intent = 16;
+}
+
+// What an edit of a video, or a character swap, answers, in its output `data`.
+message VideoEditOutput {
+  // The edited video, its seed and the model's own warnings.
+  VideoInferenceOutput inference_output = 2;
+  // What the edit changed or left out on the way, at most 20 warnings, the model's own among them.
+  repeated voplica.types.ai.common.GenerationWarning warnings = 3;
+}

@@ -29,3 +29,31 @@ enum GenerationMode {
   // families; the self-hosted speech path names no mode.
   TTS = 41;
 }
+
+// Who writes the final prompt of an image or a video.
+enum PromptMode {
+  // The same as `PROMPT_MODE_MANUAL`.
+  PROMPT_MODE_UNSPECIFIED = 0;
+  reserved 1;
+  reserved "PROMPT_MODE_AUTO";
+  // You: your words stand as you wrote them. Voplica only adds what a LoRA or a character of the request brings, and
+  // shares your words out over the parts of a long video.
+  PROMPT_MODE_MANUAL = 2;
+  // Voplica writes your prompt out and fills in what it leaves open.
+  PROMPT_MODE_ENHANCE_RELAXED = 3;
+  // Voplica writes your prompt out, without a person, an event or a spoken line that you did not write.
+  PROMPT_MODE_ENHANCE_STRICT = 4;
+}
+
+// One thing that a run changed or left out before it went on.
+message GenerationWarning {
+  // The name of the warning, for a program (https://docs.voplica.com/production/errors/ lists them). It can be empty,
+  // and new names can appear: then show the `message`.
+  string code = 1;
+  // A sentence for a person, in English, at most 400 characters. For `WARNINGS_TRUNCATED` it is only a number: how many
+  // warnings are not shown.
+  string message = 2;
+  // What the warning is about, in words, such as the files that were left out; at most 8. The `messages` of the run do
+  // not have them.
+  repeated string subjects = 3;
+}

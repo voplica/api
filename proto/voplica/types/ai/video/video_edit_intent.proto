@@ -1,0 +1,36 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.types.ai.video;
+option java_package = "com.voplica.types.ai.video";
+option java_multiple_files = true;
+option go_package = "voplica.com/types/ai/video";
+option csharp_namespace = "Voplica.Types.Ai.Video";
+
+// Makes an edit a character swap: who comes in, who goes, and whether the sound stays.
+message VideoEditIntent {
+  // The kind of edit, as a text; `character_swap` is the one value. Left out or empty, the edit is a plain one. With
+  // any other text it is a plain edit too, with the warning `EDIT_INTENT_NOT_SERVED`.
+  string mode = 1;
+  // Who takes whose place, one entry for each person who comes in. An entry without a picture of its person is left out
+  // without a warning. A swap without any entry, or without a picture for any of them, fails.
+  repeated VideoEditTarget targets = 2;
+  // Whether the result keeps the sound of your video; left out, `false`, and the model makes a new one. It counts in a
+  // character swap alone. When the sound cannot be kept, as on Muse Video 2, the warning `EDIT_SOUND_NOT_KEPT` says so.
+  bool keep_source_sound = 3;
+}
+
+// One person of a character swap: who comes in, and who goes.
+message VideoEditTarget {
+  // Who comes in: the `subject_binding` of your pictures in `references`, or the id of a character in `character_refs`.
+  // An entry without it counts for nothing, and neither does a second one with the same `subject`. When no entry names
+  // somebody of the request, the run fails.
+  string subject = 1;
+  // Who goes, in a few words of your own, such as "the man in the red coat". Left out, "the person", which is enough
+  // for a video of one person.
+  string replaces = 2;
+}

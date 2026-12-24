@@ -38,10 +38,9 @@ enum FileUploadQuotaPlan {
 enum StorageEnforcementState {
   STORAGE_ENFORCEMENT_STATE_UNSPECIFIED = 0;
   STORAGE_ENFORCEMENT_OK = 1;
-  // Over the personal ceiling, inside the 7-day notice. Everything still works.
+  // Over the storage limit, in the first 7 days. New uploads are refused; new runs still start.
   STORAGE_ENFORCEMENT_GRACE = 2;
-  // The notice elapsed: new uploads are refused and generation from the over-quota model files is
-  // refused. NOTHING IS DELETED, ever.
+  // Over the storage limit for more than 7 days. New uploads and all new runs are refused. Nothing is deleted.
   STORAGE_ENFORCEMENT_BLOCKED = 3;
   // 30 days over: the account's over-quota model objects are tagged for the cold tier. Still not
   // deleted; a cold object is served after a restore.

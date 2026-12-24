@@ -1,0 +1,47 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.types.ai.audio;
+option java_multiple_files = true;
+option java_package = "com.voplica.types.ai.audio";
+option go_package = "voplica.com/types/ai/audio";
+option csharp_namespace = "Voplica.Types.Ai.Audio";
+import "voplica/types/ai/common/generation_mode.proto";
+import "voplica/types/ai/audio/audio_gen.proto";
+
+// A song, or music without singing: `main` of `workflow.music.gen.v2.v1`.
+message BaseAudioGenerationInput {
+  // The music in words: genre, mood, instruments, who sings. MiniMax Music 3 fails without it, and Lyria 4 can work
+  // from the `lyrics` alone. It is not read when a `lyrics_prompt` stands beside `main`: the song is then written for
+  // you.
+  optional string prompt = 1;
+  // The words to sing, with a tag such as `[verse]` on a line of its own before each part (MiniMax Music 3 leaves out
+  // words that stand on the line of a tag); `[instrumental]` alone means music without singing. Left out, MiniMax Music
+  // 3 makes music without singing, and on Lyria 4 the `prompt` decides. They are not read beside a `lyrics_prompt`, and
+  // on Lyria 4 a `prompt` and `lyrics` that are too long together fail the run, with the limit in the message.
+  optional string lyrics = 2;
+  // The music model, by the `variant_id` of its version. Left out, MiniMax Music 3. A model that makes no music fails
+  // the run.
+  optional string base_model_id = 3;
+  // The length in seconds: on MiniMax Music 3 the longest that the song may be, on Lyria 4 about the length that you
+  // get. Left out, each model has a length of its own. A number outside the model's range
+  // (https://docs.voplica.com/audio/music/) becomes the nearest end of it without a warning, and the answer has the
+  // real length.
+  optional float duration_seconds = 4;
+  // The number that the randomness starts from, a whole number written as text, such as "42". Left out, or when it is
+  // no whole number, a random one is used, and the answer names it. Lyria 4 takes none, and no warning says so.
+  optional string seed = 5;
+}
+
+// What a run that makes a song or music answers, in its output `data`.
+message BaseAudioGenerationOutput {
+  // The song, its real length and its seed.
+  AudioInferenceOutput inference_output = 2;
+  // What was changed or left out while the song was made. A warning about the writing of its words stands only in the
+  // `messages` of the run.
+  repeated voplica.types.ai.common.GenerationWarning warnings = 3;
+}

@@ -1,0 +1,27 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.types.ai.image;
+option java_multiple_files = true;
+option java_package = "com.voplica.types.ai.image";
+option go_package = "voplica.com/types/ai/image";
+option csharp_namespace = "Voplica.Types.Ai.Image";
+import "voplica/types/file/files.proto";
+import "voplica/types/ai/common/generation_mode.proto";
+
+// The images that a model made, inside the answer of a new or an edited image.
+message ImageInferenceOutput {
+  // The first image, as a file; its `id` names it in other calls and requests.
+  voplica.types.file.FileInfo image = 1;
+  // The seed of the first image, as text; the seeds of the other images are not given. A third-party model repeats the
+  // one that you sent and does not use it.
+  string seed = 2;
+  // Every image of the run, the first one included. Read this list when you asked for several.
+  repeated voplica.types.file.FileInfo images = 4;
+  // The model's own warnings. The list one level up has them all.
+  repeated voplica.types.ai.common.GenerationWarning warnings = 5;
+}

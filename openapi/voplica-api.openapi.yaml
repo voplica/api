@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Voplica API
-  version: "1.17.0"
+  version: "1.18.0"
   description: |-
     Every unary RPC an API key may call, as plain JSON: POST the request message in its standard protobuf JSON form
     to /<package.Service>/<Method> with `Content-Type: application/json`; the response comes back the same way.
@@ -595,7 +595,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.account.VoplicaAccountMetadata'
           title: account_metadata
       title: GetAccountMetadataResponse
-      additionalProperties: false
     voplica.api.account.GetAccountRequest:
       type: object
       anyOf:
@@ -644,7 +643,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.account.VoplicaAccount'
           title: account
       title: GetAccountResponse
-      additionalProperties: false
     voplica.api.account.SetOwnGenerationFilterRequest:
       type: object
       properties:
@@ -668,7 +666,6 @@ components:
           title: changed
           description: 'false = the account already had this value: nothing was written.'
       title: SetOwnGenerationFilterResponse
-      additionalProperties: false
     voplica.api.ai.dataset.AddDatasetPreviewAssetRequest:
       type: object
       properties:
@@ -687,7 +684,6 @@ components:
           type: string
           title: created_asset_id
       title: AddDatasetPreviewAssetResponse
-      additionalProperties: false
     voplica.api.ai.dataset.AssetFilesData:
       type: object
       properties:
@@ -702,7 +698,6 @@ components:
             Auto-caption hint stored on the dataset_assets membership row, if any (feeds auto-caption
              generation; not a training caption).
       title: AssetFilesData
-      additionalProperties: false
     voplica.api.ai.dataset.AssignDatasetSubjectInstancesRequest:
       type: object
       properties:
@@ -727,7 +722,6 @@ components:
           type: integer
           title: updated_count
       title: AssignDatasetSubjectInstancesResponse
-      additionalProperties: false
     voplica.api.ai.dataset.AttachAssetToDatasetRequest:
       type: object
       properties:
@@ -750,7 +744,6 @@ components:
     voplica.api.ai.dataset.AttachAssetToDatasetResponse:
       type: object
       title: AttachAssetToDatasetResponse
-      additionalProperties: false
     voplica.api.ai.dataset.CancelDatasetGenerationRunRequest:
       type: object
       properties:
@@ -771,7 +764,6 @@ components:
              acknowledges the cancellation. A run whose engine execution is already gone (a zombie) is
              marked CANCELLED directly.
       title: CancelDatasetGenerationRunResponse
-      additionalProperties: false
     voplica.api.ai.dataset.CancelDatasetPreparationRequest:
       type: object
       anyOf:
@@ -816,7 +808,6 @@ components:
             Will typically be CANCELLING immediately, transitioning to CANCELLED once the worker
              acknowledges the cancellation.
       title: CancelDatasetPreparationResponse
-      additionalProperties: false
     voplica.api.ai.dataset.CancelDatasetSubjectDiscoveryRequest:
       type: object
       anyOf:
@@ -855,7 +846,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.base.JobStatus'
           title: job_status
       title: CancelDatasetSubjectDiscoveryResponse
-      additionalProperties: false
     voplica.api.ai.dataset.CloneDatasetRequest:
       type: object
       properties:
@@ -893,7 +883,6 @@ components:
             Populated when the clone runs asynchronously (large datasets); poll the dataset's
              metadata for readiness. Empty when the clone completed synchronously.
       title: CloneDatasetResponse
-      additionalProperties: false
     voplica.api.ai.dataset.CreateDatasetPreparationRecipeRequest:
       type: object
       properties:
@@ -914,7 +903,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.DatasetPreparationRecipe'
           title: recipe
       title: CreateDatasetPreparationRecipeResponse
-      additionalProperties: false
     voplica.api.ai.dataset.CreateDatasetRequest:
       type: object
       properties:
@@ -978,7 +966,6 @@ components:
           type: string
           title: dataset_id
       title: CreateDatasetResponse
-      additionalProperties: false
     voplica.api.ai.dataset.CreateDatasetSubjectRequest:
       type: object
       properties:
@@ -1016,7 +1003,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.DatasetSubject'
           title: subject
       title: CreateDatasetSubjectResponse
-      additionalProperties: false
     voplica.api.ai.dataset.DatasetAssetSortKey:
       type: string
       title: DatasetAssetSortKey
@@ -1181,7 +1167,6 @@ components:
     voplica.api.ai.dataset.DeleteDatasetPreparationRecipeResponse:
       type: object
       title: DeleteDatasetPreparationRecipeResponse
-      additionalProperties: false
     voplica.api.ai.dataset.DeleteDatasetPreparationRequest:
       type: object
       properties:
@@ -1193,7 +1178,6 @@ components:
     voplica.api.ai.dataset.DeleteDatasetPreparationResponse:
       type: object
       title: DeleteDatasetPreparationResponse
-      additionalProperties: false
     voplica.api.ai.dataset.DeleteDatasetPreviewAssetRequest:
       type: object
       properties:
@@ -1208,7 +1192,6 @@ components:
     voplica.api.ai.dataset.DeleteDatasetPreviewAssetResponse:
       type: object
       title: DeleteDatasetPreviewAssetResponse
-      additionalProperties: false
     voplica.api.ai.dataset.DeleteDatasetRequest:
       type: object
       properties:
@@ -1220,7 +1203,6 @@ components:
     voplica.api.ai.dataset.DeleteDatasetResponse:
       type: object
       title: DeleteDatasetResponse
-      additionalProperties: false
     voplica.api.ai.dataset.DeleteDatasetSubjectRequest:
       type: object
       properties:
@@ -1235,7 +1217,6 @@ components:
     voplica.api.ai.dataset.DeleteDatasetSubjectResponse:
       type: object
       title: DeleteDatasetSubjectResponse
-      additionalProperties: false
     voplica.api.ai.dataset.DeletePreparedItemCaptionRequest:
       type: object
       properties:
@@ -1257,7 +1238,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.PreparedItem'
           title: item
       title: DeletePreparedItemCaptionResponse
-      additionalProperties: false
     voplica.api.ai.dataset.DetachAssetFromDatasetRequest:
       type: object
       properties:
@@ -1272,7 +1252,6 @@ components:
     voplica.api.ai.dataset.DetachAssetFromDatasetResponse:
       type: object
       title: DetachAssetFromDatasetResponse
-      additionalProperties: false
     voplica.api.ai.dataset.DiscoverDatasetSubjectsRequest:
       type: object
       properties:
@@ -1326,7 +1305,6 @@ components:
             - "null"
           title: workflow_execution_id
       title: DiscoverDatasetSubjectsResponse
-      additionalProperties: false
     voplica.api.ai.dataset.GenerateDatasetImagesRequest:
       type: object
       anyOf:
@@ -1399,7 +1377,6 @@ components:
              `dataset_id` is the created dataset for the inline-new-dataset path, and its
              `root_workflow_execution_id` is the execution the user is billed for.
       title: GenerateDatasetImagesResponse
-      additionalProperties: false
     voplica.api.ai.dataset.GenerateDatasetItemCaptionsRequest:
       type: object
       properties:
@@ -1448,7 +1425,6 @@ components:
           title: estimated_items_count
           format: int64
       title: GenerateDatasetItemCaptionsResponse
-      additionalProperties: false
     voplica.api.ai.dataset.GetAttachedAssetsToDatasetRequest:
       type: object
       properties:
@@ -1478,7 +1454,6 @@ components:
             $ref: '#/components/schemas/voplica.api.ai.dataset.AssetFilesData'
           title: dataset_assets
       title: GetAttachedAssetsToDatasetResponse
-      additionalProperties: false
     voplica.api.ai.dataset.GetDatasetGenerationRunRequest:
       type: object
       properties:
@@ -1495,7 +1470,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.DatasetGenerationRun'
           title: run
       title: GetDatasetGenerationRunResponse
-      additionalProperties: false
     voplica.api.ai.dataset.GetDatasetLikenessDisclosureRequest:
       type: object
       properties:
@@ -1512,7 +1486,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.base.LikenessDisclosure'
           title: likeness_disclosure
       title: GetDatasetLikenessDisclosureResponse
-      additionalProperties: false
     voplica.api.ai.dataset.GetDatasetMetadataRequest:
       type: object
       properties:
@@ -1529,7 +1502,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.DatasetMetadata'
           title: dataset_metadata
       title: GetDatasetMetadataResponse
-      additionalProperties: false
     voplica.api.ai.dataset.GetDatasetPreparationRecipeRequest:
       type: object
       anyOf:
@@ -1568,7 +1540,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.DatasetPreparationRecipe'
           title: recipe
       title: GetDatasetPreparationRecipeResponse
-      additionalProperties: false
     voplica.api.ai.dataset.GetDatasetPreparationRequest:
       type: object
       anyOf:
@@ -1615,7 +1586,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.DatasetPreparation'
           title: preparation
       title: GetDatasetPreparationResponse
-      additionalProperties: false
     voplica.api.ai.dataset.GetDatasetPreparationRunRequest:
       type: object
       anyOf:
@@ -1671,7 +1641,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.DatasetPreparationRun'
           title: run
       title: GetDatasetPreparationRunResponse
-      additionalProperties: false
     voplica.api.ai.dataset.GetDatasetPreparationSnapshotRequest:
       type: object
       properties:
@@ -1692,7 +1661,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.DatasetPreparationSnapshot'
           title: snapshot
       title: GetDatasetPreparationSnapshotResponse
-      additionalProperties: false
     voplica.api.ai.dataset.GetDatasetPreviewAssetsRequest:
       type: object
       properties:
@@ -1724,7 +1692,6 @@ components:
             0 to 20 preview assets.
              `file_variant_groups` are returned only if requested explicitly.
       title: GetDatasetPreviewAssetsResponse
-      additionalProperties: false
     voplica.api.ai.dataset.GetDatasetRequest:
       type: object
       properties:
@@ -1745,7 +1712,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.Dataset'
           title: dataset
       title: GetDatasetResponse
-      additionalProperties: false
     voplica.api.ai.dataset.GetDatasetSubjectDiscoveryRunRequest:
       type: object
       anyOf:
@@ -1794,7 +1760,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.DatasetSubjectDiscoveryRun'
           title: run
       title: GetDatasetSubjectDiscoveryRunResponse
-      additionalProperties: false
     voplica.api.ai.dataset.GetDatasetSubjectRequest:
       type: object
       properties:
@@ -1816,7 +1781,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.DatasetSubject'
           title: subject
       title: GetDatasetSubjectResponse
-      additionalProperties: false
     voplica.api.ai.dataset.GetMultiDatasetRequest:
       type: object
       properties:
@@ -1838,7 +1802,6 @@ components:
           title: datasets
           description: 'Visibility-filtered: missing/inaccessible ids are silently omitted.'
       title: GetMultiDatasetResponse
-      additionalProperties: false
     voplica.api.ai.dataset.GetPreparedItemRequest:
       type: object
       properties:
@@ -1861,7 +1824,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.PreparedItem'
           title: item
       title: GetPreparedItemResponse
-      additionalProperties: false
     voplica.api.ai.dataset.ListDatasetAssetsFilters:
       type: object
       properties:
@@ -1927,7 +1889,6 @@ components:
             - "null"
           title: more_available
       title: ListDatasetAssetsResponse
-      additionalProperties: false
     voplica.api.ai.dataset.ListDatasetAssetsSorting:
       type: object
       properties:
@@ -2006,7 +1967,6 @@ components:
             Returns if there is more data available (i.e. checks `limit + 1`).
              Returned only if `check_more_available` is set to `true`
       title: ListDatasetGenerationRunsResponse
-      additionalProperties: false
     voplica.api.ai.dataset.ListDatasetPreparationRecipesFilters:
       type: object
       properties:
@@ -2084,7 +2044,6 @@ components:
             - "null"
           title: more_available
       title: ListDatasetPreparationRecipesResponse
-      additionalProperties: false
     voplica.api.ai.dataset.ListDatasetPreparationRunItemsRequest:
       type: object
       properties:
@@ -2137,7 +2096,6 @@ components:
             - "null"
           title: more_available
       title: ListDatasetPreparationRunItemsResponse
-      additionalProperties: false
     voplica.api.ai.dataset.ListDatasetPreparationRunsFilters:
       type: object
       properties:
@@ -2212,7 +2170,6 @@ components:
             - "null"
           title: more_available
       title: ListDatasetPreparationRunsResponse
-      additionalProperties: false
     voplica.api.ai.dataset.ListDatasetPreparationSnapshotItemsFilters:
       type: object
       properties:
@@ -2304,7 +2261,6 @@ components:
             - "null"
           title: more_available
       title: ListDatasetPreparationSnapshotItemsResponse
-      additionalProperties: false
     voplica.api.ai.dataset.ListDatasetPreparationSnapshotsFilters:
       type: object
       properties:
@@ -2379,7 +2335,6 @@ components:
             - "null"
           title: more_available
       title: ListDatasetPreparationSnapshotsResponse
-      additionalProperties: false
     voplica.api.ai.dataset.ListDatasetPreparationsRequest:
       type: object
       properties:
@@ -2439,7 +2394,6 @@ components:
             - "null"
           title: more_available
       title: ListDatasetPreparationsResponse
-      additionalProperties: false
     voplica.api.ai.dataset.ListDatasetSubjectDiscoveryRunItemsRequest:
       type: object
       properties:
@@ -2492,7 +2446,6 @@ components:
             - "null"
           title: more_available
       title: ListDatasetSubjectDiscoveryRunItemsResponse
-      additionalProperties: false
     voplica.api.ai.dataset.ListDatasetSubjectDiscoveryRunsRequest:
       type: object
       properties:
@@ -2545,7 +2498,6 @@ components:
             - "null"
           title: more_available
       title: ListDatasetSubjectDiscoveryRunsResponse
-      additionalProperties: false
     voplica.api.ai.dataset.ListDatasetSubjectInstancesFilters:
       type: object
       properties:
@@ -2634,7 +2586,6 @@ components:
             - "null"
           title: more_available
       title: ListDatasetSubjectInstancesResponse
-      additionalProperties: false
     voplica.api.ai.dataset.ListDatasetSubjectsRequest:
       type: object
       properties:
@@ -2687,7 +2638,6 @@ components:
             - "null"
           title: more_available
       title: ListDatasetSubjectsResponse
-      additionalProperties: false
     voplica.api.ai.dataset.ListDatasetsFilters:
       type: object
       properties:
@@ -2794,7 +2744,6 @@ components:
             - "null"
           title: more_available
       title: ListDatasetsResponse
-      additionalProperties: false
     voplica.api.ai.dataset.ListDatasetsSorting:
       type: object
       properties:
@@ -2915,7 +2864,6 @@ components:
             - "null"
           title: more_available
       title: ListPreparedItemsResponse
-      additionalProperties: false
     voplica.api.ai.dataset.MPAFilter:
       type: object
       anyOf:
@@ -2978,7 +2926,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.DatasetSubject'
           title: subject
       title: MergeDatasetSubjectsResponse
-      additionalProperties: false
     voplica.api.ai.dataset.NewDatasetSpec:
       type: object
       properties:
@@ -3062,7 +3009,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.PreparedItem'
           title: item
       title: OverridePreparedItemFileResponse
-      additionalProperties: false
     voplica.api.ai.dataset.PlanDatasetPreparationRequest:
       type: object
       properties:
@@ -3115,7 +3061,6 @@ components:
              dataset drift between plan and subsequent `PrepareDataset` calls by comparing the
              `source_snapshot_fingerprint`.
       title: PlanDatasetPreparationResponse
-      additionalProperties: false
     voplica.api.ai.dataset.PrepareDatasetRequest:
       type: object
       properties:
@@ -3207,7 +3152,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.DatasetPreparationPlan'
           title: plan
       title: PrepareDatasetResponse
-      additionalProperties: false
     voplica.api.ai.dataset.PreparedItemNaturalKey:
       type: object
       properties:
@@ -3287,7 +3231,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.PreparedItem'
           title: item
       title: ResetPreparedItemCaptionResponse
-      additionalProperties: false
     voplica.api.ai.dataset.ResetPreparedItemFileRequest:
       type: object
       properties:
@@ -3312,7 +3255,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.PreparedItem'
           title: item
       title: ResetPreparedItemFileResponse
-      additionalProperties: false
     voplica.api.ai.dataset.SetPreparedItemExcludedRequest:
       type: object
       properties:
@@ -3341,7 +3283,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.PreparedItem'
           title: item
       title: SetPreparedItemExcludedResponse
-      additionalProperties: false
     voplica.api.ai.dataset.UpdateDatasetAssetAutoCaptionHintRequest:
       type: object
       properties:
@@ -3363,7 +3304,6 @@ components:
     voplica.api.ai.dataset.UpdateDatasetAssetAutoCaptionHintResponse:
       type: object
       title: UpdateDatasetAssetAutoCaptionHintResponse
-      additionalProperties: false
     voplica.api.ai.dataset.UpdateDatasetPreparationConfigRequest:
       type: object
       properties:
@@ -3402,7 +3342,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.DatasetPreparation'
           title: preparation
       title: UpdateDatasetPreparationConfigResponse
-      additionalProperties: false
     voplica.api.ai.dataset.UpdateDatasetPreparationRecipeRequest:
       type: object
       properties:
@@ -3437,7 +3376,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.DatasetPreparationRecipe'
           title: recipe
       title: UpdateDatasetPreparationRecipeResponse
-      additionalProperties: false
     voplica.api.ai.dataset.UpdateDatasetRequest:
       type: object
       properties:
@@ -3505,7 +3443,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.Dataset'
           title: dataset
       title: UpdateDatasetResponse
-      additionalProperties: false
     voplica.api.ai.dataset.UpdateDatasetSubjectRequest:
       type: object
       anyOf:
@@ -3567,7 +3504,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.DatasetSubject'
           title: subject
       title: UpdateDatasetSubjectResponse
-      additionalProperties: false
     voplica.api.ai.dataset.UpsertPreparedItemCaptionRequest:
       type: object
       properties:
@@ -3597,7 +3533,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.PreparedItem'
           title: item
       title: UpsertPreparedItemCaptionResponse
-      additionalProperties: false
     voplica.api.ai.model.AddModelVariantPreviewAssetRequest:
       type: object
       properties:
@@ -3616,7 +3551,6 @@ components:
           type: string
           title: created_asset_id
       title: AddModelVariantPreviewAssetResponse
-      additionalProperties: false
     voplica.api.ai.model.CancelModelImportRequest:
       type: object
       properties:
@@ -3632,7 +3566,6 @@ components:
           type: boolean
           title: cancelled
       title: CancelModelImportResponse
-      additionalProperties: false
     voplica.api.ai.model.CreateModelRequest:
       type: object
       properties:
@@ -3700,7 +3633,6 @@ components:
           type: string
           title: model_id
       title: CreateModelResponse
-      additionalProperties: false
     voplica.api.ai.model.CreateModelVariantRequest:
       type: object
       properties:
@@ -3831,7 +3763,6 @@ components:
              When all files are uploaded, the user should call `TriggerModelVariantVerification` to lock the asset and
              verify that asset variant files are valid for inference and / or models training.
       title: CreateModelVariantResponse
-      additionalProperties: false
     voplica.api.ai.model.DeleteModelRequest:
       type: object
       properties:
@@ -3843,7 +3774,6 @@ components:
     voplica.api.ai.model.DeleteModelResponse:
       type: object
       title: DeleteModelResponse
-      additionalProperties: false
     voplica.api.ai.model.DeleteModelVariantPreviewAssetRequest:
       type: object
       properties:
@@ -3858,7 +3788,6 @@ components:
     voplica.api.ai.model.DeleteModelVariantPreviewAssetResponse:
       type: object
       title: DeleteModelVariantPreviewAssetResponse
-      additionalProperties: false
     voplica.api.ai.model.DeleteModelVariantRequest:
       type: object
       properties:
@@ -3870,7 +3799,6 @@ components:
     voplica.api.ai.model.DeleteModelVariantResponse:
       type: object
       title: DeleteModelVariantResponse
-      additionalProperties: false
     voplica.api.ai.model.ExtraModelCandidate:
       type: object
       properties:
@@ -3916,7 +3844,6 @@ components:
           format: float
           description: How well it matches, higher first; comparable within one answer only.
       title: ExtraModelCandidate
-      additionalProperties: false
       description: 'One extra model Auto may consider: only public, published versions that Auto may pick.'
     voplica.api.ai.model.ExtraModelSearchIntent:
       type: object
@@ -3949,7 +3876,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.model.ModelImport'
           title: model_import
       title: GetModelImportResponse
-      additionalProperties: false
     voplica.api.ai.model.GetModelLikenessDisclosureRequest:
       type: object
       properties:
@@ -3966,7 +3892,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.base.LikenessDisclosure'
           title: likeness_disclosure
       title: GetModelLikenessDisclosureResponse
-      additionalProperties: false
     voplica.api.ai.model.GetModelMetadataRequest:
       type: object
       properties:
@@ -3983,7 +3908,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.model.GenModelMetadata'
           title: model_metadata
       title: GetModelMetadataResponse
-      additionalProperties: false
     voplica.api.ai.model.GetModelRequest:
       type: object
       anyOf:
@@ -4027,7 +3951,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.model.GenModel'
           title: model
       title: GetModelResponse
-      additionalProperties: false
     voplica.api.ai.model.GetModelVariantFilesRequest:
       type: object
       properties:
@@ -4049,7 +3972,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.file.AssetFileVariantGroups'
           title: model_asset_files
       title: GetModelVariantFilesResponse
-      additionalProperties: false
     voplica.api.ai.model.GetModelVariantMetadataRequest:
       type: object
       properties:
@@ -4066,7 +3988,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.model.GenModelVariantMetadata'
           title: model_variant_metadata
       title: GetModelVariantMetadataResponse
-      additionalProperties: false
     voplica.api.ai.model.GetModelVariantPreviewAssetsRequest:
       type: object
       properties:
@@ -4099,7 +4020,6 @@ components:
             0 to 10 images / videos for model variant preview
              Note: file_variant_groups are returned only if requested explicitly
       title: GetModelVariantPreviewAssetsResponse
-      additionalProperties: false
     voplica.api.ai.model.GetModelVariantRequest:
       type: object
       anyOf:
@@ -4143,7 +4063,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.model.ModelVariant'
           title: model_variant
       title: GetModelVariantResponse
-      additionalProperties: false
     voplica.api.ai.model.GetModelVariantRuntimeStatesRequest:
       type: object
       properties:
@@ -4166,7 +4085,6 @@ components:
             One entry per REQUESTED id, in request order, including the ids nothing is known about
              (state UNSPECIFIED) - so a client can index by position without a second lookup.
       title: GetModelVariantRuntimeStatesResponse
-      additionalProperties: false
     voplica.api.ai.model.GetMultiModelVariantRequest:
       type: object
       properties:
@@ -4206,7 +4124,6 @@ components:
             $ref: '#/components/schemas/voplica.api.ai.model.ModelVariantWithParentModel'
           title: model_pairs
       title: GetMultiModelVariantResponse
-      additionalProperties: false
     voplica.api.ai.model.GetRecommendedBaseModelVariantRequest:
       type: object
       properties:
@@ -4233,7 +4150,6 @@ components:
             - type: "null"
           title: model_variant
       title: GetRecommendedBaseModelVariantResponse
-      additionalProperties: false
     voplica.api.ai.model.GetRecommendedControlNetModelVariantRequest:
       type: object
       properties:
@@ -4259,7 +4175,6 @@ components:
             - type: "null"
           title: model_variant
       title: GetRecommendedControlNetModelVariantResponse
-      additionalProperties: false
     voplica.api.ai.model.ImportModelRequest:
       type: object
       properties:
@@ -4303,7 +4218,6 @@ components:
             type: string
           title: model_variant_ids
       title: ImportModelResponse
-      additionalProperties: false
     voplica.api.ai.model.ImportModelVariantFilesRequest:
       type: object
       properties:
@@ -4344,7 +4258,6 @@ components:
           type: string
           title: import_id
       title: ImportModelVariantFilesResponse
-      additionalProperties: false
     voplica.api.ai.model.ImportModelVariantRequest:
       type: object
       properties:
@@ -4379,7 +4292,6 @@ components:
           type: string
           title: import_id
       title: ImportModelVariantResponse
-      additionalProperties: false
     voplica.api.ai.model.ListExtraModelCandidatesRequest:
       type: object
       properties:
@@ -4442,7 +4354,6 @@ components:
           title: filtered_count
           description: How many matches the filters removed. Informational.
       title: ListExtraModelCandidatesResponse
-      additionalProperties: false
     voplica.api.ai.model.ListModelImportsRequest:
       type: object
       properties:
@@ -4479,7 +4390,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.base.PaginationTokenResponse'
           title: pagination
       title: ListModelImportsResponse
-      additionalProperties: false
     voplica.api.ai.model.ListModelsFilters:
       type: object
       properties:
@@ -4649,7 +4559,6 @@ components:
             Returns if there is more data available (i.e. checks `limit + 1`).
              Returned only if `check_more_available` is set to `true`
       title: ListModelsResponse
-      additionalProperties: false
     voplica.api.ai.model.ListModelsSorting:
       type: object
       properties:
@@ -4687,7 +4596,6 @@ components:
              when the family offers no profile besides its default. A profile made for particular owners is listed only to
              them and to administrators.
       title: ListPromptProfilesResponse
-      additionalProperties: false
     voplica.api.ai.model.ModelFieldsFetchingOptions:
       type: object
       properties:
@@ -4729,7 +4637,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.common.ModelVariantRuntimeState'
           title: state
       title: ModelVariantRuntimeStateEntry
-      additionalProperties: false
     voplica.api.ai.model.ModelVariantSelectionStrategy:
       type: object
       anyOf:
@@ -4803,7 +4710,6 @@ components:
             The parent model's metadata, as GetModelMetadata answers it to the same caller. Present only when
              GetMultiModelVariantRequest.with_model_metadata asks for it.
       title: ModelVariantWithParentModel
-      additionalProperties: false
     voplica.api.ai.model.ResolveExternalModelRequest:
       type: object
       properties:
@@ -4829,7 +4735,6 @@ components:
                 - $ref: '#/components/schemas/voplica.types.ai.model.ExternalRepoSummary'
               title: repo
           title: repo
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -4868,7 +4773,6 @@ components:
           type: string
           title: workflow_id
       title: TriggerModelVariantVerificationResponse
-      additionalProperties: false
     voplica.api.ai.model.UnlockModelVariantFilesModificationRequest:
       type: object
       properties:
@@ -4880,7 +4784,6 @@ components:
     voplica.api.ai.model.UnlockModelVariantFilesModificationResponse:
       type: object
       title: UnlockModelVariantFilesModificationResponse
-      additionalProperties: false
     voplica.api.ai.model.UpdateModelLikenessDisclosureRequest:
       type: object
       properties:
@@ -4913,7 +4816,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.base.LikenessDisclosure'
           title: likeness_disclosure
       title: UpdateModelLikenessDisclosureResponse
-      additionalProperties: false
     voplica.api.ai.model.UpdateModelRequest:
       type: object
       properties:
@@ -4992,7 +4894,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.model.GenModel'
           title: model
       title: UpdateModelResponse
-      additionalProperties: false
     voplica.api.ai.model.UpdateModelVariantPublishStatusRequest:
       type: object
       properties:
@@ -5013,7 +4914,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.base.PublishStatus'
           title: status
       title: UpdateModelVariantPublishStatusResponse
-      additionalProperties: false
     voplica.api.ai.model.UpdateModelVariantRequest:
       type: object
       properties:
@@ -5254,7 +5154,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.model.ModelVariant'
           title: model_variant
       title: UpdateModelVariantResponse
-      additionalProperties: false
     voplica.api.ai.training.AttachModelTrainingJobDatasetRequest:
       type: object
       properties:
@@ -5279,7 +5178,6 @@ components:
             The updated job. The appended selection carries its service-computed
              `data_selection_fingerprint` (the key later needed by `DetachModelTrainingJobDataset`).
       title: AttachModelTrainingJobDatasetResponse
-      additionalProperties: false
     voplica.api.ai.training.CancelModelTrainingJobRequest:
       type: object
       properties:
@@ -5299,7 +5197,6 @@ components:
             Typically returns CANCELLING immediately, transitioning to CANCELLED once the worker
              acknowledges the cancellation.
       title: CancelModelTrainingJobResponse
-      additionalProperties: false
     voplica.api.ai.training.CreateModelTrainingJobRequest:
       type: object
       properties:
@@ -5331,7 +5228,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.training.ModelTrainingJob'
           title: model_training_job
       title: CreateModelTrainingJobResponse
-      additionalProperties: false
     voplica.api.ai.training.CreateModelVariantFromTrainingCheckpointRequest:
       type: object
       properties:
@@ -5398,7 +5294,6 @@ components:
           type: string
           title: model_variant_id
       title: CreateModelVariantFromTrainingCheckpointResponse
-      additionalProperties: false
     voplica.api.ai.training.DatasetTrainingJobSortKey:
       type: string
       title: DatasetTrainingJobSortKey
@@ -5434,7 +5329,6 @@ components:
           title: model_training_job
           description: The updated job after the selection was removed.
       title: DetachModelTrainingJobDatasetResponse
-      additionalProperties: false
     voplica.api.ai.training.GetModelTrainingCheckpointRequest:
       type: object
       properties:
@@ -5451,7 +5345,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.training.ModelTrainingCheckpoint'
           title: checkpoint
       title: GetModelTrainingCheckpointResponse
-      additionalProperties: false
     voplica.api.ai.training.GetModelTrainingJobRequest:
       type: object
       properties:
@@ -5468,7 +5361,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.training.ModelTrainingJob'
           title: model_training_job
       title: GetModelTrainingJobResponse
-      additionalProperties: false
     voplica.api.ai.training.GetModelTrainingRunRequest:
       type: object
       anyOf:
@@ -5526,7 +5418,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.training.ModelTrainingRun'
           title: run
       title: GetModelTrainingRunResponse
-      additionalProperties: false
     voplica.api.ai.training.GetModelTrainingSampleRequest:
       type: object
       properties:
@@ -5551,7 +5442,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.training.ModelTrainingSample'
           title: sample
       title: GetModelTrainingSampleResponse
-      additionalProperties: false
     voplica.api.ai.training.GetModelTrainingSamplesGroupRequest:
       type: object
       properties:
@@ -5576,7 +5466,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.training.ModelTrainingSamplesGroup'
           title: sample_group
       title: GetModelTrainingSamplesGroupResponse
-      additionalProperties: false
     voplica.api.ai.training.ListDatasetTrainingJobsFilters:
       type: object
       properties:
@@ -5648,7 +5537,6 @@ components:
             - "null"
           title: more_available
       title: ListDatasetTrainingJobsResponse
-      additionalProperties: false
     voplica.api.ai.training.ListDatasetTrainingJobsSorting:
       type: object
       properties:
@@ -5753,7 +5641,6 @@ components:
             - "null"
           title: more_available
       title: ListModelTrainingCheckpointsResponse
-      additionalProperties: false
     voplica.api.ai.training.ListModelTrainingCheckpointsSorting:
       type: object
       properties:
@@ -5783,7 +5670,6 @@ components:
             $ref: '#/components/schemas/voplica.types.ai.training.ModelTrainingDataset'
           title: training_datasets
       title: ListModelTrainingJobDatasetsResponse
-      additionalProperties: false
     voplica.api.ai.training.ListModelTrainingJobsFilters:
       type: object
       properties:
@@ -5850,7 +5736,6 @@ components:
             - "null"
           title: more_available
       title: ListModelTrainingJobsResponse
-      additionalProperties: false
     voplica.api.ai.training.ListModelTrainingJobsSorting:
       type: object
       properties:
@@ -5972,7 +5857,6 @@ components:
             - "null"
           title: more_available
       title: ListModelTrainingMetricsPointsResponse
-      additionalProperties: false
     voplica.api.ai.training.ListModelTrainingMetricsPointsSorting:
       type: object
       properties:
@@ -6030,7 +5914,6 @@ components:
              `preparation_snapshot_id` may still be empty until preparation completes and the run's
              datasets are resolved.
       title: ListModelTrainingRunDatasetsResponse
-      additionalProperties: false
     voplica.api.ai.training.ListModelTrainingRunsFilters:
       type: object
       properties:
@@ -6097,7 +5980,6 @@ components:
             - "null"
           title: more_available
       title: ListModelTrainingRunsResponse
-      additionalProperties: false
     voplica.api.ai.training.ListModelTrainingRunsSorting:
       type: object
       properties:
@@ -6208,7 +6090,6 @@ components:
             - "null"
           title: more_available
       title: ListModelTrainingSampleGroupsResponse
-      additionalProperties: false
     voplica.api.ai.training.ListModelTrainingSampleGroupsSorting:
       type: object
       properties:
@@ -6263,7 +6144,6 @@ components:
     voplica.api.ai.training.SampleNowModelTrainingJobResponse:
       type: object
       title: SampleNowModelTrainingJobResponse
-      additionalProperties: false
     voplica.api.ai.training.SaveNowModelTrainingJobModelVariantRequest:
       type: object
       properties:
@@ -6275,7 +6155,6 @@ components:
     voplica.api.ai.training.SaveNowModelTrainingJobModelVariantResponse:
       type: object
       title: SaveNowModelTrainingJobModelVariantResponse
-      additionalProperties: false
     voplica.api.ai.training.StartModelTrainingJobRequest:
       type: object
       properties:
@@ -6315,7 +6194,6 @@ components:
           title: model_training_run_id
           description: Persisted training run row id.
       title: StartModelTrainingJobResponse
-      additionalProperties: false
     voplica.api.ai.training.UpdateModelTrainingJobRequest:
       type: object
       properties:
@@ -6362,7 +6240,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.training.ModelTrainingJob'
           title: model_training_job
       title: UpdateModelTrainingJobResponse
-      additionalProperties: false
     voplica.api.character.AddCharacterLookAssetRequest:
       type: object
       properties:
@@ -6382,7 +6259,6 @@ components:
     voplica.api.character.AddCharacterLookAssetResponse:
       type: object
       title: AddCharacterLookAssetResponse
-      additionalProperties: false
     voplica.api.character.AddCharacterPreviewAssetRequest:
       type: object
       properties:
@@ -6401,7 +6277,6 @@ components:
           type: string
           title: created_asset_id
       title: AddCharacterPreviewAssetResponse
-      additionalProperties: false
     voplica.api.character.AttachDatasetToCharacterRequest:
       type: object
       properties:
@@ -6416,7 +6291,6 @@ components:
     voplica.api.character.AttachDatasetToCharacterResponse:
       type: object
       title: AttachDatasetToCharacterResponse
-      additionalProperties: false
     voplica.api.character.BindCharacterLookDraftToCharacterRequest:
       type: object
       properties:
@@ -6458,7 +6332,6 @@ components:
             The bound draft, exactly as GetCharacterLookDraft would return it (no previews - this RPC takes
              no fetching options, same as Create and Update).
       title: BindCharacterLookDraftToCharacterResponse
-      additionalProperties: false
     voplica.api.character.CharacterFieldsFetchingOptions:
       type: object
       properties:
@@ -6576,7 +6449,6 @@ components:
             - type: "null"
           title: metadata
       title: CharacterWithMetadata
-      additionalProperties: false
     voplica.api.character.CloneCharacterLookToDraftRequest:
       type: object
       properties:
@@ -6597,7 +6469,6 @@ components:
             The new draft, exactly as GetCharacterLookDraft would return it (no previews - this RPC takes
              no fetching options, same as Create, Update and Bind).
       title: CloneCharacterLookToDraftResponse
-      additionalProperties: false
     voplica.api.character.CreateCharacterLookDraftRequest:
       type: object
       properties:
@@ -6624,7 +6495,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.character.CharacterLookDraft'
           title: draft
       title: CreateCharacterLookDraftResponse
-      additionalProperties: false
     voplica.api.character.CreateCharacterLookRequest:
       type: object
       properties:
@@ -6665,7 +6535,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.character.CharacterLook'
           title: look
       title: CreateCharacterLookResponse
-      additionalProperties: false
     voplica.api.character.CreateCharacterRequest:
       type: object
       properties:
@@ -6698,7 +6567,6 @@ components:
           type: string
           title: character_id
       title: CreateCharacterResponse
-      additionalProperties: false
     voplica.api.character.DeleteCharacterLookDraftRequest:
       type: object
       properties:
@@ -6710,7 +6578,6 @@ components:
     voplica.api.character.DeleteCharacterLookDraftResponse:
       type: object
       title: DeleteCharacterLookDraftResponse
-      additionalProperties: false
     voplica.api.character.DeleteCharacterLookRequest:
       type: object
       properties:
@@ -6722,7 +6589,6 @@ components:
     voplica.api.character.DeleteCharacterLookResponse:
       type: object
       title: DeleteCharacterLookResponse
-      additionalProperties: false
     voplica.api.character.DeleteCharacterPreviewAssetRequest:
       type: object
       properties:
@@ -6737,7 +6603,6 @@ components:
     voplica.api.character.DeleteCharacterPreviewAssetResponse:
       type: object
       title: DeleteCharacterPreviewAssetResponse
-      additionalProperties: false
     voplica.api.character.DeleteCharacterRequest:
       type: object
       properties:
@@ -6749,7 +6614,6 @@ components:
     voplica.api.character.DeleteCharacterResponse:
       type: object
       title: DeleteCharacterResponse
-      additionalProperties: false
     voplica.api.character.DetachDatasetFromCharacterRequest:
       type: object
       properties:
@@ -6764,7 +6628,6 @@ components:
     voplica.api.character.DetachDatasetFromCharacterResponse:
       type: object
       title: DetachDatasetFromCharacterResponse
-      additionalProperties: false
     voplica.api.character.GetCharacterLookDraftRequest:
       type: object
       properties:
@@ -6786,7 +6649,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.character.CharacterLookDraft'
           title: draft
       title: GetCharacterLookDraftResponse
-      additionalProperties: false
     voplica.api.character.GetCharacterLookRequest:
       type: object
       properties:
@@ -6808,7 +6670,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.character.CharacterLook'
           title: look
       title: GetCharacterLookResponse
-      additionalProperties: false
     voplica.api.character.GetCharacterMetadataRequest:
       type: object
       properties:
@@ -6825,7 +6686,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.character.CharacterMetadata'
           title: character_metadata
       title: GetCharacterMetadataResponse
-      additionalProperties: false
     voplica.api.character.GetCharacterPreviewAssetsRequest:
       type: object
       properties:
@@ -6862,7 +6722,6 @@ components:
             0 to 10 images / videos for character preview
              Note: file_variant_groups are returned only if requested explicitly
       title: GetCharacterPreviewAssetsResponse
-      additionalProperties: false
     voplica.api.character.GetCharacterRequest:
       type: object
       anyOf:
@@ -6907,7 +6766,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.character.Character'
           title: character
       title: GetCharacterResponse
-      additionalProperties: false
     voplica.api.character.GetDatasetsForCharacterRequest:
       type: object
       properties:
@@ -6925,7 +6783,6 @@ components:
             type: string
           title: dataset_ids
       title: GetDatasetsForCharacterResponse
-      additionalProperties: false
     voplica.api.character.GetMultiCharactersRequest:
       type: object
       properties:
@@ -6953,7 +6810,6 @@ components:
             $ref: '#/components/schemas/voplica.api.character.CharacterWithMetadata'
           title: characters_data
       title: GetMultiCharactersResponse
-      additionalProperties: false
     voplica.api.character.ListCharacterLookAssetsFilters:
       type: object
       properties:
@@ -7049,7 +6905,6 @@ components:
             Returns if there is more data available (i.e. checks `limit + 1`).
              Returned only if `check_more_available` is set to `true`
       title: ListCharacterLookAssetsResponse
-      additionalProperties: false
     voplica.api.character.ListCharacterLookAssetsSorting:
       type: object
       properties:
@@ -7168,7 +7023,6 @@ components:
             Returns if there is more data available (i.e. checks `limit + 1`).
              Returned only if `check_more_available` is set to `true`
       title: ListCharacterLookDraftsResponse
-      additionalProperties: false
     voplica.api.character.ListCharacterLooksFilters:
       type: object
       properties:
@@ -7255,7 +7109,6 @@ components:
             Returns if there is more data available (i.e. checks `limit + 1`).
              Returned only if `check_more_available` is set to `true`
       title: ListCharacterLooksResponse
-      additionalProperties: false
     voplica.api.character.ListCharactersFilters:
       type: object
       anyOf:
@@ -7424,7 +7277,6 @@ components:
             Returns if there is more data available (i.e. checks `limit + 1`).
              Returned only if `check_more_available` is set to `true`
       title: ListCharactersResponse
-      additionalProperties: false
     voplica.api.character.ListCharactersSorting:
       type: object
       properties:
@@ -7493,7 +7345,6 @@ components:
     voplica.api.character.RemoveCharacterLookAssetResponse:
       type: object
       title: RemoveCharacterLookAssetResponse
-      additionalProperties: false
     voplica.api.character.UpdateCharacterLookDraftRequest:
       type: object
       properties:
@@ -7566,7 +7417,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.character.CharacterLookDraft'
           title: draft
       title: UpdateCharacterLookDraftResponse
-      additionalProperties: false
     voplica.api.character.UpdateCharacterLookRequest:
       type: object
       properties:
@@ -7614,7 +7464,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.character.CharacterLook'
           title: look
       title: UpdateCharacterLookResponse
-      additionalProperties: false
     voplica.api.character.UpdateCharacterPublishStatusRequest:
       type: object
       properties:
@@ -7635,7 +7484,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.base.PublishStatus'
           title: status
       title: UpdateCharacterPublishStatusResponse
-      additionalProperties: false
     voplica.api.character.UpdateCharacterRequest:
       type: object
       properties:
@@ -7716,7 +7564,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.character.Character'
           title: character
       title: UpdateCharacterResponse
-      additionalProperties: false
     voplica.api.content.ContentFieldsFetchingOptions:
       type: object
       properties:
@@ -7836,7 +7683,6 @@ components:
           type: string
           title: content_id
       title: CreateContentResponse
-      additionalProperties: false
     voplica.api.content.DeleteContentRequest:
       type: object
       properties:
@@ -7848,7 +7694,6 @@ components:
     voplica.api.content.DeleteContentResponse:
       type: object
       title: DeleteContentResponse
-      additionalProperties: false
     voplica.api.content.GetContentAssetPreparationMetadataRequest:
       type: object
       properties:
@@ -7865,7 +7710,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.content.ContentAssetPreparationMetadata'
           title: asset_preparation_metadata
       title: GetContentAssetPreparationMetadataResponse
-      additionalProperties: false
     voplica.api.content.GetContentCreationPolicyRequest:
       type: object
       title: GetContentCreationPolicyRequest
@@ -7881,7 +7725,6 @@ components:
              `x-voplica-reason: UPLOAD_CONTENT_CREATION_DISABLED` trailer. Computed on every call, never stored; content a
              workflow creates is not affected.
       title: GetContentCreationPolicyResponse
-      additionalProperties: false
     voplica.api.content.GetContentMetadataRequest:
       type: object
       properties:
@@ -7898,7 +7741,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.content.ContentMetadata'
           title: metadata
       title: GetContentMetadataResponse
-      additionalProperties: false
     voplica.api.content.GetContentRequest:
       type: object
       properties:
@@ -7921,7 +7763,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.content.Content'
           title: content
       title: GetContentResponse
-      additionalProperties: false
     voplica.api.content.GetMultiContentRequest:
       type: object
       properties:
@@ -7947,7 +7788,6 @@ components:
             $ref: '#/components/schemas/voplica.types.content.Content'
           title: contents
       title: GetMultiContentResponse
-      additionalProperties: false
     voplica.api.content.ListContentFilters:
       type: object
       anyOf:
@@ -8173,7 +8013,6 @@ components:
           title: more_available
           description: Returns if there is more data available (i.e. checks `limit + 1`)
       title: ListContentResponse
-      additionalProperties: false
     voplica.api.content.ListContentSorting:
       type: object
       properties:
@@ -8204,7 +8043,6 @@ components:
     voplica.api.content.UpdateContentPublishStatusResponse:
       type: object
       title: UpdateContentPublishStatusResponse
-      additionalProperties: false
     voplica.api.content.UpdateContentRequest:
       type: object
       properties:
@@ -8253,7 +8091,6 @@ components:
     voplica.api.content.UpdateContentResponse:
       type: object
       title: UpdateContentResponse
-      additionalProperties: false
     voplica.api.content.UploadContentSource:
       type: object
       title: UploadContentSource
@@ -8312,7 +8149,6 @@ components:
              about the account, and linking a profile creates no application. When there is an application,
              `application.links` carries the same list.
       title: GetMyCreatorProgramResponse
-      additionalProperties: false
     voplica.api.creator.ListMyProfileModelsRequest:
       type: object
       properties:
@@ -8371,7 +8207,6 @@ components:
             - "null"
           title: more_available
       title: ListMyProfileModelsResponse
-      additionalProperties: false
     voplica.api.files.DeleteFileUploadRequest:
       type: object
       properties:
@@ -8383,7 +8218,6 @@ components:
     voplica.api.files.DeleteFileUploadResponse:
       type: object
       title: DeleteFileUploadResponse
-      additionalProperties: false
     voplica.api.files.FinalizeFileUploadRequest:
       type: object
       properties:
@@ -8409,7 +8243,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.file.Asset'
           title: asset
       title: FinalizeFileUploadResponse
-      additionalProperties: false
     voplica.api.files.GetAssetRequest:
       type: object
       properties:
@@ -8431,7 +8264,6 @@ components:
             - "null"
           title: readiness_message
       title: GetAssetResponse
-      additionalProperties: false
     voplica.api.files.GetCreatorAllowanceConfigRequest:
       type: object
       title: GetCreatorAllowanceConfigRequest
@@ -8444,7 +8276,6 @@ components:
           title: default_allowance_bytes
           format: int64
       title: GetCreatorAllowanceConfigResponse
-      additionalProperties: false
     voplica.api.files.GetFileInfoRequest:
       type: object
       properties:
@@ -8461,7 +8292,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.file.FileInfo'
           title: file
       title: GetFileInfoResponse
-      additionalProperties: false
     voplica.api.files.GetFileUploadQuotaPlanRequest:
       type: object
       properties:
@@ -8484,7 +8314,6 @@ components:
             $ref: '#/components/schemas/voplica.types.file.upload.quota.FileUploadQuotaPlanInfo'
           title: quota_plans_info
       title: GetFileUploadQuotaPlanResponse
-      additionalProperties: false
     voplica.api.files.GetFileUploadRequest:
       type: object
       properties:
@@ -8501,7 +8330,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.file.upload.FileUploadInfo'
           title: file_upload_info
       title: GetFileUploadResponse
-      additionalProperties: false
     voplica.api.files.GetMultiAssetRequest:
       type: object
       properties:
@@ -8521,7 +8349,6 @@ components:
             $ref: '#/components/schemas/voplica.types.file.Asset'
           title: resources
       title: GetMultiAssetResponse
-      additionalProperties: false
     voplica.api.files.GetMultiFileInfoRequest:
       type: object
       properties:
@@ -8541,7 +8368,6 @@ components:
             $ref: '#/components/schemas/voplica.types.file.FileInfo'
           title: files
       title: GetMultiFileInfoResponse
-      additionalProperties: false
     voplica.api.files.GetMultiFileVariantGroupRequest:
       type: object
       properties:
@@ -8561,7 +8387,6 @@ components:
             $ref: '#/components/schemas/voplica.types.file.FileVariantGroup'
           title: groups
       title: GetMultiFileVariantGroupResponse
-      additionalProperties: false
     voplica.api.files.GetSourceFileOfGroupRequest:
       type: object
       properties:
@@ -8580,7 +8405,6 @@ components:
           title: source_file
           description: source_file may be null if it was removed
       title: GetSourceFileOfGroupResponse
-      additionalProperties: false
     voplica.api.files.GetUserFileUploadQuotaPlanRequest:
       type: object
       properties:
@@ -8614,7 +8438,6 @@ components:
           title: subscription_type
           description: The subscription tier tier_plan was derived from (FREE when unknown).
       title: GetUserFileUploadQuotaPlanResponse
-      additionalProperties: false
     voplica.api.files.GetUserFileUploadsRequest:
       type: object
       properties:
@@ -8706,7 +8529,6 @@ components:
             Returns if there is more data available (i.e. checks `limit + 1`).
              Returned only if `check_more_available` is set to `true`
       title: GetUserFileUploadsResponse
-      additionalProperties: false
     voplica.api.files.InitFileUploadRequest:
       type: object
       properties:
@@ -8762,7 +8584,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.file.upload.FileUploadStartedInfo'
           title: file_upload_info
       title: InitFileUploadResponse
-      additionalProperties: false
     voplica.api.files.ListAssetVariantsRequest:
       type: object
       properties:
@@ -8818,7 +8639,6 @@ components:
             - type: "null"
           title: visible_from_public_cap
       title: ListAssetVariantsResponse
-      additionalProperties: false
     voplica.api.files.ListRegistryAssetVariantsRequest:
       type: object
       properties:
@@ -8841,7 +8661,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.file.AssetFileVariantGroups'
           title: asset_files
       title: ListRegistryAssetVariantsResponse
-      additionalProperties: false
     voplica.api.files.SetAssetMpaRatingRequest:
       type: object
       properties:
@@ -8862,7 +8681,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.file.Asset'
           title: asset
       title: SetAssetMpaRatingResponse
-      additionalProperties: false
     voplica.api.notification.GetNotificationRequest:
       type: object
       properties:
@@ -8879,7 +8697,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.notification.Notification'
           title: notification
       title: GetNotificationResponse
-      additionalProperties: false
     voplica.api.notification.ListNotificationsRequest:
       type: object
       properties:
@@ -8902,7 +8719,6 @@ components:
             $ref: '#/components/schemas/voplica.types.notification.Notification'
           title: notification
       title: ListNotificationsResponse
-      additionalProperties: false
     voplica.api.payment.GetBillingInfoRequest:
       type: object
       title: GetBillingInfoRequest
@@ -8915,7 +8731,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.payment.BillingInfo'
           title: billing_info
       title: GetBillingInfoResponse
-      additionalProperties: false
     voplica.api.payment.GetOperationTransactionRequest:
       type: object
       anyOf:
@@ -8960,7 +8775,6 @@ components:
           title: sensitive_surcharge_milli
           format: int64
       title: GetOperationTransactionResponse
-      additionalProperties: false
     voplica.api.payment.ListOperationTransactionsFilters:
       type: object
       properties:
@@ -9072,7 +8886,6 @@ components:
             Returns if there is more data available (i.e. checks `limit + 1`).
              Returned only if `check_more_available` is set to `true`
       title: ListOperationTransactionsResponse
-      additionalProperties: false
     voplica.api.payment.ListOperationTransactionsSorting:
       type: object
       properties:
@@ -9108,7 +8921,6 @@ components:
     voplica.api.voice.AddVoicePreviewAssetResponse:
       type: object
       title: AddVoicePreviewAssetResponse
-      additionalProperties: false
     voplica.api.voice.CreateVoiceRequest:
       type: object
       properties:
@@ -9171,7 +8983,6 @@ components:
           type: string
           title: voice_id
       title: CreateVoiceResponse
-      additionalProperties: false
     voplica.api.voice.DeleteVoicePreviewAssetRequest:
       type: object
       properties:
@@ -9186,7 +8997,6 @@ components:
     voplica.api.voice.DeleteVoicePreviewAssetResponse:
       type: object
       title: DeleteVoicePreviewAssetResponse
-      additionalProperties: false
     voplica.api.voice.DeleteVoiceRequest:
       type: object
       properties:
@@ -9198,7 +9008,6 @@ components:
     voplica.api.voice.DeleteVoiceResponse:
       type: object
       title: DeleteVoiceResponse
-      additionalProperties: false
     voplica.api.voice.GetMultiVoicesRequest:
       type: object
       properties:
@@ -9225,7 +9034,6 @@ components:
           title: voices
           description: In the order of `voice_ids`. A voice that does not exist, or that you may not see, is left out.
       title: GetMultiVoicesResponse
-      additionalProperties: false
     voplica.api.voice.GetVoicePreviewAssetsRequest:
       type: object
       properties:
@@ -9256,7 +9064,6 @@ components:
           title: previews
           description: 0 to 10 pictures and videos, the newest first.
       title: GetVoicePreviewAssetsResponse
-      additionalProperties: false
     voplica.api.voice.GetVoiceRequest:
       type: object
       anyOf:
@@ -9312,7 +9119,6 @@ components:
           title: reference_audio_files
           description: The sample's files, only when the request asks for them (VoiceFieldsFetchingOptions.reference_audio_retriever).
       title: GetVoiceResponse
-      additionalProperties: false
     voplica.api.voice.ListVoicesFilters:
       type: object
       anyOf:
@@ -9459,7 +9265,6 @@ components:
           title: more_available
           description: Whether more voices follow in the direction read, only when the request asks (`check_more_available`).
       title: ListVoicesResponse
-      additionalProperties: false
     voplica.api.voice.ListVoicesSorting:
       type: object
       properties:
@@ -9494,7 +9299,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.voice.Voice'
           title: voice
       title: UpdateVoicePublishStatusResponse
-      additionalProperties: false
     voplica.api.voice.UpdateVoiceRequest:
       type: object
       properties:
@@ -9582,7 +9386,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.voice.Voice'
           title: voice
       title: UpdateVoiceResponse
-      additionalProperties: false
     voplica.api.voice.VoiceFieldsFetchingOptions:
       type: object
       properties:
@@ -9628,7 +9431,6 @@ components:
           title: reference_audio_files
           description: The sample's files, only when the request asks for them (VoiceFieldsFetchingOptions.reference_audio_retriever).
       title: VoiceWithMetadata
-      additionalProperties: false
     voplica.api.workflow.AddWorkflowVariantPreviewAssetRequest:
       type: object
       properties:
@@ -9647,7 +9449,6 @@ components:
           type: string
           title: created_asset_id
       title: AddWorkflowVariantPreviewAssetResponse
-      additionalProperties: false
     voplica.api.workflow.CreateWorkflowRequest:
       type: object
       properties:
@@ -9677,7 +9478,6 @@ components:
           type: string
           title: workflow_id
       title: CreateWorkflowResponse
-      additionalProperties: false
     voplica.api.workflow.CreateWorkflowVariantRequest:
       type: object
       properties:
@@ -9742,7 +9542,6 @@ components:
           type: string
           title: id
       title: CreateWorkflowVariantResponse
-      additionalProperties: false
     voplica.api.workflow.DeleteWorkflowExecutionRequest:
       type: object
       properties:
@@ -9754,7 +9553,6 @@ components:
     voplica.api.workflow.DeleteWorkflowExecutionResponse:
       type: object
       title: DeleteWorkflowExecutionResponse
-      additionalProperties: false
     voplica.api.workflow.DeleteWorkflowRequest:
       type: object
       properties:
@@ -9766,7 +9564,6 @@ components:
     voplica.api.workflow.DeleteWorkflowResponse:
       type: object
       title: DeleteWorkflowResponse
-      additionalProperties: false
     voplica.api.workflow.DeleteWorkflowVariantPreviewAssetRequest:
       type: object
       properties:
@@ -9781,7 +9578,6 @@ components:
     voplica.api.workflow.DeleteWorkflowVariantPreviewAssetResponse:
       type: object
       title: DeleteWorkflowVariantPreviewAssetResponse
-      additionalProperties: false
     voplica.api.workflow.DeleteWorkflowVariantRequest:
       type: object
       properties:
@@ -9793,7 +9589,6 @@ components:
     voplica.api.workflow.DeleteWorkflowVariantResponse:
       type: object
       title: DeleteWorkflowVariantResponse
-      additionalProperties: false
     voplica.api.workflow.ExecuteWorkflowRequest:
       type: object
       properties:
@@ -9846,7 +9641,6 @@ components:
           type: string
           title: workflow_execution_id
       title: ExecuteWorkflowResponse
-      additionalProperties: false
     voplica.api.workflow.GetEnumSpecRequest:
       type: object
       properties:
@@ -9863,7 +9657,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.base.EnumSpec'
           title: enum_spec
       title: GetEnumSpecResponse
-      additionalProperties: false
     voplica.api.workflow.GetEnumsSpecRequest:
       type: object
       title: GetEnumsSpecRequest
@@ -9879,7 +9672,6 @@ components:
               - $ref: '#/components/schemas/voplica.types.base.EnumSpec'
             title: value
       title: GetEnumsSpecResponse
-      additionalProperties: false
     voplica.api.workflow.GetMessageSpecRequest:
       type: object
       properties:
@@ -9903,7 +9695,6 @@ components:
               - $ref: '#/components/schemas/voplica.types.workflow.WorkflowMapSchema'
             title: value
       title: GetMessageSpecResponse
-      additionalProperties: false
     voplica.api.workflow.GetMessagesSpecRequest:
       type: object
       title: GetMessagesSpecRequest
@@ -9919,7 +9710,6 @@ components:
               - $ref: '#/components/schemas/voplica.types.workflow.WorkflowMapSchema'
             title: value
       title: GetMessagesSpecResponse
-      additionalProperties: false
     voplica.api.workflow.GetNodeRequest:
       type: object
       anyOf:
@@ -9967,7 +9757,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.workflow.WorkflowNodeMetadata'
           title: metadata
       title: GetNodeResponse
-      additionalProperties: false
     voplica.api.workflow.GetNodeVariantRequest:
       type: object
       anyOf:
@@ -10011,7 +9800,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.workflow.WorkflowNodeVariant'
           title: variant
       title: GetNodeVariantResponse
-      additionalProperties: false
     voplica.api.workflow.GetWorkflowExecutionRequest:
       type: object
       properties:
@@ -10062,7 +9850,6 @@ components:
           title: live_state
           description: 'What the run is doing right now. Absent whenever it is not known: a client then shows the run''s status alone.'
       title: GetWorkflowExecutionResponse
-      additionalProperties: false
     voplica.api.workflow.GetWorkflowMetadataRequest:
       type: object
       properties:
@@ -10079,7 +9866,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.workflow.WorkflowMetadata'
           title: metadata
       title: GetWorkflowMetadataResponse
-      additionalProperties: false
     voplica.api.workflow.GetWorkflowOutputRequest:
       type: object
       properties:
@@ -10096,7 +9882,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.workflow.WorkflowOutput'
           title: workflow_output
       title: GetWorkflowOutputResponse
-      additionalProperties: false
     voplica.api.workflow.GetWorkflowRequest:
       type: object
       anyOf:
@@ -10140,7 +9925,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.workflow.Workflow'
           title: workflow
       title: GetWorkflowResponse
-      additionalProperties: false
     voplica.api.workflow.GetWorkflowStepExecutionsRequest:
       type: object
       properties:
@@ -10161,7 +9945,6 @@ components:
             $ref: '#/components/schemas/voplica.types.workflow.WorkflowStepExecution'
           title: step_executions
       title: GetWorkflowStepExecutionsResponse
-      additionalProperties: false
     voplica.api.workflow.GetWorkflowStepOutputsRequest:
       type: object
       properties:
@@ -10191,7 +9974,6 @@ components:
             $ref: '#/components/schemas/voplica.types.workflow.WorkflowStepOutputs'
           title: step_outputs
       title: GetWorkflowStepOutputsResponse
-      additionalProperties: false
     voplica.api.workflow.GetWorkflowVariantMetadataRequest:
       type: object
       properties:
@@ -10208,7 +9990,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.workflow.WorkflowVariantMetadata'
           title: variant_metadata
       title: GetWorkflowVariantMetadataResponse
-      additionalProperties: false
     voplica.api.workflow.GetWorkflowVariantPreviewAssetsRequest:
       type: object
       properties:
@@ -10241,7 +10022,6 @@ components:
             0 to 10 images / videos for model variant preview
              Note: file_variant_groups are returned only if requested explicitly
       title: GetWorkflowVariantPreviewAssetsResponse
-      additionalProperties: false
     voplica.api.workflow.GetWorkflowVariantRequest:
       type: object
       anyOf:
@@ -10285,7 +10065,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.workflow.WorkflowVariant'
           title: workflow_variant
       title: GetWorkflowVariantResponse
-      additionalProperties: false
     voplica.api.workflow.ListNodeVariantsFilters:
       type: object
       properties:
@@ -10373,7 +10152,6 @@ components:
             - "null"
           title: more_available
       title: ListNodeVariantsResponse
-      additionalProperties: false
     voplica.api.workflow.ListNodeVariantsSorting:
       type: object
       properties:
@@ -10480,7 +10258,6 @@ components:
             - "null"
           title: more_available
       title: ListNodesResponse
-      additionalProperties: false
     voplica.api.workflow.ListNodesSorting:
       type: object
       properties:
@@ -10622,7 +10399,6 @@ components:
           title: more_available
           description: Returns if there is more data available (i.e. checks `limit + 1`)
       title: ListWorkflowExecutionsResponse
-      additionalProperties: false
     voplica.api.workflow.ListWorkflowExecutionsSorting:
       type: object
       properties:
@@ -10719,7 +10495,6 @@ components:
             - "null"
           title: more_available
       title: ListWorkflowVariantsResponse
-      additionalProperties: false
     voplica.api.workflow.ListWorkflowVariantsSorting:
       type: object
       properties:
@@ -10855,7 +10630,6 @@ components:
             Returns if there is more data available (i.e. checks `limit + 1`).
              Returned only if `check_more_available` is set to `true`
       title: ListWorkflowsResponse
-      additionalProperties: false
     voplica.api.workflow.ListWorkflowsSorting:
       type: object
       properties:
@@ -10927,7 +10701,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.base.PublishStatus'
           title: status
       title: PublishWorkflowVariantResponse
-      additionalProperties: false
     voplica.api.workflow.StopWorkflowExecutionRequest:
       type: object
       properties:
@@ -10945,7 +10718,6 @@ components:
     voplica.api.workflow.StopWorkflowExecutionResponse:
       type: object
       title: StopWorkflowExecutionResponse
-      additionalProperties: false
     voplica.api.workflow.UpdateWorkflowRequest:
       type: object
       properties:
@@ -10982,7 +10754,6 @@ components:
     voplica.api.workflow.UpdateWorkflowResponse:
       type: object
       title: UpdateWorkflowResponse
-      additionalProperties: false
     voplica.api.workflow.UpdateWorkflowVariantInputSpec:
       type: object
       properties:
@@ -11077,7 +10848,6 @@ components:
     voplica.api.workflow.UpdateWorkflowVariantResponse:
       type: object
       title: UpdateWorkflowVariantResponse
-      additionalProperties: false
     voplica.api.workflow.UpdateWorkflowVariantSteps:
       type: object
       properties:
@@ -11210,7 +10980,6 @@ components:
           title: note
           description: The admin's note. Absent for an automated decision (never an empty string standing for one).
       title: ProfilePictureRestriction
-      additionalProperties: false
       description: |-
         One picture's restriction. Present ONLY on a PRIVILEGED read - the account's owner, or an admin that
          names no viewer (the platform's unfiltered admin read). A stranger receives neither the picture's
@@ -11293,7 +11062,6 @@ components:
              UNSPECIFIED there - an account that never set it reads DEFAULT. Absent on every other read, and from a server
              older than this field.
       title: VoplicaAccount
-      additionalProperties: false
     voplica.types.account.VoplicaAccountMetadata:
       type: object
       properties:
@@ -11330,7 +11098,6 @@ components:
             - "null"
           title: tiktok_username
       title: VoplicaAccountMetadata
-      additionalProperties: false
     voplica.types.ai.common.CaptioningConflictStrategy:
       type: string
       title: CaptioningConflictStrategy
@@ -11530,7 +11297,6 @@ components:
           title: concept_subject_text
           description: If specified this subject text may be used when used with the selected LoRA model
       title: ModelReference
-      additionalProperties: false
     voplica.types.ai.common.ModelType:
       type: string
       title: ModelType
@@ -11784,7 +11550,6 @@ components:
              and say why. Ignored on a request: to keep a held choice when the routing is written again, send its variant_id as
              other_variant_id.
       title: WeightsRouting
-      additionalProperties: false
       description: |-
         Per kind of request, whose weights render it for a checkpoint variant that holds one weights file: the variant's own
          weights, the base model of its family, or another model variant (WEIGHTS_SOURCE_OTHER_VARIANT). A member left at
@@ -11836,7 +11601,6 @@ components:
           title: reason
           description: Why, when may_be_chosen is false.
       title: WeightsRoutingOtherVariantCheck
-      additionalProperties: false
       description: |-
         The platform's answer to whether a variant may be chosen as another variant's renderer
          (ModelVariantWithParentModel.other_variant_check).
@@ -11852,7 +11616,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.common.WeightsRoutingOtherVariantReason'
           title: reason
       title: WeightsRoutingOtherVariantHold
-      additionalProperties: false
       description: |-
         A choice of another model variant (WeightsRouting.other_variant_id) that the platform does not accept, or does not
          use, as served to the choosing variant's owner or an administrator (WeightsRouting.other_variant_hold).
@@ -11903,7 +11666,6 @@ components:
           type: boolean
           title: remove_silence
       title: AudioDatasetPreparationRecipe
-      additionalProperties: false
     voplica.types.ai.dataset.AudioSubjectSegment:
       type: object
       properties:
@@ -11922,7 +11684,6 @@ components:
           title: channel
           description: Channel index for multi-channel sources. 0-based; unset = mixed/mono.
       title: AudioSubjectSegment
-      additionalProperties: false
       description: |-
         Where a subject occurs inside an AUDIO asset: one contiguous segment (e.g. one diarized
          speaker turn; the embedding is then a speaker embedding).
@@ -11938,7 +11699,6 @@ components:
             Optional prompt to bias what to keep when cropping (for example "face" for full-body
              character preparation).
       title: BackgroundCrop
-      additionalProperties: false
     voplica.types.ai.dataset.Dataset:
       type: object
       properties:
@@ -12031,7 +11791,6 @@ components:
           title: engagement_count
           format: int64
       title: Dataset
-      additionalProperties: false
       description: |-
         A source `Dataset` is a mutable, user-owned collection of same-type source assets
          (images, videos, or audio). It only describes which raw assets belong to the dataset.
@@ -12090,7 +11849,6 @@ components:
             Free-form generation parameters consumed by the captioning worker (model name, task
              token, max tokens, temperature, ...).
       title: DatasetCaptionGenerationConfig
-      additionalProperties: false
       description: |-
         Auto-generation tuning for item captions. The captioner reads, per item: the item's
          TRAINING_SAMPLE crop, the WHOLE source image (context), the membership row's
@@ -12153,7 +11911,6 @@ components:
           type: boolean
           title: cover_environments
       title: DatasetGenerationParams
-      additionalProperties: false
       description: |-
         Tuning for one dataset generation run. Frozen onto the run at trigger time and forwarded to the
          worker verbatim - the worker never re-resolves them.
@@ -12264,7 +12021,6 @@ components:
           title: message
           description: Terminal detail (failure reason, cancellation note, all-failed summary).
       title: DatasetGenerationRun
-      additionalProperties: false
       description: |-
         Process-lineage record for one dataset generation run: "this execution rendered THESE looks of
          THIS character into THAT dataset". One run == one workflow execution == one engine idempotency
@@ -12390,7 +12146,6 @@ components:
           title: revenue_share_eligibility
           description: Computed eligibility (and, when ineligible, why). Owner/admin view only.
       title: DatasetMetadata
-      additionalProperties: false
       description: |-
         Owner-only metadata for a source dataset. Preparation lifecycle hints live here so they
          are not exposed publicly on the listed `Dataset` payload.
@@ -12481,7 +12236,6 @@ components:
           title: excluded_items_count
           format: int64
       title: DatasetPreparation
-      additionalProperties: false
       description: |-
         The mutable container of prepared items for one (source_dataset, recipe). Find-or-created
          by `PrepareDataset` (or at training start for recipe selections).
@@ -12504,7 +12258,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.dataset.DatasetCaptionGenerationConfig'
           title: generation_config
       title: DatasetPreparationCaptioningConfig
-      additionalProperties: false
     voplica.types.ai.dataset.DatasetPreparationPlan:
       type: object
       properties:
@@ -12574,7 +12327,6 @@ components:
           title: assets_requiring_instance_discovery_count
           format: int64
       title: DatasetPreparationPlan
-      additionalProperties: false
       description: |-
         Readiness answer for "what do the selected source assets still need before training?".
          Computed against the dataset's `DatasetPreparation` for the recipe (which may not exist
@@ -12625,7 +12377,6 @@ components:
             - "null"
           title: message
       title: DatasetPreparationPlanItem
-      additionalProperties: false
     voplica.types.ai.dataset.DatasetPreparationRecipe:
       type: object
       anyOf:
@@ -12657,7 +12408,6 @@ components:
                 - $ref: '#/components/schemas/voplica.types.ai.dataset.VideoDatasetPreparationRecipe'
               title: video
           title: video
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -12865,7 +12615,6 @@ components:
           title: captions_generated_count
           format: int64
       title: DatasetPreparationRun
-      additionalProperties: false
       description: |-
         Process-lineage record for one dataset preparation run: "this execution considered THESE
          frozen source inputs and produced/reused items in the dataset's `DatasetPreparation`".
@@ -12901,7 +12650,6 @@ components:
             - "null"
           title: message
       title: DatasetPreparationRunItem
-      additionalProperties: false
       description: |-
         One frozen work item of a preparation run: the source item the run considered plus its
          planned action and exactly which files/captions were missing at plan time. Persisted at
@@ -12988,7 +12736,6 @@ components:
             Owner of the preparation at freeze time. Visibility for other users follows the source
              dataset visibility plus the dataset's `download_allowed` flag.
       title: DatasetPreparationSnapshot
-      additionalProperties: false
       description: |-
         An immutable, instant, lifecycle-free SNAPSHOT of a `DatasetPreparation` at a `version` -
          the frozen training data a run consumed. Find-or-created by `(preparation_id, version)`:
@@ -13065,7 +12812,6 @@ components:
             - type: "null"
           title: aspect_ratio
       title: DatasetPreparationSnapshotItem
-      additionalProperties: false
       description: |-
         One frozen item of a snapshot - a faithful copy of a `PreparedItem` (files + captions
          nested), so ONE paged read streams complete (image, caption[, mask]) tuples.
@@ -13103,7 +12849,6 @@ components:
           title: recipe_name
           description: Recipe display name when a persistent recipe was used. Empty otherwise.
       title: DatasetPreparationSnapshotRecipeSummary
-      additionalProperties: false
       description: Summary of the recipe used by a snapshot, for cheap list rendering.
     voplica.types.ai.dataset.DatasetPreparationSourceItemSnapshot:
       type: object
@@ -13122,7 +12867,6 @@ components:
           type: string
           title: source_item_fingerprint
       title: DatasetPreparationSourceItemSnapshot
-      additionalProperties: false
       description: |-
         Frozen snapshot of one source asset captured at the start of a preparation run.
          The snapshot is what the worker actually consumes - the source dataset itself is mutable.
@@ -13159,7 +12903,6 @@ components:
             Full snapshot of the selected source items. For very large snapshots, services may
              omit `items` from list/get responses and expose membership via dedicated RPCs.
       title: DatasetPreparationSourceSnapshot
-      additionalProperties: false
       description: |-
         Frozen snapshot of the source-dataset membership one preparation run operated on. Owned by
          a `DatasetPreparationRun` (process lineage: "what inputs did this run consider"); it is NOT
@@ -13190,7 +12933,6 @@ components:
             Fast-path override (applies only while `mode` is unset/empty - a curated scope always
              wins). UNSPECIFIED = AUTO.
       title: DatasetPreparationSubjectScope
-      additionalProperties: false
     voplica.types.ai.dataset.DatasetSubject:
       type: object
       properties:
@@ -13265,7 +13007,6 @@ components:
              GenModel.default_model_variant ShortPreview pattern so subjects list WITH their preview in
              one query.
       title: DatasetSubject
-      additionalProperties: false
       description: One dataset-level identity.
     voplica.types.ai.dataset.DatasetSubjectDiscoveryPlanAction:
       type: string
@@ -13299,7 +13040,6 @@ components:
             Default true: USER_ASSIGNED / USER_REJECTED instances are never moved, and clusters are
              seeded from user-confirmed members.
       title: DatasetSubjectDiscoveryPolicy
-      additionalProperties: false
     voplica.types.ai.dataset.DatasetSubjectDiscoveryRun:
       type: object
       properties:
@@ -13375,7 +13115,6 @@ components:
           format: int64
           description: Clusters produced or updated by the clustering activity.
       title: DatasetSubjectDiscoveryRun
-      additionalProperties: false
       description: |-
         Process-lineage record for one subject-discovery execution: per-asset analysis fan-out
          followed by a single clustering activity. Frozen inputs + outcome counts live here.
@@ -13399,7 +13138,6 @@ components:
             - "null"
           title: message
       title: DatasetSubjectDiscoveryRunItem
-      additionalProperties: false
       description: |-
         One frozen work item of a discovery run (paged; authoritative for the worker - it MUST NOT
          re-query dataset membership).
@@ -13434,7 +13172,6 @@ components:
                 - $ref: '#/components/schemas/voplica.types.ai.dataset.VideoSubjectTrack'
               title: video_track
           title: video_track
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -13575,7 +13312,6 @@ components:
           title: description
           description: e.g. "gold bracelet with an emerald stone" - helps open-vocabulary detection and captioning.
       title: DatasetSubjectReference
-      additionalProperties: false
       description: |-
         A user-provided exemplar of a subject: a reference image (or crop) plus an optional textual
          description. References drive matching: for persons they pin WHICH detected face is the
@@ -13607,7 +13343,6 @@ components:
               type: string
               title: reference_id
           title: reference_id
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -13662,7 +13397,6 @@ components:
           title: missing_caption_formats
           description: Caption work still needed (per `DatasetPreparationCaptioningConfig.formats`).
       title: ExpectedPreparedItem
-      additionalProperties: false
       description: One expected-but-missing training example (readiness unit inside plan/run items).
     voplica.types.ai.dataset.ImageBackgroundNormalization:
       type: object
@@ -13695,7 +13429,6 @@ components:
                 - $ref: '#/components/schemas/voplica.types.ai.dataset.SimilarBackgroundExtension'
               title: similar_background_extension
           title: similar_background_extension
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -13753,7 +13486,6 @@ components:
           title: preserve_analysis_metadata
           description: When true, persist analysis metadata files (kind=ANALYSIS_METADATA).
       title: ImageDatasetPreparationRecipe
-      additionalProperties: false
       description: |-
         Image-specific recipe. `targets` defines the prepared image variants the recipe must
          produce, for example "full_body_1024_square" and "face_1024_square".
@@ -13823,7 +13555,6 @@ components:
             PER_SUBJECT targets only: skip instances whose `quality_score` is below this (0 = no
              threshold). Drops tiny/blurry background faces before any GPU work.
       title: ImageDatasetPreparationTarget
-      additionalProperties: false
     voplica.types.ai.dataset.ImageSubjectFraming:
       type: string
       title: ImageSubjectFraming
@@ -13846,7 +13577,6 @@ components:
           title: face_bbox
           description: 'Persons only: the face region (drives FACE-framed targets).'
       title: ImageSubjectRegion
-      additionalProperties: false
       description: Where a subject occurs inside an IMAGE asset.
     voplica.types.ai.dataset.ImageTargetSubjectMode:
       type: string
@@ -13871,7 +13601,6 @@ components:
           title: preferred_background_variations_count
           description: 0 means "implementation-defined default" (typically Min(365, dataset_assets_count)).
       title: MaskedBackgroundGeneration
-      additionalProperties: false
     voplica.types.ai.dataset.Model3DDatasetPreparationRecipe:
       type: object
       properties:
@@ -13902,7 +13631,6 @@ components:
           title: subject_selection_prompt
           description: Optional captioning prompt for renders used by multimodal text encoders.
       title: Model3DDatasetPreparationRecipe
-      additionalProperties: false
       description: |-
         3D-asset preparation. Placeholder shape - extend with actual normalization fields when
          the first 3D training worker lands. Behavior-affecting fields contribute to
@@ -13915,7 +13643,6 @@ components:
           title: object_path
           description: Node / submesh path inside the asset (format-specific, e.g. glTF node path).
       title: Model3DSubjectRegion
-      additionalProperties: false
       description: |-
         Where a subject occurs inside a 3D asset. Placeholder shape (like the 3D recipe) - extend
          when the first 3D worker lands.
@@ -14025,7 +13752,6 @@ components:
           title: captioning_context
           description: Populated only when requested via `PreparedItemFetchingOptions.include_captioning_context`.
       title: PreparedItem
-      additionalProperties: false
       description: |-
         One training example. Natural key:
          (preparation_id, source_asset_id, subject_instance_id|"", target_key).
@@ -14051,7 +13777,6 @@ components:
             Seconds since epoch. Together with `provenance`, lets a UI surface cross-format
              staleness (the user edited NATURAL_LANGUAGE; TAGS is still AUTO from an older pass).
       title: PreparedItemCaption
-      additionalProperties: false
       description: |-
         One caption of a prepared item (at most ONE per format - service-enforced). The text
          never contains trigger words - those are applied per training selection at load time.
@@ -14084,7 +13809,6 @@ components:
             - "null"
           title: subject_description
       title: PreparedItemCaptioningContext
-      additionalProperties: false
       description: |-
         Captioning context assembled on demand (fetching option), so the captioning worker can
          read everything it needs in the same paged stream as the items.
@@ -14130,16 +13854,13 @@ components:
           format: int64
           description: Seconds since epoch.
       title: PreparedItemFile
-      additionalProperties: false
       description: One file of a prepared item (at most ONE per kind - service-enforced).
     voplica.types.ai.dataset.RandomColorBackgroundExtension:
       type: object
       title: RandomColorBackgroundExtension
-      additionalProperties: false
     voplica.types.ai.dataset.SimilarBackgroundExtension:
       type: object
       title: SimilarBackgroundExtension
-      additionalProperties: false
     voplica.types.ai.dataset.SubjectAssignmentState:
       type: string
       title: SubjectAssignmentState
@@ -14174,7 +13895,6 @@ components:
           type: boolean
           title: preserve_analysis_metadata
       title: VideoDatasetPreparationRecipe
-      additionalProperties: false
       description: |-
         Video-specific recipe. Like images, `targets` defines the named prepared clip variants the
          recipe must produce, so prepared video artifacts are addressable by `target_key` (training
@@ -14238,7 +13958,6 @@ components:
             PER_SUBJECT targets only: skip instances whose `quality_score` is below this (0 = no
              threshold). Mirrors the image target field.
       title: VideoDatasetPreparationTarget
-      additionalProperties: false
     voplica.types.ai.dataset.VideoSubjectTrack:
       type: object
       properties:
@@ -14265,7 +13984,6 @@ components:
             - type: "null"
           title: keyframe_face_bbox
       title: VideoSubjectTrack
-      additionalProperties: false
       description: |-
         Where a subject occurs inside a VIDEO asset: one contiguous TRACK of the same subject.
          The same person re-appearing after a long absence may be a second track (second instance)
@@ -14285,7 +14003,6 @@ components:
     voplica.types.ai.model.CheckpointModelTypeMetadata:
       type: object
       title: CheckpointModelTypeMetadata
-      additionalProperties: false
     voplica.types.ai.model.ControlnetModelTypeMetadata:
       type: object
       properties:
@@ -14294,7 +14011,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.common.ControlnetType'
           title: controlnet_type
       title: ControlnetModelTypeMetadata
-      additionalProperties: false
     voplica.types.ai.model.ExternalFileFormat:
       type: string
       title: ExternalFileFormat
@@ -14411,7 +14127,6 @@ components:
             Human text explaining the role and the ranking, e.g. "same weights in lower precision - the
              platform serves an fp8 tier automatically", "Flux VAE", "sharded - not importable".
       title: ExternalFileSummary
-      additionalProperties: false
     voplica.types.ai.model.ExternalModelSummary:
       type: object
       properties:
@@ -14499,7 +14214,6 @@ components:
             - type: "null"
           title: suggested_category
       title: ExternalModelSummary
-      additionalProperties: false
     voplica.types.ai.model.ExternalModelVersionSummary:
       type: object
       properties:
@@ -14553,7 +14267,6 @@ components:
           type: boolean
           title: inpainting
       title: ExternalModelVersionSummary
-      additionalProperties: false
     voplica.types.ai.model.ExternalPreviewKind:
       type: string
       title: ExternalPreviewKind
@@ -14586,7 +14299,6 @@ components:
           title: preview_url
           description: The provider's public preview URL (no secret involved) so the studio can render it.
       title: ExternalPreviewSummary
-      additionalProperties: false
     voplica.types.ai.model.ExternalRepoSummary:
       type: object
       properties:
@@ -14632,7 +14344,6 @@ components:
           title: requested_path
           description: Set when the source URI named one file; the studio pre-selects it.
       title: ExternalRepoSummary
-      additionalProperties: false
     voplica.types.ai.model.ExternalTokenStatus:
       type: string
       title: ExternalTokenStatus
@@ -14679,7 +14390,6 @@ components:
           title: strength
           format: float
       title: ExtraModelStrengthRule
-      additionalProperties: false
       description: |-
         One strength the owner recommends for a base model version, a regime or one version of the extra model. The first
          match wins: the strength the request names; the character's; the owner's rule for this base model version; the
@@ -14829,7 +14539,6 @@ components:
           title: engagement_count
           format: int64
       title: GenModel
-      additionalProperties: false
     voplica.types.ai.model.GenModelMetadata:
       type: object
       properties:
@@ -14863,7 +14572,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.model.GenModelTypeMetadata'
           title: model_type_metadata
       title: GenModelMetadata
-      additionalProperties: false
     voplica.types.ai.model.GenModelTypeMetadata:
       type: object
       anyOf:
@@ -14902,7 +14610,6 @@ components:
                 - $ref: '#/components/schemas/voplica.types.ai.model.VAEModelTypeMetadata'
               title: vae_metadata
           title: vae_metadata
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -15062,7 +14769,6 @@ components:
              person emptied it, the variant has none and the platform writes none. For a caller who is served them, any other
              absent summary is one nobody has written yet.
       title: GenModelVariantMetadata
-      additionalProperties: false
     voplica.types.ai.model.ImportModelFields:
       type: object
       properties:
@@ -15133,7 +14839,6 @@ components:
           type: boolean
           title: sufficient
       title: ImportQuotaEstimate
-      additionalProperties: false
     voplica.types.ai.model.ImportVariantFields:
       type: object
       properties:
@@ -15301,7 +15006,6 @@ components:
           title: automatic_selection_off
           description: 'The owner''s switch: true = Auto never picks this model. ABSENT or false = eligible.'
       title: LoraModelTypeMetadata
-      additionalProperties: false
       description: |-
         An extra model's card: what its owner says about using it - its strengths, a sentence about it, example prompts,
          and whether the platform may pick it automatically. What the card leaves out keeps the model family's default.
@@ -15413,7 +15117,6 @@ components:
           title: component_set_complete
           description: True when every component_slots entry of the family is satisfied by the set itself.
       title: ModelFilesVerificationReport
-      additionalProperties: false
     voplica.types.ai.model.ModelImport:
       type: object
       properties:
@@ -15493,7 +15196,6 @@ components:
             $ref: '#/components/schemas/voplica.types.ai.model.ModelImportItem'
           title: items
       title: ModelImport
-      additionalProperties: false
     voplica.types.ai.model.ModelImportItem:
       type: object
       properties:
@@ -15552,7 +15254,6 @@ components:
             The role this item's file was registered with (persisted on model_import_items.role), so the
              status banner can label it.
       title: ModelImportItem
-      additionalProperties: false
     voplica.types.ai.model.ModelImportItemKind:
       type: string
       title: ModelImportItemKind
@@ -15767,7 +15468,6 @@ components:
           title: engagement_count
           format: int64
       title: ModelVariant
-      additionalProperties: false
     voplica.types.ai.model.ModelVariantSamplingRegime:
       type: string
       title: ModelVariantSamplingRegime
@@ -15816,7 +15516,6 @@ components:
           title: model_family
           description: It's possible to determine output file types from the model family type
       title: ModelVariantShortPreview
-      additionalProperties: false
     voplica.types.ai.model.ModelWeightsKind:
       type: string
       title: ModelWeightsKind
@@ -15862,7 +15561,6 @@ components:
             True when the profile has its own instructions for NSFW requests, and the platform currently uses them. A profile
              without them writes such prompts with its general instructions only; it never takes another profile's.
       title: PromptProfile
-      additionalProperties: false
       description: |-
         One prompt-writing profile a model family offers: instructions the platform publishes after its own review, which the
          prompt assistant follows when it writes or improves prompts for a model variant that selected the profile
@@ -15886,11 +15584,9 @@ components:
     voplica.types.ai.model.UpscalerModelTypeMetadata:
       type: object
       title: UpscalerModelTypeMetadata
-      additionalProperties: false
     voplica.types.ai.model.VAEModelTypeMetadata:
       type: object
       title: VAEModelTypeMetadata
-      additionalProperties: false
     voplica.types.ai.model.VerifiedModelFileInfo:
       type: object
       properties:
@@ -15932,7 +15628,6 @@ components:
             - "null"
           title: content_sha256
       title: VerifiedModelFileInfo
-      additionalProperties: false
     voplica.types.ai.training.EMAConfig:
       type: object
       properties:
@@ -15944,7 +15639,6 @@ components:
           title: ema_decay
           format: float
       title: EMAConfig
-      additionalProperties: false
     voplica.types.ai.training.ModelSamplingParams:
       type: object
       properties:
@@ -15980,7 +15674,6 @@ components:
           format: int64
           description: 0 means no additional samples. >0 means sample every N training steps.
       title: ModelSamplingParams
-      additionalProperties: false
     voplica.types.ai.training.ModelSavingParams:
       type: object
       properties:
@@ -16016,7 +15709,6 @@ components:
           type: integer
           title: max_step_saves_to_keep
       title: ModelSavingParams
-      additionalProperties: false
     voplica.types.ai.training.ModelTrainingAudioSampleParams:
       type: object
       properties:
@@ -16030,7 +15722,6 @@ components:
           title: sample_rate
           description: Sample rate (Hz).
       title: ModelTrainingAudioSampleParams
-      additionalProperties: false
     voplica.types.ai.training.ModelTrainingCheckpoint:
       type: object
       properties:
@@ -16126,7 +15817,6 @@ components:
             Continuation lineage: the training checkpoint this run continued from, if any (copied
              from `ModelTrainingContinueFrom.trained_model_checkpoint_id`).
       title: ModelTrainingCheckpoint
-      additionalProperties: false
       description: |-
         One saved training checkpoint. It always carries inference-ready weights (grouped under
          `model_asset_id`) plus optional full state (weights + optimizer + scheduler + ...) needed
@@ -16212,7 +15902,6 @@ components:
           title: data_policy
           description: Optional dataset policy that controls auto-preparation and partial-dataset behavior.
       title: ModelTrainingConfig
-      additionalProperties: false
     voplica.types.ai.training.ModelTrainingContinueFrom:
       type: object
       anyOf:
@@ -16238,7 +15927,6 @@ components:
                  training, when the trainer can verify the metadata is compatible. Falls back to
                  weights-only restoration otherwise.
           title: trained_model_checkpoint_id
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -16275,7 +15963,6 @@ components:
             Minimum total training items (after filters) required before training can start.
              0 means no minimum. Enforced at snapshot-resolution time.
       title: ModelTrainingDataPolicy
-      additionalProperties: false
     voplica.types.ai.training.ModelTrainingDataset:
       type: object
       anyOf:
@@ -16301,7 +15988,6 @@ components:
                 - $ref: '#/components/schemas/voplica.types.ai.training.ModelTrainingDatasetRecipeSelection'
               title: recipe_selection
           title: recipe_selection
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -16461,7 +16147,6 @@ components:
               title: recipe_id
               description: Persistent recipe id.
           title: recipe_id
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -16519,7 +16204,6 @@ components:
             Train the audio head from the clips' muxed audio (audio-capable families only, e.g.
              LTX-2). Unset = false.
       title: ModelTrainingDatasetVideoParams
-      additionalProperties: false
       description: |-
         Temporal loader knobs for ONE video dataset selection. Maps 1:1 onto the trainer's
          (ai-toolkit) video dataset options; the trainer derives family defaults when unset
@@ -16563,7 +16247,6 @@ components:
             When true, advance the seed per prompt so each sample prompt uses a distinct seed
              (ai-toolkit `walk_seed`).
       title: ModelTrainingImageSampleParams
-      additionalProperties: false
     voplica.types.ai.training.ModelTrainingJob:
       type: object
       properties:
@@ -16635,7 +16318,6 @@ components:
              `GetModelTrainingRun` (or `ListModelTrainingRuns` filtered by `model_training_job_id`)
              to fetch the full run record.
       title: ModelTrainingJob
-      additionalProperties: false
       description: |-
         A `ModelTrainingJob` is the user-facing handle for a single training initiative.
          Its dataset selections, hyperparameters, sampling settings, and saving settings live
@@ -16707,7 +16389,6 @@ components:
           format: int64
           description: Timestamp of the last stats update (milliseconds since epoch).
       title: ModelTrainingJobStats
-      additionalProperties: false
     voplica.types.ai.training.ModelTrainingMetricPoint:
       type: object
       properties:
@@ -16733,7 +16414,6 @@ components:
           title: captured_at
           format: int64
       title: ModelTrainingMetricPoint
-      additionalProperties: false
     voplica.types.ai.training.ModelTrainingMetricsSnapshot:
       type: object
       properties:
@@ -16759,7 +16439,6 @@ components:
           title: captured_at
           format: int64
       title: ModelTrainingMetricsSnapshot
-      additionalProperties: false
       description: |-
         Snapshot of training metrics at a specific step. Used as the "current" view embedded in
          `ModelTrainingJobStats.latest_metrics` and inside `ModelTrainingCheckpoint.metrics_snapshot`.
@@ -16778,7 +16457,6 @@ components:
           title: preview_render_resolution
           description: Optional render resolution for a preview image of the produced model.
       title: ModelTrainingModel3DSampleParams
-      additionalProperties: false
     voplica.types.ai.training.ModelTrainingParams:
       type: object
       anyOf:
@@ -16792,7 +16470,6 @@ components:
                 Standard hyperparameter set used by image / video / audio diffusion trainers
                  (FLUX, SDXL, Z_IMAGE, WAN, LTX, etc.).
           title: standard_training_params
-      unevaluatedProperties: false
       title: ModelTrainingParams
     voplica.types.ai.training.ModelTrainingRun:
       type: object
@@ -16885,7 +16562,6 @@ components:
              `workflow_execution_id` is the inner training-only child execution.
              Always populated immediately when the run is created (before any workflow starts).
       title: ModelTrainingRun
-      additionalProperties: false
       description: |-
         One workflow execution of a training job. Stores the per-run snapshot of inputs
          (training config, base model, continuation source) plus the worker-reported terminal
@@ -16905,7 +16581,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.file.AssetFileVariantGroups'
           title: asset
       title: ModelTrainingSample
-      additionalProperties: false
     voplica.types.ai.training.ModelTrainingSampleConfig:
       type: object
       anyOf:
@@ -16937,7 +16612,6 @@ components:
                 - $ref: '#/components/schemas/voplica.types.ai.training.ModelTrainingVideoSampleParams'
               title: video
           title: video
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -17010,7 +16684,6 @@ components:
           title: checkpoint_id
           description: Optional checkpoint reference when samples were produced alongside a saved checkpoint.
       title: ModelTrainingSamplesGroup
-      additionalProperties: false
     voplica.types.ai.training.ModelTrainingStopTrigger:
       type: object
       properties:
@@ -17020,7 +16693,6 @@ components:
           format: int64
           description: 0 means no step limit. >0 means stop after the given number of trained steps.
       title: ModelTrainingStopTrigger
-      additionalProperties: false
     voplica.types.ai.training.ModelTrainingVideoSampleParams:
       type: object
       properties:
@@ -17060,7 +16732,6 @@ components:
           type: boolean
           title: walk_seed
       title: ModelTrainingVideoSampleParams
-      additionalProperties: false
     voplica.types.ai.training.ResolvedModelTrainingDataset:
       type: object
       properties:
@@ -17167,7 +16838,6 @@ components:
           type: string
           title: root_dataset_id
       title: ResolvedModelTrainingDataset
-      additionalProperties: false
     voplica.types.ai.training.StandardTrainingParams:
       type: object
       properties:
@@ -17365,7 +17035,6 @@ components:
             When true, cache VAE latents to disk to speed up multi-epoch training (default true in
              most trainers). Exposed so memory-constrained runs can disable it.
       title: StandardTrainingParams
-      additionalProperties: false
     voplica.types.base.AnyEnumParamValue:
       type: object
       properties:
@@ -17377,7 +17046,6 @@ components:
           type: string
           title: type_url
       title: AnyEnumParamValue
-      additionalProperties: false
     voplica.types.base.AssetMpaRatingSource:
       type: string
       title: AssetMpaRatingSource
@@ -17420,7 +17088,6 @@ components:
           format: int32
           description: Number of decimal places
       title: BigDecimalValue
-      additionalProperties: false
     voplica.types.base.CompareOperator:
       type: string
       title: CompareOperator
@@ -17478,7 +17145,6 @@ components:
     voplica.types.base.CopyrightFreeLikeness:
       type: object
       title: CopyrightFreeLikeness
-      additionalProperties: false
       description: This indicates that the model / content is copyright free and doesn't require any permissions to be granted.
     voplica.types.base.EntityKind:
       type: string
@@ -17505,7 +17171,6 @@ components:
           type: string
           title: id
       title: EntityRef
-      additionalProperties: false
     voplica.types.base.EnumSpec:
       type: object
       properties:
@@ -17515,7 +17180,6 @@ components:
             $ref: '#/components/schemas/voplica.types.base.EnumValueSpec'
           title: values
       title: EnumSpec
-      additionalProperties: false
       description: Represents Enum specification
     voplica.types.base.EnumValueSpec:
       type: object
@@ -17527,7 +17191,6 @@ components:
           type: string
           title: name
       title: EnumValueSpec
-      additionalProperties: false
     voplica.types.base.FileType:
       type: string
       title: FileType
@@ -17607,7 +17270,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.base.LikenessGrantedPermissionVerification'
           title: likeness_granted_permission_verification
       title: LikenessDisclosure
-      additionalProperties: false
     voplica.types.base.LikenessGrantedPermissionVerification:
       type: object
       anyOf:
@@ -17634,7 +17296,6 @@ components:
               title: personal
               description: User must verify their identity to use this likeness verification type
           title: personal
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -18136,7 +17797,6 @@ components:
             $ref: '#/components/schemas/voplica.types.base.NestedParamValue'
           title: values
       title: NestedListParamValue
-      additionalProperties: false
     voplica.types.base.NestedMapParamValue:
       type: object
       properties:
@@ -18148,7 +17808,6 @@ components:
               - $ref: '#/components/schemas/voplica.types.base.NestedParamValue'
             title: value
       title: NestedMapParamValue
-      additionalProperties: false
     voplica.types.base.NestedParamValue:
       type: object
       anyOf:
@@ -18173,7 +17832,6 @@ components:
                 - $ref: '#/components/schemas/voplica.types.base.NestedMapParamValue'
               title: map_literal
           title: map_literal
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -18231,7 +17889,6 @@ components:
           title: no_more_data
           description: There is no more data
       title: PaginationTokenResponse
-      additionalProperties: false
       description: Represents pagination details in a response
     voplica.types.base.ParamDataType:
       type: string
@@ -18341,7 +17998,6 @@ components:
               title: timestamp_value
               description: Non-scalars
           title: timestamp_value
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -18409,7 +18065,6 @@ components:
             $ref: '#/components/schemas/voplica.types.base.ParamValue'
           title: compare_to_values
       title: ParamValueComparatorExpression
-      additionalProperties: false
       description: the comparator takes the provided input value and checks it against `compare_to_values` using `operator`
     voplica.types.base.ParamValueCondition:
       type: object
@@ -18439,7 +18094,6 @@ components:
           title: comparators
           description: Comparators resolves to `true` if all comparators are `true`. Empty list is resolved to `true`.
       title: ParamValueCondition
-      additionalProperties: false
       description: |-
         ParamValueCondition is resolved to `true` if all provided conditions and comparators are resolved to true.
          In other words ParamValueCondition is resolved to `and_conditions && or_conditions && not_conditions && comparators`.
@@ -18457,14 +18111,12 @@ components:
           title: obtained_permission_asset_ids
           description: Uploaded documents that prove the permission is granted.
       title: PermissionGrantedLikeness
-      additionalProperties: false
       description: |-
         The permission must be explicitly obtained and profs of the permission must be attached for review.
          Users that want to upload models based on someone likeness - must verify their identity before uploading such model / content for review.
     voplica.types.base.PersonalLikeness:
       type: object
       title: PersonalLikeness
-      additionalProperties: false
       description: |-
         This indicates that the model / content is based on the user's own likeness and the user grants permission
          for the content / model to be posted at Voplica services.
@@ -18480,7 +18132,6 @@ components:
           title: y
           format: int32
       title: Point2D
-      additionalProperties: false
     voplica.types.base.PublishStatus:
       type: string
       title: PublishStatus
@@ -18607,7 +18258,6 @@ components:
           title: usage_count
           format: int64
       title: Character
-      additionalProperties: false
     voplica.types.character.CharacterLook:
       type: object
       properties:
@@ -18654,7 +18304,6 @@ components:
           title: default_preview
           description: 'Resolved only when requested (previews retriever):'
       title: CharacterLook
-      additionalProperties: false
       description: |-
         A named, persisted appearance of a character: an optional look prompt, an MPA rating and a set of
          typed image assets. Looks generalize the ephemeral per-run look-sheet machinery into an entity.
@@ -18680,7 +18329,6 @@ components:
           title: asset_groups
           description: 'Resolved only when the list request carries an asset retriever:'
       title: CharacterLookAsset
-      additionalProperties: false
     voplica.types.character.CharacterLookAssetType:
       type: string
       title: CharacterLookAssetType
@@ -18815,7 +18463,6 @@ components:
              bound to a character (`character_id` set); absent for a character-less draft and absent unless
              requested. The caller's own character, so no visibility question.
       title: CharacterLookDraft
-      additionalProperties: false
       description: A resumable character-wizard session. Bound to one character, or to none yet.
     voplica.types.character.CharacterLookDraftAnchorKind:
       type: string
@@ -18849,7 +18496,6 @@ components:
             - "null"
           title: produced_by_execution_id
       title: CharacterLookDraftApprovedView
-      additionalProperties: false
       description: |-
         One APPROVED view: the file the user accepted for a given look-asset slot. Keyed by
          `CharacterLookAssetType` (not by stage) because these files become look assets of exactly that
@@ -18882,7 +18528,6 @@ components:
             type: string
           title: workflow_execution_ids
       title: CharacterLookDraftStageHistory
-      additionalProperties: false
     voplica.types.character.CharacterLookDraftState:
       type: string
       title: CharacterLookDraftState
@@ -18940,7 +18585,6 @@ components:
             - "null"
           title: compose_press_id
       title: CharacterLookDraftViewRun
-      additionalProperties: false
     voplica.types.character.CharacterLookShortPreview:
       type: object
       properties:
@@ -18960,7 +18604,6 @@ components:
             - type: "null"
           title: default_preview
       title: CharacterLookShortPreview
-      additionalProperties: false
       description: mirrors ModelVariantShortPreview
     voplica.types.character.CharacterMetadata:
       type: object
@@ -19001,7 +18644,6 @@ components:
             Manually set default look.
              If `false` - it means that the default look is using `latest` look selection strategy.
       title: CharacterMetadata
-      additionalProperties: false
     voplica.types.character.CharacterModelSet:
       type: object
       properties:
@@ -19044,7 +18686,6 @@ components:
             - type: "null"
           title: main_voice
       title: CharacterModelSet
-      additionalProperties: false
     voplica.types.character.CharacterPersonality:
       type: object
       properties:
@@ -19079,7 +18720,6 @@ components:
           title: motivations
           description: 'What drives them: likes, dislikes, goals, fears (prose).'
       title: CharacterPersonality
-      additionalProperties: false
       description: |-
         Optional persona sheet for a character. Everything here is authored by the owner and
          consumed by LLM surfaces (the Movie director's script planning first): it shapes how the
@@ -19130,7 +18770,6 @@ components:
             A voice of the voice library (voplica.api.voice.VoiceService): one of yours, or one that is public. When it is set, its own
              sample, transcript and language are used instead of the members above.
       title: CharacterVoice
-      additionalProperties: false
     voplica.types.content.Content:
       type: object
       properties:
@@ -19237,7 +18876,6 @@ components:
           title: views_count
           format: int64
       title: Content
-      additionalProperties: false
       description: |-
         A single piece of content (image, video, audio, 3D model, etc.) that can
          be shared on the social feed.
@@ -19292,7 +18930,6 @@ components:
             Auto-detected mpa_rating.
              If provided - then user's provided `mpa_rating` must not be lower than this level.
       title: ContentAssetPreparationMetadata
-      additionalProperties: false
     voplica.types.content.ContentMetadata:
       type: object
       properties:
@@ -19341,7 +18978,6 @@ components:
             Status of the MPA verification job for this content (PENDING/RUNNING/COMPLETED/FAILED).
              Owner/admin visibility only.
       title: ContentMetadata
-      additionalProperties: false
     voplica.types.content.ContentOriginType:
       type: string
       title: ContentOriginType
@@ -19377,7 +19013,6 @@ components:
               title: workflow
               description: Content produced by a workflow execution
           title: workflow
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -19484,7 +19119,6 @@ components:
           title: template_key
           description: The key of the film template a film was made with. Absent when none was used.
       title: GenerationParams
-      additionalProperties: false
       description: |-
         Generation parameters shared across all content origins.
 
@@ -19517,7 +19151,6 @@ components:
     voplica.types.content.UploadOrigin:
       type: object
       title: UploadOrigin
-      additionalProperties: false
       description: Origin data for content uploaded directly by the user (not from a workflow).
     voplica.types.content.WorkflowOrigin:
       type: object
@@ -19550,7 +19183,6 @@ components:
           title: source_iteration_number
           description: Iteration number of the source step that produced this content.
       title: WorkflowOrigin
-      additionalProperties: false
       description: |-
         Workflow execution lineage for content produced by the Workflow Engine.
 
@@ -19607,7 +19239,6 @@ components:
             The allowance actually set when GRANTED, in bytes (-1 is never used here: unlimited public
              hosting is not a thing an admin grants through this queue).
       title: CreatorAllowanceRequest
-      additionalProperties: false
     voplica.types.creator.CreatorAllowanceRequestStatus:
       type: string
       title: CreatorAllowanceRequestStatus
@@ -19665,7 +19296,6 @@ components:
           title: refusal_reason
           description: 'Present when `proven` is false: which check failed, in words the owner can act on.'
       title: CreatorModelProvenance
-      additionalProperties: false
       description: |-
         The answer to "may this model earn?", recorded on the variant so the owner and an admin both see
          WHICH check passed and when.
@@ -19722,7 +19352,6 @@ components:
           format: float
           description: Civitai `rating` (0-5); 0 on Hugging Face
       title: CreatorProfileModelRef
-      additionalProperties: false
       description: One row of a pulled profile snapshot. Stored per link; returned only to the owner and to admins.
     voplica.types.creator.CreatorProfileStats:
       type: object
@@ -19762,7 +19391,6 @@ components:
           title: rating_average
           format: float
       title: CreatorProfileStats
-      additionalProperties: false
       description: |-
         The popularity snapshot of one linked profile, summed over the public listing the platform pulled
          (Hugging Face `likes`/`downloads` per model; Civitai `thumbsUpCount`/`downloadCount`/
@@ -19826,7 +19454,6 @@ components:
             Probed on the applicant's own DRAFT read and on the admin DETAIL; UNKNOWN everywhere else
              (the mutator echoes, the admin LIST) by design - re-read the detail after a decision.
       title: CreatorProgramApplication
-      additionalProperties: false
       description: The applicant's own record.
     voplica.types.creator.CreatorProgramStatus:
       type: string
@@ -19942,7 +19569,6 @@ components:
           title: provider_badges_fetched_at
           format: int64
       title: CreatorProviderLink
-      additionalProperties: false
       description: One linked provider profile, as the platform pulled it.
     voplica.types.file.AllMatch:
       type: object
@@ -20029,7 +19655,6 @@ components:
             - type: "null"
           title: visible_from_public_cap
       title: Asset
-      additionalProperties: false
     voplica.types.file.AssetFileVariantGroups:
       type: object
       properties:
@@ -20075,7 +19700,6 @@ components:
             - type: "null"
           title: visible_from_public_cap
       title: AssetFileVariantGroups
-      additionalProperties: false
     voplica.types.file.AssetSelectionStrategy:
       type: object
       anyOf:
@@ -20135,7 +19759,6 @@ components:
           type: integer
           title: channels_count
       title: AudioInfo
-      additionalProperties: false
     voplica.types.file.AudioVariantFilter:
       type: object
       anyOf:
@@ -20211,7 +19834,6 @@ components:
           title: file_ref
           description: File reference that is part of that asset (a DERIVED file of one of the asset's groups).
       title: CharacterLookAssetFileReference
-      additionalProperties: false
     voplica.types.file.CharacterPreviewAssetFileReference:
       type: object
       properties:
@@ -20227,7 +19849,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.file.FileReferenceFromFileVariantGroup'
           title: file_ref
       title: CharacterPreviewAssetFileReference
-      additionalProperties: false
     voplica.types.file.ContentFileReference:
       type: object
       properties:
@@ -20241,7 +19862,6 @@ components:
           title: file_ref
           description: File reference that is part of any asset within the content
       title: ContentFileReference
-      additionalProperties: false
       description: Reference to a file within a content
     voplica.types.file.FileInfo:
       type: object
@@ -20298,7 +19918,6 @@ components:
             - type: "null"
           title: mpa_analysis
       title: FileInfo
-      additionalProperties: false
     voplica.types.file.FileInfoMetadata:
       type: object
       anyOf:
@@ -20344,7 +19963,6 @@ components:
                 - $ref: '#/components/schemas/voplica.types.file.VideoInfo'
               title: video
           title: video
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -20427,7 +20045,6 @@ components:
           title: analyzed_at
           format: int64
       title: FileMpaAnalysis
-      additionalProperties: false
       description: |-
         The platform's content-rating analysis of a file: the rating it found and why, the media style, the findings
          and hazard categories behind it, and which analyzer ran it, when.
@@ -20446,7 +20063,6 @@ components:
           title: confidence
           format: float
       title: MpaFinding
-      additionalProperties: false
       description: A single detected finding and the rating it implies.
     voplica.types.file.FileReference:
       type: object
@@ -20504,7 +20120,6 @@ components:
                 - $ref: '#/components/schemas/voplica.types.file.VoiceReferenceAudioFileReference'
               title: voice_reference_audio_file_ref
           title: voice_reference_audio_file_ref
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -20549,7 +20164,6 @@ components:
           type: string
           title: file_id
       title: FileReferenceFromFileVariantGroup
-      additionalProperties: false
     voplica.types.file.FileVariantFilter:
       type: object
       anyOf:
@@ -20713,7 +20327,6 @@ components:
             $ref: '#/components/schemas/voplica.types.file.FileInfo'
           title: derived_files
       title: FileVariantGroup
-      additionalProperties: false
     voplica.types.file.FilesRetriever:
       type: object
       properties:
@@ -20756,7 +20369,6 @@ components:
           type: integer
           title: height
       title: ImageInfo
-      additionalProperties: false
     voplica.types.file.ImageVariantFilter:
       type: object
       anyOf:
@@ -20867,7 +20479,6 @@ components:
             - type: "null"
           title: measured_footprint
       title: ModelGenInfo
-      additionalProperties: false
     voplica.types.file.ModelGenVariantFilter:
       type: object
       anyOf:
@@ -20936,7 +20547,6 @@ components:
           type: string
           title: weight_tier_label
       title: ModelResidentFootprint
-      additionalProperties: false
     voplica.types.file.NoOpFilter:
       type: object
       title: NoOpFilter
@@ -20945,7 +20555,6 @@ components:
     voplica.types.file.ObjectInfo:
       type: object
       title: ObjectInfo
-      additionalProperties: false
     voplica.types.file.SafePreviewSelection:
       type: object
       anyOf:
@@ -21000,7 +20609,6 @@ components:
             - "null"
           title: height
       title: VectorGraphicInfo
-      additionalProperties: false
     voplica.types.file.VectorGraphicVariantFilter:
       type: object
       properties:
@@ -21054,7 +20662,6 @@ components:
             - type: "null"
           title: audio
       title: VideoInfo
-      additionalProperties: false
     voplica.types.file.VideoVariantFilter:
       type: object
       anyOf:
@@ -21142,7 +20749,6 @@ components:
           title: file_ref
           description: File reference that is part of that asset (a DERIVED file of one of the asset's groups).
       title: VoiceReferenceAudioFileReference
-      additionalProperties: false
     voplica.types.file.codec.AudioCodecType:
       type: string
       title: AudioCodecType
@@ -21472,7 +21078,6 @@ components:
             Why the file was uploaded. Controls visibility in "My Files" + cleanup eligibility.
              Defaults to PRIMARY (normal, visible, permanent).
       title: FileUploadInfo
-      additionalProperties: false
     voplica.types.file.upload.FileUploadPurpose:
       type: string
       title: FileUploadPurpose
@@ -21515,7 +21120,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.file.upload.FileUploadType'
           title: upload_type
       title: FileUploadStartedInfo
-      additionalProperties: false
     voplica.types.file.upload.FileUploadStatus:
       type: string
       title: FileUploadStatus
@@ -21602,7 +21206,6 @@ components:
           title: grace_expires_at
           format: int64
       title: FileUploadQuotaInfo
-      additionalProperties: false
     voplica.types.file.upload.quota.FileUploadQuotaPlan:
       type: string
       title: FileUploadQuotaPlan
@@ -21632,7 +21235,6 @@ components:
           title: monthly_quota_allowed
           format: int64
       title: FileUploadQuotaPlanInfo
-      additionalProperties: false
     voplica.types.file.upload.quota.StorageEnforcementState:
       type: string
       title: StorageEnforcementState
@@ -21684,7 +21286,6 @@ components:
           type: integer
           title: y2
       title: BoundingBox
-      additionalProperties: false
     voplica.types.image.ImageSize:
       type: object
       properties:
@@ -21695,7 +21296,6 @@ components:
           type: integer
           title: height
       title: ImageSize
-      additionalProperties: false
     voplica.types.notification.AssetModerationNotification:
       type: object
       properties:
@@ -21720,7 +21320,6 @@ components:
           title: reason
           description: Short human-readable reason (the analysis' rating_reason, or the admin's note).
       title: AssetModerationNotification
-      additionalProperties: false
     voplica.types.notification.CommentNotification:
       type: object
       properties:
@@ -21739,7 +21338,6 @@ components:
           type: string
           title: comment
       title: CommentNotification
-      additionalProperties: false
       description: Notification for a comment.
     voplica.types.notification.ContentModerationNotification:
       type: object
@@ -21761,7 +21359,6 @@ components:
           title: reason
           description: Short human-readable reason (e.g. the analysis' rating_reason).
       title: ContentModerationNotification
-      additionalProperties: false
       description: |-
         Notification for a content moderation state change (e.g. auto-flagged + force-unpublished,
          or an admin decision). Carries ids + status only; the client re-fetches the content for details.
@@ -21790,7 +21387,6 @@ components:
           title: preparation_run_id
           description: The preparation run whose status changed.
       title: DatasetPreparationStatusNotification
-      additionalProperties: false
       description: |-
         Notification for dataset preparation run status change. Carries only ids + status; the
          client re-fetches the run/preparation for details.
@@ -21817,7 +21413,6 @@ components:
           title: message
           description: If `status` is `FAILED` it may contain error message here.
       title: FileUploadStatusNotification
-      additionalProperties: false
       description: Notification for file upload status change.
     voplica.types.notification.LikeNotification:
       type: object
@@ -21843,7 +21438,6 @@ components:
             How many users liked your resource since last update. This is not a total amount of likes, but simply difference
              from the last notification about this resource.
       title: LikeNotification
-      additionalProperties: false
       description: Notification for a "like" event.
     voplica.types.notification.MessageNotification:
       type: object
@@ -21858,7 +21452,6 @@ components:
           type: string
           title: message
       title: MessageNotification
-      additionalProperties: false
       description: Notification for a new direct message.
     voplica.types.notification.ModelTrainingJobStatusNotification:
       type: object
@@ -21885,7 +21478,6 @@ components:
             The run whose lifecycle produced this status, when the change is run-scoped
              (started / terminal). Empty for pure job-level changes.
       title: ModelTrainingJobStatusNotification
-      additionalProperties: false
       description: Notification for model training job status change.
     voplica.types.notification.ModelTrainingNewCheckpointNotification:
       type: object
@@ -21911,7 +21503,6 @@ components:
           title: model_variant_id
           description: The `ModelVariant` minted for this checkpoint, when the job trains into an output model.
       title: ModelTrainingNewCheckpointNotification
-      additionalProperties: false
       description: |-
         Notification that a new training checkpoint was saved and registered. Carries ids + step
          only; the client re-fetches the checkpoint (hydrated) via `GetModelTrainingCheckpoint` /
@@ -21943,7 +21534,6 @@ components:
           title: checkpoint_id
           description: Checkpoint the group was produced alongside (sample-after-save), when any.
       title: ModelTrainingNewSamplesNotification
-      additionalProperties: false
       description: |-
         Notification that a new group of samples was generated during model training. Carries ids
          + step only; the client re-fetches the group with a files retriever to render previews.
@@ -21961,7 +21551,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.training.ModelTrainingJobStats'
           title: stats
       title: ModelTrainingStatsUpdateNotification
-      additionalProperties: false
       description: |-
         Live training progress snapshot. Unlike the id-only notifications above this embeds the
          (small) stats payload so dashboards can render progress without a follow-up read; metric
@@ -21987,7 +21576,6 @@ components:
           title: message
           description: If `job_status` is `FAILED` or `files_verification_status` is `VERIFICATION_INVALID` it may contain error message here.
       title: ModelVariantFilesStatusNotification
-      additionalProperties: false
       description: Notification for dataset preparation status change.
     voplica.types.notification.Notification:
       type: object
@@ -22012,7 +21600,6 @@ components:
           title: payload
           description: payload of a specific notification type
       title: Notification
-      additionalProperties: false
     voplica.types.notification.NotificationPayload:
       type: object
       anyOf:
@@ -22143,7 +21730,6 @@ components:
                 - $ref: '#/components/schemas/voplica.types.notification.WorkflowStepIterationResultNotification'
               title: workflow_step_iteration_result
           title: workflow_step_iteration_result
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -22237,7 +21823,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.payment.Payment'
           title: payment
       title: PaymentNotification
-      additionalProperties: false
       description: Notification for payment status update.
     voplica.types.notification.StorageQuotaNotification:
       type: object
@@ -22265,7 +21850,6 @@ components:
           type: string
           title: notice_text
       title: StorageQuotaNotification
-      additionalProperties: false
     voplica.types.notification.SubscriptionUpdateNotification:
       type: object
       properties:
@@ -22278,7 +21862,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.subscription.StudioSubscriptionType'
           title: to_type
       title: SubscriptionUpdateNotification
-      additionalProperties: false
       description: Notification for payment status update.
     voplica.types.notification.SupportIssueNotification:
       type: object
@@ -22291,7 +21874,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.notification.SupportIssueUpdateKind'
           title: kind
       title: SupportIssueNotification
-      additionalProperties: false
     voplica.types.notification.SupportIssueUpdateKind:
       type: string
       title: SupportIssueUpdateKind
@@ -22326,7 +21908,6 @@ components:
           title: message
           description: Optional message providing additional context (e.g. failure reason).
       title: WorkflowExecutionStatusNotification
-      additionalProperties: false
       description: |-
         Notification for workflow execution status change.
          Sent when the workflow execution transitions between states (PENDING -> RUNNING -> COMPLETED/FAILED/CANCELLED).
@@ -22348,7 +21929,6 @@ components:
           title: step_status
           description: Status of the step iteration (COMPLETED or FAILED).
       title: WorkflowStepIterationResultNotification
-      additionalProperties: false
       description: |-
         Notification that a step iteration within a workflow execution has completed and produced output.
          This enables real-time partial results: clients can fetch full output data via GetWorkflowStepOutputs API.
@@ -22386,7 +21966,6 @@ components:
           title: stripe_customer_id
           description: id of the customer created in Stripe to manage subscriptions
       title: BillingInfo
-      additionalProperties: false
     voplica.types.payment.OperationPaymentTransaction:
       type: object
       properties:
@@ -22434,7 +22013,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.workflow.WorkflowPrivacyMode'
           title: privacy_mode
       title: OperationPaymentTransaction
-      additionalProperties: false
     voplica.types.payment.Payment:
       type: object
       properties:
@@ -22508,7 +22086,6 @@ components:
             Stripe PaymentIntent id (from the invoice or checkout session), populated when the
              payment is applied. Lets refund/dispute webhook events resolve back to this payment.
       title: Payment
-      additionalProperties: false
     voplica.types.payment.PaymentDataItem:
       type: object
       properties:
@@ -22527,7 +22104,6 @@ components:
           format: int64
           description: how many of these items user wants to purchase
       title: PaymentDataItem
-      additionalProperties: false
     voplica.types.payment.PaymentMode:
       type: string
       title: PaymentMode
@@ -22615,7 +22191,6 @@ components:
           title: recurring_interval
           description: Recurring interval of subscription billing cycle
       title: StudioSubscription
-      additionalProperties: false
       description: |-
         Spending order:
          - free credits (never for a run started with an API key, and never for a third-party model)
@@ -22658,7 +22233,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.price.RecurringInterval'
           title: recurring_interval
       title: Price
-      additionalProperties: false
     voplica.types.price.RecurringInterval:
       type: string
       title: RecurringInterval
@@ -22751,7 +22325,6 @@ components:
           title: views_count
           format: int64
       title: Voice
-      additionalProperties: false
       description: |-
         A voice of the library: a sample of speech and what describes it. Speech can be made with it, and a character can speak
          with it (CharacterVoice.voice_id).
@@ -22807,7 +22380,6 @@ components:
             The asset of the sample's audio file. Absent: the voice has no sample to listen to, and none for a speech request that
              names the voice by its id.
       title: VoiceMetadata
-      additionalProperties: false
       description: |-
         What describes a voice, beside its name. Everybody who may see the voice reads all of it, and the owner's user id on the
          voice.
@@ -22824,7 +22396,6 @@ components:
           title: default_preview
           description: 'Note: file_variant_groups are returned only if requested explicitly'
       title: NodeVariantShortPreview
-      additionalProperties: false
     voplica.types.workflow.Workflow:
       type: object
       properties:
@@ -22894,7 +22465,6 @@ components:
           title: nsfw
           description: Whether this workflow is NSFW. NSFW workflows are hidden from anonymous users' trending/safe listings.
       title: Workflow
-      additionalProperties: false
     voplica.types.workflow.WorkflowBillingInfoContext:
       type: object
       properties:
@@ -22915,7 +22485,6 @@ components:
              Meaning, even is the job gets executed on a higher-end GPU, but the job was expected to be executed on
              lower end GPU - we should charge using the lower price so that users always benefit from better pricing.
       title: WorkflowBillingInfoContext
-      additionalProperties: false
     voplica.types.workflow.WorkflowChildWorkflowOutputVariant:
       type: object
       anyOf:
@@ -22933,7 +22502,6 @@ components:
               title: custom_output
               description: This custom output is evaluated inside the Child Workflow
           title: custom_output
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -22961,7 +22529,6 @@ components:
             - type: "null"
           title: condition
       title: WorkflowConditionalOutput
-      additionalProperties: false
     voplica.types.workflow.WorkflowExecution:
       type: object
       properties:
@@ -23070,7 +22637,6 @@ components:
           title: credits_net_charged_milli
           format: int64
       title: WorkflowExecution
-      additionalProperties: false
     voplica.types.workflow.WorkflowExecutionMessage:
       type: object
       properties:
@@ -23099,7 +22665,6 @@ components:
           type: string
           title: code
       title: WorkflowExecutionMessage
-      additionalProperties: false
     voplica.types.workflow.WorkflowInputParamReference:
       type: object
       properties:
@@ -23121,7 +22686,6 @@ components:
           title: values_selector
           description: How to select from multiple values (if input is a list)
       title: WorkflowInputParamReference
-      additionalProperties: false
       description: Reference to workflow input
     voplica.types.workflow.WorkflowInputSpec:
       type: object
@@ -23141,7 +22705,6 @@ components:
              However, by default cast_mode is `REQUIRE_SAME_VALUE_SPEC` - meaning the data type of input data must match
              with the data type specification set in `value_spec`.
       title: WorkflowInputSpec
-      additionalProperties: false
     voplica.types.workflow.WorkflowIterationSelector:
       type: object
       anyOf:
@@ -23184,7 +22747,6 @@ components:
               title: specific_iteration
               description: Get output from a specific iteration number (0-based)
           title: specific_iteration
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -23220,7 +22782,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.workflow.WorkflowValueSpec'
           title: value_spec
       title: WorkflowListSchema
-      additionalProperties: false
     voplica.types.workflow.WorkflowLiteralSpec:
       type: object
       properties:
@@ -23246,7 +22807,6 @@ components:
              Meaning, to get fields of nested types we should search for the type in `types_spec` via the provided `proto_type_url`.
              Notice this technique allows us to represent recursive dependencies on itself (when one of the Message's fields is of the type of this Message itself).
       title: WorkflowLiteralSpec
-      additionalProperties: false
     voplica.types.workflow.WorkflowMapOneOfFields:
       type: object
       properties:
@@ -23257,7 +22817,6 @@ components:
           title: keys
           description: List of keys in the same oneof group
       title: WorkflowMapOneOfFields
-      additionalProperties: false
     voplica.types.workflow.WorkflowMapSchema:
       type: object
       properties:
@@ -23290,7 +22849,6 @@ components:
           title: oneof_key_groups
           description: Each `oneof` group contains a list of keys where only one of them is required other keys cannot be provided in the same map
       title: WorkflowMapSchema
-      additionalProperties: false
       description: A WorkflowMapSchema describes constraints / shape for a map value (map<string, WorkflowParamValue>).
     voplica.types.workflow.WorkflowMetadata:
       type: object
@@ -23308,7 +22866,6 @@ components:
           type: boolean
           title: default_workflow_variant_manual_selected
       title: WorkflowMetadata
-      additionalProperties: false
     voplica.types.workflow.WorkflowNode:
       type: object
       properties:
@@ -23365,7 +22922,6 @@ components:
           title: executor_type
           description: ACTIVITY | WORKFLOW | CONTAINER | EXTERNAL
       title: WorkflowNode
-      additionalProperties: false
       description: Registry item (reusable)
     voplica.types.workflow.WorkflowNodeMetadata:
       type: object
@@ -23377,7 +22933,6 @@ components:
           type: string
           title: description
       title: WorkflowNodeMetadata
-      additionalProperties: false
     voplica.types.workflow.WorkflowNodeVariant:
       type: object
       properties:
@@ -23452,7 +23007,6 @@ components:
           title: default_preview
           description: 'Note: file_variant_groups are returned only if requested explicitly'
       title: WorkflowNodeVariant
-      additionalProperties: false
     voplica.types.workflow.WorkflowNodeVariantPricing:
       type: object
       properties:
@@ -23478,7 +23032,6 @@ components:
              - Known nodes that usually run for much longer (like LoRa training) or for shorter periods (like CPU-based image modification)
              milli-credits (1/1000 credit).
       title: WorkflowNodeVariantPricing
-      additionalProperties: false
     voplica.types.workflow.WorkflowOutput:
       type: object
       properties:
@@ -23512,7 +23065,6 @@ components:
           title: messages
           description: Any errors or warnings
       title: WorkflowOutput
-      additionalProperties: false
       description: Complete output from a workflow execution
     voplica.types.workflow.WorkflowOutputSpec:
       type: object
@@ -23522,7 +23074,6 @@ components:
             - $ref: '#/components/schemas/voplica.types.workflow.WorkflowValueSpec'
           title: value_spec
       title: WorkflowOutputSpec
-      additionalProperties: false
     voplica.types.workflow.WorkflowParamValueComparatorExpression:
       type: object
       properties:
@@ -23540,7 +23091,6 @@ components:
             $ref: '#/components/schemas/voplica.types.workflow.WorkflowParamValueWithPath'
           title: right_values
       title: WorkflowParamValueComparatorExpression
-      additionalProperties: false
       description: |-
         Compares left value to one or more right values using the provided operator.
          If `IN` operator is provided then it checks that the provided right values list contains left value.
@@ -23562,7 +23112,6 @@ components:
           title: value_source
           description: Value source (constant or reference or mix of constants and references)
       title: WorkflowParamValueWithPath
-      additionalProperties: false
     voplica.types.workflow.WorkflowParamValuesSelector:
       type: object
       anyOf:
@@ -23598,7 +23147,6 @@ components:
               format: int32
               description: Select nth matched value (0-based)
           title: select_nth
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -23675,7 +23223,6 @@ components:
              That's the minimum amount of credits the user should have available to execute the Workflow.
              milli-credits (1/1000 credit).
       title: WorkflowPricing
-      additionalProperties: false
     voplica.types.workflow.WorkflowPrivacyMode:
       type: string
       title: WorkflowPrivacyMode
@@ -23692,7 +23239,6 @@ components:
             $ref: '#/components/schemas/voplica.types.workflow.WorkflowResolvableParamValue'
           title: values
       title: WorkflowResolvableListParamValue
-      additionalProperties: false
     voplica.types.workflow.WorkflowResolvableMapParamValue:
       type: object
       properties:
@@ -23704,7 +23250,6 @@ components:
               - $ref: '#/components/schemas/voplica.types.workflow.WorkflowResolvableParamValue'
             title: value
       title: WorkflowResolvableMapParamValue
-      additionalProperties: false
     voplica.types.workflow.WorkflowResolvableParamValue:
       type: object
       allOf:
@@ -23837,7 +23382,6 @@ components:
                         - stepInputRef
                     - required:
                         - stepOutputRef
-      unevaluatedProperties: false
       properties:
         resolveValueCondition:
           oneOf:
@@ -23872,7 +23416,6 @@ components:
           type: integer
           title: parts
       title: WorkflowRunLiveState
-      additionalProperties: false
       description: |-
         What a running run is doing right now, worked out when the run is read. Absent whenever it is not known: a client
          then shows the run's status alone. Which codes a run reports depends on the model and on the step it is in; a run
@@ -23911,7 +23454,6 @@ components:
           title: workflow_termination_step_condition
           description: If this condition is evaluated to `true` at any given point in time - the whole workflow execution will be terminated.
       title: WorkflowRunPolicy
-      additionalProperties: false
     voplica.types.workflow.WorkflowStep:
       type: object
       anyOf:
@@ -23929,7 +23471,6 @@ components:
                 - $ref: '#/components/schemas/voplica.types.workflow.WorkflowStepNodeProcessor'
               title: node
           title: node
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -24006,7 +23547,6 @@ components:
              If none of output variants satisfy conditions - it means the output is empty. As such, Steps depending on specific
              output from this Step that is executing Child Workflow - might not be executed as their input requirements won't be satisfied.
       title: WorkflowStepChildWorkflowProcessor
-      additionalProperties: false
     voplica.types.workflow.WorkflowStepCondition:
       type: object
       properties:
@@ -24041,7 +23581,6 @@ components:
           title: iteration_comparators
           description: Iteration comparators resolve to `true` if all iteration comparators resolved to `true`. Empty list is resolved to `true`.
       title: WorkflowStepCondition
-      additionalProperties: false
       description: |-
         WorkflowStepCondition is resolved to `true` if all provided conditions and comparators are resolved to true.
          In other words WorkflowStepCondition is resolved to `and_conditions && or_conditions && not_conditions && value_comparators && iteration_comparators`.
@@ -24088,7 +23627,6 @@ components:
              If this info is not provided - it means the billing won't be used.
              If this info is provided then the Node needs a way of properly applying charging strategies while it executes certain tasks.
       title: WorkflowStepExecContext
-      additionalProperties: false
       description: |-
         Where and for whom a step ran: its execution ids, attempt and iteration, the user it ran for and its billing
          transaction.
@@ -24157,7 +23695,6 @@ components:
             REVERSED: what payments reversed for this step; WOULD_REVERSE: what it would have (never money returned);
              0 otherwise. milli-credits (1/1000 credit).
       title: WorkflowStepExecution
-      additionalProperties: false
     voplica.types.workflow.WorkflowStepInputParamReference:
       type: object
       properties:
@@ -24189,7 +23726,6 @@ components:
           title: values_selector
           description: How to select from multiple values within selected iterations
       title: WorkflowStepInputParamReference
-      additionalProperties: false
       description: Reference to a step's input
     voplica.types.workflow.WorkflowStepIterationComparator:
       type: object
@@ -24222,7 +23758,6 @@ components:
              - if `next_iteration` is selected for `current_iteration_condition` - it means that the Step we refer to should have the iteration number +1 to what the consuming Step has.
                For example, if the consuming step was executed 0 times, the Step we refer to should have been executed at least once.
       title: WorkflowStepIterationComparator
-      additionalProperties: false
       description: Iteration comparator simply checks the Step's iteration, but doesn't check the output values of the Step
     voplica.types.workflow.WorkflowStepIterationOutput:
       type: object
@@ -24258,7 +23793,6 @@ components:
           title: produced_content_ids
           description: Ids of any content produced by this Step during selected iteration
       title: WorkflowStepIterationOutput
-      additionalProperties: false
     voplica.types.workflow.WorkflowStepNodeProcessor:
       type: object
       properties:
@@ -24277,7 +23811,6 @@ components:
              - If Node doesn't have any inputs define - we provide no inputs to the processing Node.
              - Otherwise, we take a single input from the Trigger inputs map. If there are multiple - that's an exceptional case.
       title: WorkflowStepNodeProcessor
-      additionalProperties: false
     voplica.types.workflow.WorkflowStepOutputParamReference:
       type: object
       properties:
@@ -24306,7 +23839,6 @@ components:
           title: values_selector
           description: How to select from multiple values within selected iterations
       title: WorkflowStepOutputParamReference
-      additionalProperties: false
       description: Reference to a step's output
     voplica.types.workflow.WorkflowStepOutputs:
       type: object
@@ -24325,7 +23857,6 @@ components:
           title: step_iterations_usage
           description: aggregated metrics for all iterations of this step
       title: WorkflowStepOutputs
-      additionalProperties: false
     voplica.types.workflow.WorkflowStepTrigger:
       type: object
       properties:
@@ -24362,7 +23893,6 @@ components:
              However, if we want to limit the trigger to fire up to a specific amount of times then we can provide here any
              value grater than 0. 0 means - unlimited; 1 means - can be fired once; 2 means - can be fired twice, and so on.
       title: WorkflowStepTrigger
-      additionalProperties: false
     voplica.types.workflow.WorkflowStepUsageMetrics:
       type: object
       properties:
@@ -24397,7 +23927,6 @@ components:
           format: int64
           description: milli-credits (1/1000 credit).
       title: WorkflowStepUsageMetrics
-      additionalProperties: false
     voplica.types.workflow.WorkflowValueSpec:
       type: object
       anyOf:
@@ -24422,7 +23951,6 @@ components:
                 - $ref: '#/components/schemas/voplica.types.workflow.WorkflowMapSchema'
               title: map_type
           title: map_type
-      unevaluatedProperties: false
       not:
         allOf:
           - anyOf:
@@ -24583,7 +24111,6 @@ components:
           title: engagement_count
           format: int64
       title: WorkflowVariant
-      additionalProperties: false
     voplica.types.workflow.WorkflowVariantMetadata:
       type: object
       properties:
@@ -24594,7 +24121,6 @@ components:
             Manually set default preview asset.
              If `false` - it means that the default preview is using `latest` asset selection strategy.
       title: WorkflowVariantMetadata
-      additionalProperties: false
     voplica.types.workflow.WorkflowVariantShortPreview:
       type: object
       properties:
@@ -24616,7 +24142,6 @@ components:
             The variant's safe default preview (WorkflowVariant.safe_default_preview); file_variant_groups are returned only
              if requested explicitly.
       title: WorkflowVariantShortPreview
-      additionalProperties: false
     voplica.types.workflow.common.StepErrorHandlingType:
       type: string
       title: StepErrorHandlingType
@@ -24648,7 +24173,6 @@ components:
              If not set, the system infers the asset types from the source files
              (e.g., image files → IMAGE_ASSET, video files → VIDEO_ASSET).
       title: WorkflowContentAutoRegistration
-      additionalProperties: false
     voplica.types.workflow.common.WorkflowContentPathRegistration:
       type: object
       properties:
@@ -24669,7 +24193,6 @@ components:
              If not set, the system infers the asset type from the source file
              (e.g., image file → IMAGE_ASSET, video file → VIDEO_ASSET).
       title: WorkflowContentPathRegistration
-      additionalProperties: false
     voplica.types.workflow.common.WorkflowContentPublishPolicy:
       type: object
       properties:
@@ -24705,7 +24228,6 @@ components:
             Provenance display level for auto-created content. If not set, defaults to FULL
              (all provenance metadata is visible to everyone).
       title: WorkflowContentPublishPolicy
-      additionalProperties: false
       description: |-
         Controls how generated content is published during workflow execution.
 
@@ -24750,7 +24272,6 @@ components:
             Sometimes a Step may produce a simple file id String, and not a complete `FileInfo`.
              In such cases, we should manually provide paths to those file ids that should be registered.
       title: WorkflowContentRegistration
-      additionalProperties: false
     voplica.types.workflow.common.WorkflowGpuTier:
       type: string
       title: WorkflowGpuTier
@@ -24813,7 +24334,6 @@ components:
              This automatically triggers file conversion via the default conversion process based on the target asset type.
              The asset then becomes available in generated content in user cabinet.
       title: WorkflowStepExecConfig
-      additionalProperties: false
     voplica.types.workflow.common.WorkflowTerminationReason:
       type: string
       title: WorkflowTerminationReason

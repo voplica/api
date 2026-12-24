@@ -1,0 +1,80 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.types.ai.video;
+option java_package = "com.voplica.types.ai.video";
+option java_multiple_files = true;
+option go_package = "voplica.com/types/ai/video";
+option csharp_namespace = "Voplica.Types.Ai.Video";
+import "voplica/types/file/files.proto";
+import "voplica/types/character/character_reference.proto";
+import "voplica/types/ai/common/generation_mode.proto";
+import "voplica/types/ai/video/video_gen.proto";
+
+// A part of the people in a video that is drawn again.
+enum VideoRefinePart {
+  // Names no part: it is ignored.
+  VIDEO_REFINE_PART_UNSPECIFIED = 0;
+  // The faces.
+  VIDEO_REFINE_PART_FACE = 1;
+}
+
+// What is drawn again in a video once it is made: the input `refinement` beside a new video, or `params` of a
+// `VideoRefineInput`.
+message VideoRefinementParams {
+  // What to draw again; `VIDEO_REFINE_PART_FACE`, the faces, is the one part there is. Left out, nothing is drawn
+  // again, and no warning says so. When nobody in the video needs it, the warning `VIDEO_REFINE_NOTHING_TO_REFINE` says
+  // so.
+  repeated VideoRefinePart parts = 1;
+  // How many people are drawn again. Left out, a number of ours that is enough for a small group; 2147483647 means
+  // everybody. Any other number outside the range that we allow becomes the nearest one in it, without a warning:
+  // https://docs.voplica.com/requests/video-refinement-params/ has the numbers.
+  optional uint32 max_people = 2;
+  reserved 3;
+  // Whether people who are none of the request's characters are drawn again too; left out, `true`.
+  optional bool refine_unbound = 4;
+  // Says that nobody but the request's characters is in the video, so that a face is matched to them more readily; left
+  // out, `false`. With exactly one character, the main person of each shot is taken for that character.
+  optional bool closed_cast = 5;
+  // The version of MiniMax H3 that draws again, by its `variant_id`. Left out, Voplica chooses: the version that made
+  // the video in the same run, where that one can do it, or else a recommended one; with an empty text the answer also
+  // names the choice, in `used_refine_model_variant_id`. With a version above your plan nothing is refined, and one
+  // that cannot do it is replaced: a warning says so each time.
+  optional string refine_model_variant_id = 6;
+}
+
+// The faces of a finished video, drawn again, sent as `data` of the workflow `workflow.video.refine.v1`.
+message VideoRefineInput {
+  // The finished video. Left out, or when it cannot be read, nothing is refined: the run completes without a video,
+  // with the warning `VIDEO_REFINE_FAILED`. A video that is too long ends the same way, with `VIDEO_REFINE_TOO_LONG`,
+  // and the message names the limit.
+  voplica.types.file.FileReference source_video = 1;
+  // What to draw again, and for how many people. Left out, or without its `parts`, nothing is refined: the run
+  // completes without a video, and without a warning.
+  VideoRefinementParams params = 2;
+  // The characters in the video: the face of each is drawn from its own pictures. Left out, each face is drawn from the
+  // video itself. So is the face of a character that is neither public nor yours, with a warning.
+  repeated voplica.types.character.CharacterReference character_refs = 3;
+  // Makes the video larger before its faces are drawn; an empty message means twice each side. Left out, the video
+  // keeps its size. Without `params.parts` nothing is made larger either, and no warning says so: to only make a video
+  // larger, send a `VideoUpscaleInput`. When nobody needs a refinement, the larger video comes back.
+  optional voplica.types.ai.video.VideoUpsampleParams upscale = 8;
+}
+
+// What a run that draws the faces of a video again answers: its output `data`, and `refined` of a new video that is
+// refined in the same run.
+message VideoRefineOutput {
+  // The refined video. It is absent when nobody was drawn again and nothing was made larger. When the video was only
+  // made larger, it is the larger one, so a file here does not mean that a face was drawn again.
+  optional voplica.types.file.FileInfo video = 1;
+  // What the run changed or left out, such as `VIDEO_REFINE_NOTHING_TO_REFINE` when no face was drawn again.
+  repeated voplica.types.ai.common.GenerationWarning warnings = 4;
+  // The version of the model that drew the faces again, by its `variant_id`. It is there when the request sent
+  // `refine_model_variant_id` and somebody was drawn again. It can be another version than the one that you named, and
+  // a warning then says so.
+  optional string used_refine_model_variant_id = 7;
+}

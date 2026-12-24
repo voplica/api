@@ -1,0 +1,200 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.types.ai.image;
+option java_multiple_files = true;
+option java_package = "com.voplica.types.ai.image";
+option go_package = "voplica.com/types/ai/image";
+option csharp_namespace = "Voplica.Types.Ai.Image";
+import "voplica/types/image/image_size.proto";
+import "voplica/types/ai/common/generation_mode.proto";
+import "voplica/types/ai/common/inference_mode.proto";
+import "voplica/types/ai/common/mask_context_mode.proto";
+import "voplica/types/ai/common/model_reference.proto";
+import "voplica/types/character/character_reference.proto";
+import "voplica/types/file/files.proto";
+import "voplica/types/ai/common/image_reference.proto";
+import "voplica/types/ai/common/media_reference.proto";
+import "voplica/types/ai/image/image_gen.proto";
+
+// A new image, or an edit of one: `main` of `workflow.image.gen.combined.v1` for a model on Voplica's GPUs, `data` of
+// `workflow.image.gen.enriched.v1` for a third-party model, and `data` of `workflow.image.edit.v1` for an edit on
+// either.
+message BaseImageGenerationInput {
+  // What the image shows or, for an edit, what to change; it can mention an image of the request by its name,
+  // `@lamp`, and a character by its id, `@[Anna](character:<id>)`. Always send it: without one MiniMax-H3-Image and
+  // Muse Image 2 fail the run, and none is written for you. A text that is too long fails the run too, and the
+  // message names the limit; the Anima models read only the beginning of a very long one, and no warning says so.
+  optional string prompt = 1;
+  // What the image should not show. A model reads it only while its guidance is above 1: by itself that is so on FLUX
+  // 3 Klein Base, Z-Image Base, Anima Aesthetic and Anima Base, on Krea 2 Raw when it edits, and on Qwen Image 2512
+  // and Qwen-Image-Edit-2511 with `inference_mode` `ORIGINAL`. A `guidance_scale` above 1 turns it on for every
+  // Z-Image, Anima and Qwen model, and for an edit on Krea 2. Every other model leaves it out, and no warning says
+  // so.
+  optional string negative_prompt = 2;
+  // The width of the image in pixels; left out, 1024. When your own image is edited or redrawn, a model on Voplica's
+  // GPUs fits it into `width` x `height` and keeps its shape, and a third-party model takes the shape from the two. A
+  // size that the model does not draw (https://docs.voplica.com/image/models/) is drawn at the nearest one and scaled
+  // to yours, except on a third-party model, which answers the nearest one; no warning says so. A shape that is too
+  // long fails the run on Ideogram 4.6 and the Anima models.
+  optional uint32 width = 3;
+  // The height of the image in pixels; left out, 1024. The rest is as for `width`: for an edit on a third-party model
+  // send the size of your own image, or a square comes back.
+  optional uint32 height = 4;
+  // The model, by the `variant_id` of its version. Left out, Voplica chooses a model on its own GPUs: the one that a
+  // LoRA or a character of the request was made for, or else a default that can change. A third-party model runs only
+  // when you name it, and a model that is neither public nor yours fails the run.
+  optional string base_model_id = 5;
+  // The characters in the image; each one brings its own images and its description. The Z-Image and Anima models and
+  // Qwen Image 2512 take no images: there a character counts by its description, and by a LoRA of its own that fits
+  // the model, and the warning `IDENTITY_REFERENCES_DROPPED` says so. A character that is neither public nor yours
+  // fails the run.
+  repeated voplica.types.character.CharacterReference character_refs = 6;
+  // How closely the model follows the prompt. Leave it out: the model and `inference_mode` set it. FLUX 3 Klein,
+  // MiniMax-H3-Image, Ideogram 4.6 and the third-party models do not read it, and no warning says so.
+  optional float guidance_scale = 7;
+  // The number that the randomness starts from, a whole number written as text, such as "42": the same request with
+  // the same seed makes nearly the same image. Left out, a random one is used, and the answer names it. A third-party
+  // model does not use it, and of several images only the first one does.
+  optional string seed = 8;
+  // The image to edit, first, and after it more images that the edit can take something from; left out, a new image
+  // is made. A model takes only so many images (https://docs.voplica.com/image/models/), and the last ones past that
+  // number are left out, with the warning `IDENTITY_REFERENCES_DROPPED`. A second image fails the run on Qwen Image
+  // 2512, and the Z-Image models leave it out without a warning.
+  repeated voplica.types.ai.common.ImageReference image_refs = 9;
+  // What the run does: `T2I` makes a new image, `I2I_EDIT` follows the prompt as an instruction and looks at the
+  // images of the request, and `I2I_INPAINT` repaints the first image of `image_refs` where its mask is white, or all
+  // of it without a mask. Left out, it is `T2I` when there is no image; with images always send it, because some
+  // models would redraw yours in place of editing it. A mode that the model does not have fails the run; a
+  // third-party model does not read this field: it edits the images that you send, or makes a new one when there are
+  // none.
+  voplica.types.ai.common.GenerationMode generation_mode = 10;
+  // LoRAs for this image, each by its `model_variant_id`. Left out, none is added, apart from those that a character
+  // brings. A LoRA that does not fit the model fails the run, and so does any LoRA on MiniMax-H3-Image or on a
+  // third-party model; an id that does not exist is left out without a warning.
+  repeated voplica.types.ai.common.ModelReference extra_models = 11;
+  reserved 12;
+  reserved "concept_config";
+  reserved 13;
+  // Images of the people, objects and places that the new image shows, each with the role `IDENTITY_IMAGES` or,
+  // except on a third-party model, `IDENTITY_SHEET`; another role fails the run. Send `generation_mode` `I2I_EDIT`
+  // with them: without it they count only on a model that you name, and are left out without a warning when Voplica
+  // chooses one. A model that cannot edit fails the run with that mode, and without it leaves them out, with the
+  // warning `IDENTITY_REFERENCES_DROPPED`.
+  repeated voplica.types.ai.common.MediaReference references = 14;
+  // How many images one run makes: 1 to 4, and 1 when it is left out. More than 4 makes 4, and a third-party model
+  // always makes one; no warning says so. When the run also enlarges or refines, it does so with the first image
+  // alone.
+  optional uint32 num_images = 16;
+  reserved 17;
+  reserved "use_distilled";
+  // How many steps the model takes to draw the image; more of them take longer. Leave it out: the model and
+  // `inference_mode` set it. MiniMax-H3-Image and the third-party models do not read it, and no warning says so.
+  optional uint32 num_inference_steps = 19;
+  // How much of the image the model sees while it repaints the part that a mask marks. Left out, it sees the whole
+  // image. Without a mask this field does nothing.
+  voplica.types.ai.common.MaskContextMode mask_context_mode = 20;
+  // `true` makes `width` and `height` the exact size of the result, in place of a box that your image is fitted into;
+  // an image that is redrawn without a mask is cut to that shape first. Left out, `false`. It does nothing with a
+  // mask, nor on a third-party model.
+  optional bool force_requested_canvas = 21;
+  reserved 22 to 24;
+  // Who writes the final prompt: you, or Voplica, which can fill in what a short one leaves open. Left out, your own
+  // words are used. When the prompt cannot be written out, your words are used as well, with the warning
+  // `PROMPT_ENHANCEMENT_SKIPPED`.
+  voplica.types.ai.common.PromptMode prompt_mode = 25;
+  // Speed or fidelity: `FAST` takes fewer steps, `BALANCED` the model's usual number, and `ORIGINAL` more. Left out,
+  // Voplica chooses. Only FLUX 3 Klein has `FAST`, which elsewhere runs as `BALANCED` with the warning
+  // `INFERENCE_MODE_FALLBACK`, and `ORIGINAL` differs from `BALANCED` only on Qwen Image 2512 and
+  // Qwen-Image-Edit-2511.
+  voplica.types.ai.common.InferenceMode inference_mode = 27;
+}
+
+// What a run that makes or edits an image answers: its output `data`, or `base` of `workflow.image.gen.combined.v1`.
+message BaseImageGenerationOutput {
+  // The images of the run, the seed and the model's own warnings.
+  ImageInferenceOutput inference_output = 2;
+  reserved 3;
+  // What was changed or left out while the image was made, at most 20 warnings, the model's own among them. An
+  // enlargement or a refinement in the same run has its own list.
+  repeated voplica.types.ai.common.GenerationWarning warnings = 4;
+}
+
+// A finished image to make larger, without choosing a model: `data` of `workflow.image.upscale.subject_aware.v1`.
+message ImageSubjectAwareUpscaleInput {
+  // The image to make larger; left out, there is nothing to enlarge. PNG and JPEG always work, and a file that cannot
+  // be read fails the run.
+  voplica.types.file.FileReference source_image = 1;
+  // `true` also enlarges each face on its own, with more care, and puts it back into its place, which takes longer.
+  // Send it when there are people in the image. Left out, `false`.
+  bool careful_faces_upscaling = 2;
+  // How much larger the image becomes. Left out, or with a factor of 1, your own file comes back.
+  voplica.types.image.ImageScale scale = 3;
+  // A few words that describe the image and help the enlargement; left out, it works without them. They are checked
+  // like every prompt, and can be refused. An image that is very large already is enlarged without them, and no
+  // warning says so.
+  optional string prompt = 4;
+}
+
+// What an enlargement of an image answers: its output `data`, or `upscaled` of a run that also makes or refines the
+// image.
+message ImageSubjectAwareUpscaleOutput {
+  // The larger image, as a file. When no enlargement was asked for, it is the file that went in.
+  voplica.types.file.FileInfo image_info = 1;
+  reserved 2;
+  reserved "analysis_metadata";
+  // What was changed or left out, such as `UPSCALE_DOWN_TIERED` when the image, or one step of its enlargement,
+  // became less large than asked, or `POST_STEP_SKIPPED` when it was too large for a step already. The file's own
+  // width and height say what you got.
+  repeated voplica.types.ai.common.GenerationWarning warnings = 4;
+}
+
+// A finished image whose faces, hands, feet or bodies are drawn again, each in its place: `data` of
+// `workflow.image.refine.subject_aware.v1`, and `refine_context` of `workflow.image.refine.combined.v1`, where only
+// `character_refs` and `max_people_to_refine` are read.
+message ImageRefineInput {
+  // The image to refine: the run finds the people in it and draws the parts that you name again. Left out, there is
+  // nothing to refine. When nobody is in it, it comes back as it was, with the warning
+  // `IMAGE_REFINE_NOTHING_TO_REFINE`.
+  voplica.types.file.FileReference source_image = 1;
+  reserved 2;
+  reserved "analysis_metadata";
+  // `true` draws the faces again; a very small one is left as it is. Left out, `false`. When none of `enhance_faces`,
+  // `enhance_hands`, `enhance_feet` and `enhance_body` is `true`, the image comes back unchanged, and no warning says
+  // so.
+  optional bool enhance_faces = 3;
+  // `true` draws the hands again. Left out, `false`.
+  optional bool enhance_hands = 4;
+  // `true` draws the feet again. Left out, `false`.
+  optional bool enhance_feet = 5;
+  // `true` draws whole people again, before the other parts. Left out, `false`.
+  optional bool enhance_body = 15;
+  // The characters who are in the image, so that each one is drawn as itself; left out, people are drawn again from
+  // the image alone. Each is matched to a person by the face, and one that matches nobody goes to the largest person
+  // who is left, so name only characters who are there. A character that is neither public nor yours is not used, and
+  // no warning says so.
+  repeated voplica.types.character.CharacterReference character_refs = 8;
+  // How many people are drawn again: the characters of the request first, then the largest people. Left out, 5; 0
+  // draws nobody again.
+  optional uint32 max_people_to_refine = 14;
+  // `true` also draws a part again that fills most of the image, such as the face of a portrait; with `false`, or
+  // when it is left out, such a part stays as it is. Send it either way: a request without it can miss people of whom
+  // only the face shows.
+  optional bool refine_any_size = 18;
+}
+
+// What a refinement of an image answers: its output `data`, or `refined` of a run that also makes or enlarges the
+// image.
+message ImageRefineOutput {
+  // The refined image, as a file. When nothing was drawn again, it is the file that went in, and
+  // `IMAGE_REFINE_NOTHING_TO_REFINE` says why if you named a part.
+  voplica.types.file.FileInfo image_info = 1;
+  reserved 2;
+  reserved "analysis_metadata";
+  // What was changed or left out on the way, at most 20 warnings.
+  repeated voplica.types.ai.common.GenerationWarning warnings = 5;
+}

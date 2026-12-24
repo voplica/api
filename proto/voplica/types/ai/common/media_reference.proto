@@ -10,6 +10,8 @@ option java_multiple_files = true;
 option java_package = "com.voplica.types.ai.common";
 option go_package = "voplica.com/types/ai/common";
 option csharp_namespace = "Voplica.Types.Ai.Common";
+import "voplica/types/ai/common/subject_category.proto";
+import "voplica/types/file/files.proto";
 
 // The role a referenced media file plays in a generation request: the `role` of each entry of the image and
 // video generation inputs' `references` (`TypesSpecService.GetMessageSpec` describes those inputs at runtime).
@@ -93,6 +95,41 @@ enum MediaReferenceRole {
   // generated soundtrack takes its character, never its timing (MiniMax H3, unbound). A family without an
   // audio-reference lane drops it with an AUDIO_REFERENCE_DROPPED warning.
   AUDIO_REFERENCE = 52;
+}
+
+// A file that a request uses beside the prompt, with its role: what the model does with it.
+message MediaReference {
+  // The file, as a rule by its `file_id`: an image, a video or a sound, as the role needs it. Left out, the run fails.
+  // A picture or a clip that is not there or not yours is left out, with the warning `REFERENCE_UNRESOLVED`; the run
+  // fails when it is the file that the result starts from, changes or follows, or a picture of a character swap.
+  voplica.types.file.FileReference file = 1;
+  // What the model does with the file: `MediaReferenceRole` explains each role. Left out, the run fails, and so does a
+  // role that the model does not take; a voice, another sound, and a clip to go on from, to lead into or to take a
+  // style or an effect from are left out with a warning instead. A request for an image takes `IDENTITY_IMAGES` and, on
+  // a model on Voplica's GPUs, `IDENTITY_SHEET`, and no other role.
+  MediaReferenceRole role = 2;
+  // The frame that an image with the role `FRAME_AT` stands at: 1 or more, and one image for each frame. LTX 2.5 alone
+  // takes that role, with a start image or a start clip beside it. Left out there, or used twice, the run fails; with
+  // any other role it is not read.
+  optional int32 at_frame = 4;
+  // Whose picture or voice this is: a word of your own, the same on every file of one person or thing, or the id of a
+  // character of the request. Left out, the file belongs to nobody in particular. On an `AUDIO_REFERENCE` it is
+  // ignored.
+  optional string subject_binding = 5;
+  // What a picture shows; left out, its `role` decides alone. `PLACE` is the one value worth sending: the model then
+  // takes a picture of a place as the scene of the video, and not as a person or a thing in it. LTX 2.5 and the image
+  // models do not read it, and MiniMax H3 does not beside a start image.
+  optional voplica.types.ai.common.SubjectCategory purpose = 7;
+  // A name that the prompt can mention with `@`, such as `@anna`: a letter, then letters, digits, `_` or `-`, at most
+  // 32 characters in all. Left out, it is `reference1`, `reference2` and so on, in the order of the request, with the
+  // image or the video to edit first. A name in another form becomes one of these, with the warning
+  // `PROMPT_REFERENCE_NAME_INVALID`; so does the second of two equal names, without a warning.
+  optional string name = 9;
+  // The part of a sound or a clip to use, for the roles `DRIVING_AUDIO`, `STYLE_VIDEO` and `EFFECT_VIDEO` alone. Left
+  // out, the whole sound, or the first 3 seconds of the clip. A part that does not fit is adjusted, with a warning; on
+  // most third-party models one that is longer than the model takes, or begins after the end of the sound, fails the
+  // run.
+  optional AudioWindow audio_window = 10;
 }
 
 // A span of a media file, [start_ms, end_ms): milliseconds from the decoded file's first sample (audio) or from the

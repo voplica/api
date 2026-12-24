@@ -15,3 +15,19 @@ message ImageSize {
   uint32 width = 1;
   uint32 height = 2;
 }
+
+// How large an image becomes, by a factor or to a size: `upscale_size` of the image workflows that enlarge, and `scale`
+// of an `ImageSubjectAwareUpscaleInput`.
+message ImageScale {
+  oneof scale {
+    // How many times longer each side becomes: 2 makes 2048 x 2048 of 1024 x 1024, 1 keeps the size, and a number
+    // between 0 and 1 makes the image smaller. An image grows only up to a largest number of pixels
+    // (https://docs.voplica.com/image/upscale/): the enlargement stops there, with the warning `UPSCALE_DOWN_TIERED`,
+    // and an image that is that large already keeps its size, with `POST_STEP_SKIPPED`.
+    float factor = 1;
+    // The size to cover, in pixels: the image keeps its shape, and neither side comes out shorter than here. An image
+    // that is larger already comes back smaller, and a width or a height of 0 fails the run. Send `factor` or `size`,
+    // not both; with neither, the image keeps its size.
+    voplica.types.image.ImageSize size = 2;
+  }
+}

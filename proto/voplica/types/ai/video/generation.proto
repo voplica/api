@@ -1,0 +1,118 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.types.ai.video;
+option java_multiple_files = true;
+option java_package = "com.voplica.types.ai.video";
+option go_package = "voplica.com/types/ai/video";
+option csharp_namespace = "Voplica.Types.Ai.Video";
+import "voplica/types/ai/common/generation_mode.proto";
+import "voplica/types/ai/common/model_reference.proto";
+import "voplica/types/character/character_reference.proto";
+import "voplica/types/ai/common/media_reference.proto";
+import "voplica/types/ai/common/motion_intensity.proto";
+import "voplica/types/ai/common/inference_mode.proto";
+import "voplica/types/ai/video/video_gen.proto";
+
+// A request for a new video, sent as `main` of the workflow `workflow.video.gen.enriched.v1`: what it shows, its model,
+// its size and length, and the files it uses.
+message BaseVideoGenerationInput {
+  // What the video shows. People in it speak the words in quotes, and `@[Anna](character:<id>)` or
+  // `@[Anna](reference:<name>)` mentions a character or a file of the request. Left out, the model gets only the
+  // words that a character or a LoRA of the request brings, unless Voplica writes some from an `INSPIRATION_VIDEO`. A
+  // text that is too long fails the run, and the message names the limit.
+  optional string prompt = 1;
+  // What the video should not show; left out, nothing is excluded. In most requests it changes nothing: only LTX 2.5
+  // reads it, and only while its guidance is above 1. Raise `guidance_scale` on that model to make it count.
+  optional string negative_prompt = 2;
+  // The width you ask for, in pixels; send `height` with it. Left out, 1344 on MiniMax H3 and 1280 on every other
+  // model. A size that the model does not make becomes a near one, and no warning says so
+  // (https://docs.voplica.com/video/models/ has the sizes); a shape outside 1:4 to 4:1 fails the run on MiniMax H3.
+  optional uint32 width = 3;
+  // The height you ask for, in pixels. Left out, 768 on MiniMax H3, 704 on LTX 2.5 and 720 on a third-party model.
+  // The rest is as for `width`.
+  optional uint32 height = 4;
+  // The model, by the `variant_id` of its version: a public one or your own, within your plan; any other fails the
+  // run. Left out, Voplica chooses one that fits the request's LoRAs and characters, or else usually the one that
+  // `GetRecommendedBaseModelVariant` answers for `VIDEO_FILE`. It never chooses a third-party model: name one to use
+  // it.
+  optional string base_model_id = 5;
+  // The characters in the video, public ones or your own; left out, none. Each brings its pictures, its description
+  // and its voice, and its own LoRA where the model takes one. A character that is neither public nor yours fails the
+  // run.
+  repeated voplica.types.character.CharacterReference character_refs = 6;
+  // How strictly the model follows the prompt; only LTX 2.5 reads it. Leave it out, or 0, and the model uses the
+  // number that fits it. A number above 1 makes each of its steps about twice the work.
+  optional float guidance_scale = 7;
+  // The number that the randomness starts from: a whole number, written as text; left out, it is random. On a model
+  // on Voplica's GPUs the same request with the same seed makes nearly the same video. WAN 3.0 takes 0 to 2147483647,
+  // and HappyWan and Muse Video 2 take none: a seed that a model cannot use is left out, with a warning.
+  optional string seed = 8;
+  reserved 9, 17;
+  reserved "image_refs", "audio_refs";
+  // What the video is made from; leave it out. It is then `T2V`, from text, or `I2V` when `references` has a start
+  // image, a start clip or an end clip. A mode that the model does not have fails the run; for an edit send a
+  // `VideoEditInput`, not `V2V` here.
+  voplica.types.ai.common.GenerationMode generation_mode = 10;
+  // LoRAs of your choice, public ones or your own: small extra models that add a style, a movement or an object. Only
+  // MiniMax H3 and LTX 2.5 take them, each its own: a LoRA made for another model fails the run, and so does any on a
+  // third-party model, but an id that does not exist is skipped without a warning. Left out, you add none, but
+  // MiniMax H3 can get one by itself: see `automatic_extra_models`.
+  repeated voplica.types.ai.common.ModelReference extra_models = 11;
+  reserved 12;
+  reserved "concept_config";
+  // The length, in frames and not in seconds; beside a start or an end clip, the new part alone. Left out, 124 on
+  // MiniMax H3, 121 on LTX 2.5 and 5 seconds on a third-party model. MiniMax H3 makes 17 x n + 5 frames, at least 124
+  // (5.2 seconds), and rounds up; LTX 2.5 makes 8 x n + 1 and the others whole seconds, near the number you send. No
+  // warning says that a length was changed, but more than MiniMax H3 makes, or than Seedance 2.5 makes in 4K, fails
+  // the run: https://docs.voplica.com/video/models/ has the longest.
+  optional uint32 num_frames = 13;
+  // Frames a second; left out, the model's own rate: 24 on MiniMax H3, and https://docs.voplica.com/video/models/ has
+  // the others. Count `num_frames` at that rate. LTX 2.5 makes the video at the rate you send, a third-party model
+  // only turns `num_frames` into seconds with it, and MiniMax H3 does not read it.
+  optional float frame_rate = 14;
+  // How many steps the model takes. Leave it out, or 0: each `inference_mode` has its own number, and that is the
+  // choice to make. MiniMax H3 reads it, LTX 2.5 only with `ORIGINAL` on its full version, and a third-party model
+  // never.
+  optional uint32 num_inference_steps = 15;
+  // Makes the video larger in the same run, once it is made; an empty message means twice each side. Left out, the
+  // video keeps its size. LTX 2.5 alone doubles it by itself in two cases: beside a start or an end clip, and with a
+  // LoRA of a person or a thing.
+  optional VideoUpsampleParams upsample_params = 16;
+  // Files that the model uses beside the prompt, each with its role; left out, none. Which roles a model takes, and
+  // how many files of each kind, differs: https://docs.voplica.com/concepts/references/. A role that the model does
+  // not take fails the run or is left out with a warning: `MediaReference.role` says which.
+  repeated voplica.types.ai.common.MediaReference references = 18;
+  // How much should move; left out, `MOTION_INTENSITY_NATURAL`. It guides the words when `prompt_mode` has your
+  // prompt written out. The models read only `MOTION_INTENSITY_HIGH`, and only two do: LTX 2.5, and MiniMax H3 in the
+  // inference mode `BALANCED`.
+  optional voplica.types.ai.common.MotionIntensity motion_intensity = 26;
+  reserved 19;
+  reserved "quality_tier";
+  // Who writes the final prompt; left out, you do. With one of the two `ENHANCE` modes Voplica writes it out first,
+  // for every model; when that fails, your words are used, with the warning `PROMPT_ENHANCEMENT_SKIPPED`. A video
+  // that goes on from a clip (`START_VIDEO`) always keeps your words.
+  voplica.types.ai.common.PromptMode prompt_mode = 27;
+  // Speed or fidelity: `FAST` takes fewer steps, `ORIGINAL` takes more and is slower. Left out, the same as `AUTO`:
+  // Voplica chooses, as a rule `BALANCED`. MiniMax H3 has all of them and the full version of LTX 2.5 has `ORIGINAL`;
+  // a third-party model reads none, and `FAST` where there is none runs `BALANCED`, with the warning
+  // `INFERENCE_MODE_FALLBACK`.
+  voplica.types.ai.common.InferenceMode inference_mode = 28;
+  // Whether Voplica may add a LoRA by itself, when your prompt asks for something that a public LoRA does well. Left
+  // out, it may; `false` switches that off. Only MiniMax H3 gets one, as a rule only when you send no LoRA of your
+  // own, and never beside a start or an end clip.
+  optional bool automatic_extra_models = 30;
+}
+
+// What a run that makes a new video answers, in its output `data`.
+message BaseVideoGenerationOutput {
+  // The video, its seed and the model's own warnings.
+  VideoInferenceOutput inference_output = 2;
+  // What the run changed or left out on the way, at most 20 warnings, the model's own among them. The `messages` of
+  // the run have them too.
+  repeated voplica.types.ai.common.GenerationWarning warnings = 3;
+}

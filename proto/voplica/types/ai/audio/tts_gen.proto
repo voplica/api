@@ -1,0 +1,141 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.types.ai.audio;
+option java_multiple_files = true;
+option java_package = "com.voplica.types.ai.audio";
+option go_package = "voplica.com/types/ai/audio";
+option csharp_namespace = "Voplica.Types.Ai.Audio";
+import "voplica/types/file/files.proto";
+import "voplica/types/ai/common/generation_mode.proto";
+
+// A text to speak, and whose voice speaks it: `main` of `workflow.audio.tts.v1`, on Voplica's own models, and of
+// `workflow.audio.tts.provider.v1`, on a third-party model.
+message TtsInput {
+  // What is spoken; Seed Audio 1.5 reads it as a scene, speaks the words in quotes and takes the rest as a description
+  // of who speaks and how. Without it the run fails. A third-party model has a longest text: a longer one fails the
+  // run, and the message says how many characters it takes.
+  string text = 1;
+  // A preset voice of Voplica's own model, by its name: `af_heart`, `af_bella`, `af_nicole`, `af_sarah`, `af_sky`,
+  // `am_michael`, `am_fenrir`, `am_puck`, `bf_emma`, `bf_isabella`, `bm_george` or `bm_fable`. `workflow.audio.tts.v1`
+  // reads it when no `voice_reference` is sent; left out, the preset nearest to `voice_description` speaks, or else
+  // `af_heart`, and another name can fail the run. A third-party model leaves it out, with the warning
+  // `VOICE_REFERENCE_DROPPED`.
+  optional string voice_preset = 2;
+  // Whose voice to use: for `workflow.audio.tts.v1` a recording by its `file_id`, whose voice is copied, and for a
+  // third-party model a voice of the voice library, which `voice_id` names more shortly. Left out, or when the
+  // recording cannot be used, a preset voice speaks, in the second case with the warning `TTS_ENGINE_SUBSTITUTED`; a
+  // third-party model fails the run on a file alone. A copied voice speaks for a few minutes at most, and the rest of a
+  // longer text is cut off without a warning.
+  optional voplica.types.file.FileReference voice_reference = 3;
+  // The voice in words, such as female, warm, deep, narrator or british: the preset voice nearest to them speaks, and
+  // no new voice is made. `workflow.audio.tts.v1` reads it when neither `voice_preset` nor `voice_reference` is sent;
+  // when it is left out too, `af_heart` speaks. A third-party model leaves it out, with the warning
+  // `VOICE_REFERENCE_DROPPED`.
+  optional string voice_description = 4;
+  // How fast a preset voice speaks: 1 is its normal speed, also when it is left out, and 1.2 is a fifth faster. A
+  // copied voice and the third-party models do not follow it, and no warning says so.
+  optional float pace = 5;
+  // The third-party speech model, by the `variant_id` of its version; `workflow.audio.tts.provider.v1` fails without
+  // it. `workflow.audio.tts.v1` does not read it: a voice of Voplica's own model speaks.
+  optional string base_model_id = 9;
+  // A ready-made voice of ElevenLabs, by its key, such as `darian` (https://docs.voplica.com/guides/speech/ lists
+  // them). An ElevenLabs model needs this field or `voice_id`. A key that does not exist fails the run, and so does
+  // every key on Seed Audio 1.5; `workflow.audio.tts.v1` does not read it.
+  optional string provider_voice_key = 10;
+  // The voice, by its id in the voice library: one of yours, or a public one. An ElevenLabs model needs it or
+  // `provider_voice_key`; Seed Audio 1.5 speaks without it in the voice that the text describes, and takes a voice
+  // whose sample is 2 to 30 seconds long. Two voices in one request fail the run. `workflow.audio.tts.v1` does not read
+  // this field: there `voice_reference`, `voice_preset` or `voice_description` says who speaks.
+  optional string voice_id = 11;
+  // The voices of a conversation on Seed Audio 1.5, at most 6: one entry for each tag of the `text`, from `[S1]` on
+  // without a gap; left out, one voice speaks. A voice beside them fails the run, and so do a tag without an entry and
+  // any speaker on an ElevenLabs model. `workflow.audio.tts.v1` does not read them: for a conversation on Voplica's own
+  // model send a `TtsDialogueInput`.
+  repeated SpeakerReference speakers = 12;
+}
+
+// What a speech run answers, in its output `data`.
+message TtsOutput {
+  // The speech, as a file: an MP3 from the ElevenLabs models, and a WAV from the others.
+  voplica.types.file.FileInfo audio = 1;
+  // The length of the speech in seconds.
+  float duration_seconds = 2;
+  // The samples in a second, such as 24000.
+  uint32 sample_rate = 3;
+  // What was changed or left out. For example, `TTS_ENGINE_SUBSTITUTED` says that another model spoke than you asked
+  // for.
+  repeated voplica.types.ai.common.GenerationWarning warnings = 4;
+}
+
+// A new voice for your voice library, made from a description: `main` of `workflow.audio.voice.create.v1`.
+message VoiceCreateInput {
+  // The voice in words: who speaks, how old the voice is, its accent and its manner. Without it the run fails.
+  string description = 1;
+  // What the new voice says in its sample; every later request copies the voice from this sample. Left out, a
+  // ready-made English sentence of about ten seconds. Keep it to a few sentences: Seed Audio 1.5 takes a voice only
+  // when its sample is 2 to 30 seconds long.
+  optional string sample_text = 2;
+  // The language that is noted on the voice, such as `en`; it does not change how the voice sounds. Left out, none is
+  // noted.
+  optional string language = 3;
+  // The name of the voice in the library. Left out, `Voice` and six characters.
+  optional string name = 4;
+}
+
+// One voice of a conversation, and the tag that it speaks.
+message SpeakerReference {
+  // The tag in the text that this voice speaks, `S1` or `[S1]`. It is required: `S1` to `S6` on Seed Audio 1.5, and
+  // `S1` to `S5` on Voplica's own model. A gap in the numbers, or one tag twice, fails the run.
+  string speaker_tag = 1;
+  // The voice that speaks this tag. Seed Audio 1.5 takes a voice of the library, as the `voice_id` inside
+  // `voice_reference_audio_file_ref`; without one, or with a file alone, the run fails. Voplica's own model takes a
+  // recording by its `file_id`, together with `reference_transcript`, and picks a voice itself when there is none.
+  optional voplica.types.file.FileReference voice_reference = 2;
+  // The words that are said in the recording. Voplica's own model needs them: without them the recording is not used,
+  // and the model picks a voice, with the warning `VOICE_CLONE_DROPPED`. Seed Audio 1.5 does not read them.
+  optional string reference_transcript = 3;
+}
+
+// A conversation of 1 to 5 people, spoken on Voplica's own model as one file: `main` of
+// `workflow.audio.tts.dialogue.v1`.
+message TtsDialogueInput {
+  // What is said, each turn with its tag, such as `[S1] Ready? [S2] Yes.` Everything in it is spoken, by 1 to 5 people
+  // from `S1` on without a gap, and an empty text or one without a tag fails the run. What goes beyond a few minutes of
+  // speech is cut off without a warning.
+  string script = 1;
+  // The people who talk: one entry for each tag of the `script`. A tag without an entry, two entries for one tag, or an
+  // entry for a tag that is not in the `script` fails the run.
+  repeated SpeakerReference speakers = 2;
+}
+
+// What a conversation on Voplica's own model answers, in its output `data`.
+message TtsDialogueOutput {
+  // The whole conversation, as one WAV file.
+  voplica.types.file.FileInfo audio = 1;
+  // The length of the conversation in seconds.
+  float duration_seconds = 2;
+  // The samples in a second.
+  uint32 sample_rate = 3;
+  // What was changed or left out. For example, `VOICE_CLONE_DROPPED` says that a recording was not used and the model
+  // picked a voice.
+  repeated voplica.types.ai.common.GenerationWarning warnings = 4;
+}
+
+// What the making of a voice answers, in its output `data`.
+message VoiceCreateOutput {
+  // The sample of the new voice; its `file_id` names the sound file, which a request to Voplica's own speech model
+  // takes as a recording.
+  voplica.types.file.FileReference audio_asset = 1;
+  // The words that the sample says. A conversation on Voplica's own model needs them beside the sample.
+  string reference_transcript = 2;
+  // The language that the request named. It is absent when it named none.
+  optional string language = 3;
+  // The new voice, by its id in the voice library: send it as `voice_id` of a speech request. It is absent when the
+  // library could not take the voice; the sample is there all the same.
+  optional string voice_id = 4;
+}

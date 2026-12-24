@@ -1,0 +1,36 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.types.ai.common;
+option java_multiple_files = true;
+option java_package = "com.voplica.types.ai.common";
+option go_package = "voplica.com/types/ai/common";
+option csharp_namespace = "Voplica.Types.Ai.Common";
+import "voplica/types/file/files.proto";
+
+// One image to edit or to repaint, with its mask, or an image beside it that the edit takes something from.
+message ImageReference {
+  // The image itself: a file of your account by its `file_id`, or the file of a content item that is public or yours.
+  // Left out, there is no image to work on. When the first image is not available the run fails, and a later one is
+  // left out, with the warning `REFERENCE_UNRESOLVED`.
+  voplica.types.file.FileReference reference_image = 1;
+  // The part to repaint: a black and white image, white where your image may change and black where it stays. It
+  // belongs to the first image of `image_refs` and to `generation_mode` `I2I_INPAINT`, which works on the whole image
+  // without it; a mask of another size is stretched to the image. The Z-Image, Qwen, Krea 2 and Anima models and
+  // MiniMax-H3-Image take a mask, and every other model fails the run.
+  optional voplica.types.file.FileReference mask_image = 2;
+  // How far a repainted image may change, above 0 up to 1: 1 draws it new, which something that was not there needs,
+  // and a smaller number keeps more of what was there. Left out, 0.7, but 1 with a mask on Krea 2 and Qwen Image 2512.
+  // The Z-Image and Anima models, Krea 2 and Qwen Image 2512 read it with `I2I_INPAINT`, and Qwen Image 2.1 when there
+  // is no mask; elsewhere it does nothing, and no warning says so.
+  optional float strength = 3;
+  // A name that the prompt can mention, as `@lamp` or `@[the lamp](reference:lamp)`: a letter, then letters, digits,
+  // `_` or `-`, at most 32 characters in all. Left out, it is `reference1`, `reference2` and so on, in the order that
+  // you send them. A name of another form becomes that one, with the warning `PROMPT_REFERENCE_NAME_INVALID`, and so
+  // does the second of two equal names, without a warning.
+  optional string name = 5;
+}

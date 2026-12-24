@@ -1,0 +1,49 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.types.ai.video;
+option java_package = "com.voplica.types.ai.video";
+option java_multiple_files = true;
+option go_package = "voplica.com/types/ai/video";
+option csharp_namespace = "Voplica.Types.Ai.Video";
+import "voplica/types/file/files.proto";
+import "voplica/types/ai/common/generation_mode.proto";
+
+// How much longer each side of a video becomes; the endings `LATENT` and `PIXEL` are names of a technique, and no
+// choice to make.
+enum VideoUpscaleFactor {
+  // The same as `VIDEO_UPSCALE_FACTOR_2X_LATENT`: a message without a factor means twice.
+  VIDEO_UPSCALE_FACTOR_UNSPECIFIED = 0;
+  // No larger. On LTX 2.5 it keeps the size of a video beside a start or an end clip, which would double without it;
+  // with a LoRA of a person or a thing it fails the run there.
+  VIDEO_UPSCALE_FACTOR_NONE = 1;
+  // Twice each side, up to 4K. An LTX 2.5 video whose double is more than 4K keeps its size, and no warning says so.
+  VIDEO_UPSCALE_FACTOR_2X_LATENT = 2;
+  // Four times each side, up to 4K. LTX 2.5 can give twice in its place, or the size as it was when twice is already
+  // more than 4K, and no warning says so.
+  VIDEO_UPSCALE_FACTOR_4X_PIXEL = 3;
+}
+
+// How much larger a video becomes, in the run that makes it or before its faces are drawn again.
+message VideoUpsampleParams {
+  reserved 3;
+  reserved "use_distilled";
+  // How much longer each side of the video becomes; left out, twice. The result is at most 4K, 3840 x 2160 pixels in
+  // area. When that is too much for the machine, a new video comes back as it was made, so read its width and height;
+  // on LTX 2.5 the run fails, and a refinement goes on at the old size, with the warning `UPSCALE_SKIPPED_NO_FIT`.
+  VideoUpscaleFactor factor = 4;
+}
+
+// The video that a model made, inside the answer of a new or an edited video.
+message VideoInferenceOutput {
+  // The video file; its `id` names it in other calls and requests, and `GetFileInfo` answers a link to it.
+  voplica.types.file.FileInfo video = 1;
+  // The seed that was used, as text. It is empty where the model takes none, as on Muse Video 2.
+  string seed = 2;
+  // The model's own warnings. The list one level up has them all.
+  repeated voplica.types.ai.common.GenerationWarning warnings = 5;
+}

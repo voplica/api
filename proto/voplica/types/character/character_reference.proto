@@ -1,0 +1,36 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.types.character;
+option java_multiple_files = true;
+option java_package = "com.voplica.types.character";
+option go_package = "voplica.com/types/character";
+option csharp_namespace = "Voplica.Types.Character";
+
+// A character (a person or a figure that was saved once), and how it is used in this image or video. The refinement of
+// a finished video reads only `character_id` and `look_id`, and takes the default look whenever `look_id` is left out.
+message CharacterReference {
+  // The character, by its id: one of yours or a public one. Left out, or with any other id, the run fails; only a
+  // refinement goes on, without that character.
+  string character_id = 1;
+  // How the character looks in this one image or video: clothes, hair, mood. Left out, the description saved with the
+  // character or its look is used. In an edit of a video, a look gives its pictures alone, without its description.
+  optional string prompt = 2;
+  reserved 3;
+  // Which of the character's looks to use: a look is one set of its pictures. Left out, the default look, but none when
+  // the character has a LoRA of its own that fits the model: name a look to have both. An id that is no look of this
+  // character is left out, with the warning `IDENTITY_REFERENCES_DROPPED`.
+  optional string look_id = 4;
+  // Whether the character speaks in its own voice, if it has one; left out, `true`. The voice needs a line in quotes in
+  // the prompt: without one it is left out, with the warning `VOICE_REFERENCE_DROPPED`. MiniMax H3 reads it in a new
+  // video and in an edit, a third-party video model in a new video alone; LTX 2.5 takes no voice, and an image has
+  // none.
+  optional bool with_voice = 5;
+  // Whether the character's own style LoRAs are used too; left out, `false`. Only models that take LoRAs read it, but
+  // not in an edit of a video. A style that does not fit the model is skipped without a warning.
+  optional bool with_preferred_styles = 6;
+}
