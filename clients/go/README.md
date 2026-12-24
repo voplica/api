@@ -171,9 +171,11 @@ func makeVideo(request *video.BaseVideoGenerationInput) (*video.BaseVideoGenerat
 	}, started); err != nil {
 		return nil, err
 	}
+	// Each call answers when the run has ended, and after 60 seconds at the latest.
+	look := &workflow.GetWorkflowExecutionRequest{WorkflowExecutionId: started.GetWorkflowExecutionId(), WaitSeconds: 60}
 	for {
 		run := &workflow.GetWorkflowExecutionResponse{}
-		if err := call(runs+"GetWorkflowExecution", &workflow.GetWorkflowExecutionRequest{WorkflowExecutionId: started.GetWorkflowExecutionId()}, run); err != nil {
+		if err := call(runs+"GetWorkflowExecution", look, run); err != nil {
 			return nil, err
 		}
 		switch status := run.GetWorkflowExecution().GetStatus(); status {

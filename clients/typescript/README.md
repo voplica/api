@@ -106,10 +106,12 @@ const { workflowExecutionId } = await runs.executeWorkflow({
 });
 
 const ended = new Set<JobStatus | undefined>([JobStatus.COMPLETED, JobStatus.FAILED, JobStatus.CANCELLED]);
-let run = await runs.getWorkflowExecution({ workflowExecutionId });
+// Each call answers when the run has ended, and after 60 seconds at the latest.
+const look = { workflowExecutionId, waitSeconds: 60 };
+let run = await runs.getWorkflowExecution(look);
 while (!ended.has(run.workflowExecution?.status)) {
   await new Promise((resolve) => setTimeout(resolve, 5000));
-  run = await runs.getWorkflowExecution({ workflowExecutionId });
+  run = await runs.getWorkflowExecution(look);
 }
 
 if (run.workflowExecution?.status === JobStatus.COMPLETED) {

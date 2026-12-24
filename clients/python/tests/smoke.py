@@ -1,9 +1,9 @@
 """The registry smoke of .github/workflows/python.yml: run with the python of an empty venv after
 `pip install voplica-api==<VERSION>` from PyPI, as `python -I smoke.py <VERSION> <proto dir>` (the checkout's proto/,
 the tree that version was generated from). The installed distribution must be that version, carry its Apache-2.0
-licence and hold exactly the three modules of every published .proto and py.typed; every module must import; one message
-must round-trip through protojson and a stub must build on a channel. Nothing is called. Self-contained: the workflow
-copies it alone."""
+licence and hold exactly the three modules of every published .proto, the modules written by hand and py.typed; every
+module must import; one message must round-trip through protojson and a stub must build on a channel. Nothing is
+called. Self-contained: the workflow copies it alone."""
 import importlib
 import importlib.metadata
 import json
@@ -12,6 +12,9 @@ import sys
 
 import grpc
 from google.protobuf import json_format
+
+
+WRITTEN_BY_HAND = ("voplica/jobs.py",)  # helpers/ of the checkout; test_smoke.py finds one that is missing here
 
 
 def main(version, proto_dir):
@@ -27,7 +30,7 @@ def main(version, proto_dir):
         raise SystemExit(f"no .proto file under {proto_dir}")
     stems = [proto[: -len(".proto")] for proto in protos]
     suffixes = ("_pb2.py", "_pb2.pyi", "_pb2_grpc.py")
-    expected = {"voplica/py.typed"} | {stem + suffix for stem in stems for suffix in suffixes}
+    expected = {"voplica/py.typed", *WRITTEN_BY_HAND} | {stem + suffix for stem in stems for suffix in suffixes}
     files = {
         path.as_posix()
         for path in importlib.metadata.files("voplica-api") or []
@@ -42,6 +45,8 @@ def main(version, proto_dir):
             raise SystemExit(f"{stem}_pb2 describes {messages.DESCRIPTOR.name}, not {proto}")
         importlib.import_module(stem.replace("/", ".") + "_pb2_grpc")
         services += len(messages.DESCRIPTOR.services_by_name)
+    for module in WRITTEN_BY_HAND:
+        importlib.import_module(module[: -len(".py")].replace("/", "."))
 
     from voplica.api.payment import payment_pb2, payment_pb2_grpc
     from voplica.types.payment import payment_pb2 as payment_types_pb2

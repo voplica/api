@@ -84,6 +84,7 @@ test("the README's job compiles against the package, and a misspelt field does n
 	// It asks until the run has ended: a run that somebody stops is CANCELLING first, which is no end.
 	assert.match(example, /\[JobStatus\.COMPLETED, JobStatus\.FAILED, JobStatus\.CANCELLED\]/);
 	assert.doesNotMatch(example, /JobStatus\.(?:PENDING|RUNNING|CANCELLING)/);
+	assert.match(example, /waitSeconds: 60/);
 	const tmp = mkdtempSync(join(tmpdir(), 'voplica-readme-'));
 	try {
 		mkdirSync(join(tmp, 'node_modules', '@voplica'), { recursive: true });

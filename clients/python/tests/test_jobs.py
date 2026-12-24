@@ -163,6 +163,7 @@ class Jobs(unittest.TestCase):
             exec(source, {"call": call, "time": type("Clock", (), {"sleep": staticmethod(waits.append)})})  # noqa: S102
         self.assertEqual([method.rpartition("/")[2] for method, _ in sent],
                          ["GetWorkflowVariant", "ExecuteWorkflow", "GetWorkflowExecution", "GetWorkflowExecution"])
+        self.assertEqual([request for _, request in sent[2:]], [{"workflowExecutionId": "RUN", "waitSeconds": 60}] * 2)
         started = sent[1][1]
         self.assertEqual((started["workflowVariantId"], started["visibility"]), ("VARIANT", "PRIVATE"))
         request = json_format.ParseDict(started, ExecuteWorkflowRequest())

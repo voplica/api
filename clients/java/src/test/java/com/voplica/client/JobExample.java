@@ -46,8 +46,9 @@ class JobExample {
                 .putWorkflowInput("main", Jobs.toWorkflowInput(video))
                 .build(), started);
 
+        // Each call answers when the run has ended, and after 60 seconds at the latest.
         GetWorkflowExecutionRequest look = GetWorkflowExecutionRequest.newBuilder()
-                .setWorkflowExecutionId(started.getWorkflowExecutionId()).build();
+                .setWorkflowExecutionId(started.getWorkflowExecutionId()).setWaitSeconds(60).build();
         while (true) {
             GetWorkflowExecutionResponse.Builder run = GetWorkflowExecutionResponse.newBuilder();
             call("voplica.api.workflow.WorkflowExecutionService/GetWorkflowExecution", look, run);

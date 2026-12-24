@@ -175,9 +175,16 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+// The javadoc of the one class written by hand, and nothing generated: of every message and service it is 22 MB a version,
+// three fifths of what Maven Central takes, and the same sentences are in the sources jar, which an editor shows, and on
+// docs.voplica.com, which each page leads to.
 tasks.named('javadoc', Javadoc) {
+    source = fileTree('src/main/java')
+    classpath = sourceSets.main.output + sourceSets.main.compileClasspath
     title = "Voplica API ${project.version}"
-    maxMemory = '2g'
+    options.bottom = "Every message, enum and service of this package: " +
+            "<a href=\"https://docs.voplica.com/api/\">docs.voplica.com/api</a>, and the package's sources jar."
+    options.addBooleanOption('-no-fonts', true)
     options.encoding = 'UTF-8'
     options.quiet()
     options.addStringOption('-release', '17')

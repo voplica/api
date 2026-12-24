@@ -136,6 +136,7 @@ class JobsTest {
         List<String> sent = new java.util.ArrayList<>();
         JobExample example = new JobExample((method, body) -> {
             sent.add(method.substring(method.lastIndexOf('/') + 1));
+            assertEquals(sent.size() > 2, body.contains("\"waitSeconds\": 60"), "a call that reads the run waits for its end");
             return switch (sent.size()) {
                 case 1 -> "{\"workflowVariant\": {\"variantId\": \"VARIANT\"}}";
                 case 2 -> "{\"workflowExecutionId\": \"RUN\"}";

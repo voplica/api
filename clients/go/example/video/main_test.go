@@ -70,6 +70,12 @@ func TestTheExampleStartsATypedRunAndReadsItsTypedAnswer(t *testing.T) {
 	if got, want := strings.Join(methods, " "), "GetWorkflowVariant ExecuteWorkflow GetWorkflowExecution GetWorkflowExecution"; got != want {
 		t.Fatalf("the calls are %s, not %s", got, want)
 	}
+	for _, each := range (*sent)[2:] {
+		look := &workflow.GetWorkflowExecutionRequest{}
+		if err := protojson.Unmarshal([]byte(each[1]), look); err != nil || look.GetWorkflowExecutionId() != "RUN" || look.GetWaitSeconds() != 60 {
+			t.Errorf("the run is read with %s (%v)", each[1], err)
+		}
+	}
 	started, arrived := &workflow.ExecuteWorkflowRequest{}, &video.BaseVideoGenerationInput{}
 	if err := protojson.Unmarshal([]byte((*sent)[1][1]), started); err != nil {
 		t.Fatal(err)

@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -19,6 +20,7 @@ import java.util.jar.Attributes;
 import java.util.jar.JarFile;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
@@ -136,13 +138,19 @@ class PublicationTest {
     }
 
     @Test
-    void theJavadocJarHoldsTheJavadoc() throws IOException {
-        try (JarFile jar = new JarFile(System.getProperty("voplica.javadocJar"))) {
+    void theJavadocJarIsSmallAndLeadsToTheDocumentation() throws IOException {
+        Path file = Path.of(System.getProperty("voplica.javadocJar"));
+        try (JarFile jar = new JarFile(file.toFile())) {
             assertLicence(jar);
             assertNotNull(jar.getEntry("index.html"), "the javadoc jar has no index.html");
-            assertNotNull(jar.getEntry("com/voplica/api/ai/model/ModelVariantServiceGrpc.html"));
-            assertNotNull(jar.getEntry("com/voplica/client/Jobs.html"));
+            String page = new String(jar.getInputStream(jar.getEntry("com/voplica/client/Jobs.html")).readAllBytes(), StandardCharsets.UTF_8);
+            assertTrue(page.contains("toWorkflowInput") && page.contains("fromWorkflowOutput"), "the class written by hand has its page");
+            assertTrue(page.contains("href=\"https://docs.voplica.com/api/\""), "the page leads to the documentation");
+            assertEquals(List.of(), jar.stream().map(ZipEntry::getName).filter(name -> name.startsWith("com/voplica/api/")
+                    || name.startsWith("com/voplica/types/")).toList(), "the generated classes are in the sources jar");
         }
+        // Maven Central counts the bytes of every version (a month's worth is limited); the generated javadoc was 22 MB of 37.
+        assertTrue(Files.size(file) < 1_000_000, "the javadoc jar has " + Files.size(file) + " bytes");
     }
 
     private static void assertLicence(JarFile jar) throws IOException {

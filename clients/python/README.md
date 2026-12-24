@@ -96,10 +96,12 @@ started = call(
     runs.ExecuteWorkflowResponse(),
 )
 
+# Each call answers when the run has ended, and after 60 seconds at the latest.
+look = runs.GetWorkflowExecutionRequest(workflow_execution_id=started.workflow_execution_id, wait_seconds=60)
 while True:
     run = call(
         f"{RUNS}/GetWorkflowExecution",
-        runs.GetWorkflowExecutionRequest(workflow_execution_id=started.workflow_execution_id),
+        look,
         runs.GetWorkflowExecutionResponse(),
     )
     if run.workflow_execution.status in (job_status_pb2.COMPLETED, job_status_pb2.FAILED, job_status_pb2.CANCELLED):
