@@ -43,7 +43,7 @@ message WorkflowExecution {
   optional string parent_step_execution_id = 11;
   // Why the workflow execution terminated. Provided when workflow execution is finished.
   optional voplica.types.workflow.common.WorkflowTerminationReason termination_reason = 12;
-  // Defaults to `id`, unless another value were specified during execution creation.
+  // The key the run was started with, or its `id` when none was sent. For its owner only, like the run itself.
   string idempotency_key = 13;
   // When the workflow execution finished (completed, failed, or cancelled).
   optional uint64 completed_at = 14;
@@ -60,9 +60,9 @@ message WorkflowExecution {
   uint64 credits_net_charged_milli = 20;
 }
 
-// What a running run is doing right now, worked out when the run is read. Absent whenever it is not known: a client
-// then shows the run's status alone. Which codes a run reports depends on the model and on the step it is in; a run
-// may report none. New codes may be added; a client treats an unknown code like an absent state.
+// What a run is doing right now, or that it waits for its turn, worked out when the run is read. Absent whenever it is
+// not known: a client then shows the run's status alone. Which codes a run reports depends on the model and on the step
+// it is in; a run may report none. New codes may be added; a client treats an unknown code like an absent state.
 message WorkflowRunLiveState {
   WorkflowRunLiveStateCode code = 1;
   // When this was last seen to be true, in milliseconds since the epoch (for a state reported by the company that
@@ -72,6 +72,8 @@ message WorkflowRunLiveState {
   // another and the part is known. Both 0 otherwise.
   uint32 part = 3;
   uint32 parts = 4;
+  // How many of your waiting runs start before this one. 0: it is the next one. Set only with WAITING_FOR_YOUR_OTHER_RUNS.
+  optional uint32 runs_before = 5;
 }
 
 enum WorkflowRunLiveStateCode {
@@ -86,6 +88,9 @@ enum WorkflowRunLiveStateCode {
   PROVIDER_WAITING_TO_SEND = 8; // not yet sent to the company that runs the model
   PROVIDER_QUEUED = 9; // in that company's queue; it (with `part`: this part) has not started
   PROVIDER_RENDERING = 10; // that company is making it
+  // Waiting for its turn, as a rule because your account has as many runs going as it can have at the same time. The run starts by
+  // itself, and its status is PENDING until then.
+  WAITING_FOR_YOUR_OTHER_RUNS = 11;
 }
 
 message WorkflowStepExecution {
@@ -165,6 +170,9 @@ message WorkflowExecutionMessage {
   optional string step_id = 3;
   optional uint32 iteration_number = 4;
   uint64 timestamp = 5;
+  // A word for a program; `message` is for a person. The words of a failed run and the usual warnings are listed on
+  // https://docs.voplica.com/production/errors/, those of a price on https://docs.voplica.com/production/costs/. Empty when there
+  // is none. A word you do not know: show `message`, and do not start the run again by yourself.
   string code = 6;
 }
 

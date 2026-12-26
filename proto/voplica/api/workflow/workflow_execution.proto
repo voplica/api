@@ -42,11 +42,47 @@ message ExecuteWorkflowResponse {
   string workflow_execution_id = 1;
 }
 
+message EstimateWorkflowCostRequest {
+  // The run you are about to start: the message you would send to ExecuteWorkflow. Its variant, its input and its privacy mode
+  // decide the cost. The other fields are not read.
+  ExecuteWorkflowRequest run = 1;
+}
+
+message EstimateWorkflowCostResponse {
+  // What this run is expected to cost, in thousandths of a credit. Compare it with the run's credits_net_charged_milli once the
+  // run has ended. Absent when there is no figure for this request.
+  optional uint64 credits_estimated_milli = 1;
+  // How this run is charged.
+  WorkflowCostBasis basis = 2;
+  // What is reserved when the run starts: the run's own credits_reserved_milli. What is not used comes back when it ends.
+  uint64 credits_reserved_milli = 3;
+  // The least that must be able to pay for this run, when no other run draws on it: compare it with spendable_credits_milli of
+  // GetBillingInfo. With less the run is not started, or it ends without a result. It is a floor and not a promise: a run that is
+  // charged by GPU time can need more.
+  uint64 minimum_balance_credits_milli = 4;
+  // How the request was read, and what would stop the run now. Decide by `code`; show `message` to a person.
+  repeated voplica.types.workflow.WorkflowExecutionMessage messages = 5;
+}
+
+enum WorkflowCostBasis {
+  // Not known for this request: `messages` says why.
+  WORKFLOW_COST_BASIS_UNSPECIFIED = 0;
+  // A third-party model: the charge follows the bill of the company that runs it.
+  WORKFLOW_COST_BASIS_PROVIDER_PRICE = 1;
+  // At least a part runs on Voplica's graphics cards and is charged by the time it uses.
+  WORKFLOW_COST_BASIS_GPU_TIME = 2;
+}
+
 message GetWorkflowExecutionRequest {
   string workflow_execution_id = 1;
   // If true, include all step executions belonging to this workflow execution.
   // If false, `step_executions` in response may be empty.
   bool include_all_step_executions = 2;
+  // Wait for the run to end: the call answers as soon as its status is COMPLETED, FAILED or CANCELLED, and after this many
+  // seconds at the latest, with the run as it is then. At most 60; a larger number waits 60. 0, or left out, answers at
+  // once. The answer can come earlier with a run that has not ended: look at its status and ask again.
+  // Somebody else's run answers NOT_FOUND at once, like a run that does not exist.
+  uint32 wait_seconds = 3;
 }
 
 message GetWorkflowExecutionResponse {
@@ -60,6 +96,22 @@ message GetWorkflowExecutionResponse {
   repeated voplica.types.workflow.WorkflowExecutionMessage messages = 4;
   // What the run is doing right now. Absent whenever it is not known: a client then shows the run's status alone.
   optional voplica.types.workflow.WorkflowRunLiveState live_state = 5;
+}
+
+message GetMultiWorkflowExecutionRequest {
+  // The runs to read: 1 to 100 ids.
+  repeated string workflow_execution_ids = 1;
+  // As in GetWorkflowExecutionRequest, until at least one of these runs has ended. One that had ended before the call
+  // counts too, so name only the runs you still wait for.
+  uint32 wait_seconds = 2;
+}
+
+message GetMultiWorkflowExecutionResponse {
+  // Your runs in the order you named them, each as GetWorkflowExecution answers it. Outputs and messages are there for
+  // the runs that have ended; step_executions and live_state stay empty.
+  repeated GetWorkflowExecutionResponse executions = 1;
+  // The ids that are not runs of yours.
+  repeated string not_found_ids = 2;
 }
 
 message GetWorkflowStepExecutionsRequest {
@@ -117,7 +169,7 @@ message ListWorkflowExecutionsRequest {
 }
 
 message ListWorkflowExecutionsFilters {
-  // Filter by owner
+  // Whose runs. Empty: your own runs. The id of another account answers PERMISSION_DENIED.
   string owner_id = 1;
   // Filter by job status
   optional voplica.types.base.JobStatus status = 2;
@@ -169,8 +221,23 @@ service WorkflowExecutionService {
       pat_allowed: true
     };
   }
+  // Answers what a run is expected to cost, before it is started. It starts nothing, holds nothing and costs nothing.
+  rpc EstimateWorkflowCost (EstimateWorkflowCostRequest) returns (EstimateWorkflowCostResponse) {
+    option (auth) = {
+      auth_type: ANY_USER,
+      pat_allowed: true
+    };
+  }
   // Get workflow execution status and results
   rpc GetWorkflowExecution (GetWorkflowExecutionRequest) returns (GetWorkflowExecutionResponse) {
+    option (auth) = {
+      auth_type: ANY_USER,
+      pat_allowed: true
+    };
+  }
+  // Reads several of your runs in one call, and can wait until one of them has ended. It answers your own runs only: every
+  // other id comes back in not_found_ids, like the id of a run that does not exist.
+  rpc GetMultiWorkflowExecution (GetMultiWorkflowExecutionRequest) returns (GetMultiWorkflowExecutionResponse) {
     option (auth) = {
       auth_type: ANY_USER,
       pat_allowed: true
@@ -183,10 +250,11 @@ service WorkflowExecutionService {
       pat_allowed: true
     };
   }
-  // Stop a running workflow
-  // Notice, this triggers Workflow Stop - meaning that no new Steps will be executed,
-  // and some long-running Steps that track Workflow status can stop their execution as well (with result or with error),
-  // however, usually short-running steps that are already running will be executed anyways.
+  // Stops a run. No new step starts; a running step may still finish. A running run is CANCELLING until it has ended, then
+  // CANCELLED; one that has not begun is never CANCELLING and ends CANCELLED before its first step. A run that was ending at that
+  // moment can still end COMPLETED or FAILED.
+  // A run that has already ended answers FAILED_PRECONDITION with `x-voplica-reason: RUN_ALREADY_ENDED`: there was nothing to
+  // stop. A run that is not there, or is not yours, answers NOT_FOUND.
   rpc StopWorkflowExecution (StopWorkflowExecutionRequest) returns (StopWorkflowExecutionResponse) {
     option (auth) = {
       auth_type: ANY_USER,

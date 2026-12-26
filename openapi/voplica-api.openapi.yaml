@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Voplica API
-  version: "1.18.0"
+  version: "1.19.0"
   description: |-
     Every unary RPC an API key may call, as plain JSON: POST the request message in its standard protobuf JSON form
     to /<package.Service>/<Method> with `Content-Type: application/json`; the response comes back the same way.
@@ -8730,6 +8730,18 @@ components:
           allOf:
             - $ref: '#/components/schemas/voplica.types.payment.BillingInfo'
           title: billing_info
+        spendableCreditsMilli:
+          type:
+            - string
+            - "null"
+          title: spendable_credits_milli
+          format: int64
+          description: |-
+            What can pay for a run that you start with this API key now, in thousandths of a credit: every kind of credits on your account
+             that pays for such runs, less what your running runs have reserved. Free credits don't pay for them, so they are not in it. Your
+             runs that wait for their turn have reserved nothing yet: this number must cover them and a new start. When a daily limit on API
+             spending is set for your account, the number is no more than what is left of that limit until 00:00 UTC. Set only on a call made
+             with an API key. Absent means that it is not known, never that it is 0.
       title: GetBillingInfoResponse
     voplica.api.payment.GetOperationTransactionRequest:
       type: object
@@ -9589,6 +9601,55 @@ components:
     voplica.api.workflow.DeleteWorkflowVariantResponse:
       type: object
       title: DeleteWorkflowVariantResponse
+    voplica.api.workflow.EstimateWorkflowCostRequest:
+      type: object
+      properties:
+        run:
+          allOf:
+            - $ref: '#/components/schemas/voplica.api.workflow.ExecuteWorkflowRequest'
+          title: run
+          description: |-
+            The run you are about to start: the message you would send to ExecuteWorkflow. Its variant, its input and its privacy mode
+             decide the cost. The other fields are not read.
+      title: EstimateWorkflowCostRequest
+      additionalProperties: false
+    voplica.api.workflow.EstimateWorkflowCostResponse:
+      type: object
+      properties:
+        creditsEstimatedMilli:
+          type:
+            - string
+            - "null"
+          title: credits_estimated_milli
+          format: int64
+          description: |-
+            What this run is expected to cost, in thousandths of a credit. Compare it with the run's credits_net_charged_milli once the
+             run has ended. Absent when there is no figure for this request.
+        basis:
+          allOf:
+            - $ref: '#/components/schemas/voplica.api.workflow.WorkflowCostBasis'
+          title: basis
+          description: How this run is charged.
+        creditsReservedMilli:
+          type: string
+          title: credits_reserved_milli
+          format: int64
+          description: 'What is reserved when the run starts: the run''s own credits_reserved_milli. What is not used comes back when it ends.'
+        minimumBalanceCreditsMilli:
+          type: string
+          title: minimum_balance_credits_milli
+          format: int64
+          description: |-
+            The least that must be able to pay for this run, when no other run draws on it: compare it with spendable_credits_milli of
+             GetBillingInfo. With less the run is not started, or it ends without a result. It is a floor and not a promise: a run that is
+             charged by GPU time can need more.
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/voplica.types.workflow.WorkflowExecutionMessage'
+          title: messages
+          description: How the request was read, and what would stop the run now. Decide by `code`; show `message` to a person.
+      title: EstimateWorkflowCostResponse
     voplica.api.workflow.ExecuteWorkflowRequest:
       type: object
       properties:
@@ -9710,6 +9771,41 @@ components:
               - $ref: '#/components/schemas/voplica.types.workflow.WorkflowMapSchema'
             title: value
       title: GetMessagesSpecResponse
+    voplica.api.workflow.GetMultiWorkflowExecutionRequest:
+      type: object
+      properties:
+        workflowExecutionIds:
+          type: array
+          items:
+            type: string
+          title: workflow_execution_ids
+          description: 'The runs to read: 1 to 100 ids.'
+        waitSeconds:
+          type: integer
+          title: wait_seconds
+          description: |-
+            As in GetWorkflowExecutionRequest, until at least one of these runs has ended. One that had ended before the call
+             counts too, so name only the runs you still wait for.
+      title: GetMultiWorkflowExecutionRequest
+      additionalProperties: false
+    voplica.api.workflow.GetMultiWorkflowExecutionResponse:
+      type: object
+      properties:
+        executions:
+          type: array
+          items:
+            $ref: '#/components/schemas/voplica.api.workflow.GetWorkflowExecutionResponse'
+          title: executions
+          description: |-
+            Your runs in the order you named them, each as GetWorkflowExecution answers it. Outputs and messages are there for
+             the runs that have ended; step_executions and live_state stay empty.
+        notFoundIds:
+          type: array
+          items:
+            type: string
+          title: not_found_ids
+          description: The ids that are not runs of yours.
+      title: GetMultiWorkflowExecutionResponse
     voplica.api.workflow.GetNodeRequest:
       type: object
       anyOf:
@@ -9812,6 +9908,14 @@ components:
           description: |-
             If true, include all step executions belonging to this workflow execution.
              If false, `step_executions` in response may be empty.
+        waitSeconds:
+          type: integer
+          title: wait_seconds
+          description: |-
+            Wait for the run to end: the call answers as soon as its status is COMPLETED, FAILED or CANCELLED, and after this many
+             seconds at the latest, with the run as it is then. At most 60; a larger number waits 60. 0, or left out, answers at
+             once. The answer can come earlier with a run that has not ended: look at its status and ask again.
+             Somebody else's run answers NOT_FOUND at once, like a run that does not exist.
       title: GetWorkflowExecutionRequest
       additionalProperties: false
     voplica.api.workflow.GetWorkflowExecutionResponse:
@@ -10327,7 +10431,7 @@ components:
         ownerId:
           type: string
           title: owner_id
-          description: Filter by owner
+          description: 'Whose runs. Empty: your own runs. The id of another account answers PERMISSION_DENIED.'
         status:
           oneOf:
             - $ref: '#/components/schemas/voplica.types.base.JobStatus'
@@ -10858,6 +10962,13 @@ components:
           title: steps
       title: UpdateWorkflowVariantSteps
       additionalProperties: false
+    voplica.api.workflow.WorkflowCostBasis:
+      type: string
+      title: WorkflowCostBasis
+      enum:
+        - WORKFLOW_COST_BASIS_UNSPECIFIED
+        - WORKFLOW_COST_BASIS_PROVIDER_PRICE
+        - WORKFLOW_COST_BASIS_GPU_TIME
     voplica.api.workflow.WorkflowExecutionSortKey:
       type: string
       title: WorkflowExecutionSortKey
@@ -11221,6 +11332,7 @@ components:
         - IDEOGRAM_4_6
         - SEEDANCE_2_0_MINI
         - SEEDANCE_2_6
+        - SEEDANCE_2_6_FLASH
         - MUSE_VIDEO_2
         - MUSE_IMAGE_2
         - LYRIA_4
@@ -22599,7 +22711,7 @@ components:
         idempotencyKey:
           type: string
           title: idempotency_key
-          description: Defaults to `id`, unless another value were specified during execution creation.
+          description: The key the run was started with, or its `id` when none was sent. For its owner only, like the run itself.
         completedAt:
           type:
             - string
@@ -22664,6 +22776,10 @@ components:
         code:
           type: string
           title: code
+          description: |-
+            A word for a program; `message` is for a person. The words of a failed run and the usual warnings are listed on
+             https://docs.voplica.com/production/errors/, those of a price on https://docs.voplica.com/production/costs/. Empty when there
+             is none. A word you do not know: show `message`, and do not start the run again by yourself.
       title: WorkflowExecutionMessage
     voplica.types.workflow.WorkflowInputParamReference:
       type: object
@@ -23415,11 +23531,17 @@ components:
         parts:
           type: integer
           title: parts
+        runsBefore:
+          type:
+            - integer
+            - "null"
+          title: runs_before
+          description: 'How many of your waiting runs start before this one. 0: it is the next one. Set only with WAITING_FOR_YOUR_OTHER_RUNS.'
       title: WorkflowRunLiveState
       description: |-
-        What a running run is doing right now, worked out when the run is read. Absent whenever it is not known: a client
-         then shows the run's status alone. Which codes a run reports depends on the model and on the step it is in; a run
-         may report none. New codes may be added; a client treats an unknown code like an absent state.
+        What a run is doing right now, or that it waits for its turn, worked out when the run is read. Absent whenever it is
+         not known: a client then shows the run's status alone. Which codes a run reports depends on the model and on the step
+         it is in; a run may report none. New codes may be added; a client treats an unknown code like an absent state.
     voplica.types.workflow.WorkflowRunLiveStateCode:
       type: string
       title: WorkflowRunLiveStateCode
@@ -23435,6 +23557,7 @@ components:
         - PROVIDER_WAITING_TO_SEND
         - PROVIDER_QUEUED
         - PROVIDER_RENDERING
+        - WAITING_FOR_YOUR_OTHER_RUNS
     voplica.types.workflow.WorkflowRunPolicy:
       type: object
       properties:
@@ -32173,6 +32296,45 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/voplica.api.workflow.DeleteWorkflowExecutionResponse'
+  /voplica.api.workflow.WorkflowExecutionService/EstimateWorkflowCost:
+    post:
+      tags:
+        - voplica.api.workflow.WorkflowExecutionService
+      summary: EstimateWorkflowCost
+      description: Answers what a run is expected to cost, before it is started. It starts nothing, holds nothing and costs nothing.
+      operationId: WorkflowExecutionService_EstimateWorkflowCost
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/voplica.api.workflow.EstimateWorkflowCostRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/voplica.api.workflow.EstimateWorkflowCostResponse'
   /voplica.api.workflow.WorkflowExecutionService/ExecuteWorkflow:
     post:
       tags:
@@ -32212,6 +32374,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/voplica.api.workflow.ExecuteWorkflowResponse'
+  /voplica.api.workflow.WorkflowExecutionService/GetMultiWorkflowExecution:
+    post:
+      tags:
+        - voplica.api.workflow.WorkflowExecutionService
+      summary: GetMultiWorkflowExecution
+      description: |-
+        Reads several of your runs in one call, and can wait until one of them has ended. It answers your own runs only: every
+         other id comes back in not_found_ids, like the id of a run that does not exist.
+      operationId: WorkflowExecutionService_GetMultiWorkflowExecution
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/voplica.api.workflow.GetMultiWorkflowExecutionRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/voplica.api.workflow.GetMultiWorkflowExecutionResponse'
   /voplica.api.workflow.WorkflowExecutionService/GetWorkflowExecution:
     post:
       tags:
@@ -32415,10 +32618,11 @@ paths:
         - voplica.api.workflow.WorkflowExecutionService
       summary: StopWorkflowExecution
       description: |-
-        Stop a running workflow
-         Notice, this triggers Workflow Stop - meaning that no new Steps will be executed,
-         and some long-running Steps that track Workflow status can stop their execution as well (with result or with error),
-         however, usually short-running steps that are already running will be executed anyways.
+        Stops a run. No new step starts; a running step may still finish. A running run is CANCELLING until it has ended, then
+         CANCELLED; one that has not begun is never CANCELLING and ends CANCELLED before its first step. A run that was ending at that
+         moment can still end COMPLETED or FAILED.
+         A run that has already ended answers FAILED_PRECONDITION with `x-voplica-reason: RUN_ALREADY_ENDED`: there was nothing to
+         stop. A run that is not there, or is not yours, answers NOT_FOUND.
       operationId: WorkflowExecutionService_StopWorkflowExecution
       parameters:
         - name: Connect-Protocol-Version

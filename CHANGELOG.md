@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.19.0 (2026-12-26)
+
+buf breaking against 1.18.0: none.
+
+- The call `EstimateWorkflowCost` tells you what a run is expected to cost before you start it, and how much must be able to pay for it. `GetBillingInfo`, called with an API key, tells you in `spendable_credits_milli` how much can. A run that is charged by GPU time has no figure yet.
+- A call can wait for the end of a run instead of asking every few seconds: `wait_seconds`, up to 60. `GetMultiWorkflowExecution` reads up to 100 runs in one call and can wait until one of them has ended. Give your HTTP client more time than the call waits.
+- A run above the number that your account can have going at the same time waits as `PENDING` and starts by itself. Its live state has a code for that, `WAITING_FOR_YOUR_OTHER_RUNS`, and `runs_before` says how many of your waiting runs start first.
+- The javadoc jar of the Java package holds the class `Jobs` alone and leads to the documentation. The sentences of every type and field are in the sources jar, which your editor shows.
+- Added RPCs: `voplica.api.workflow.WorkflowExecutionService/EstimateWorkflowCost`, `voplica.api.workflow.WorkflowExecutionService/GetMultiWorkflowExecution`.
+- Added messages: `voplica.api.workflow.EstimateWorkflowCostRequest`, `voplica.api.workflow.EstimateWorkflowCostResponse`, `voplica.api.workflow.GetMultiWorkflowExecutionRequest`, `voplica.api.workflow.GetMultiWorkflowExecutionResponse`.
+- Added enums: `voplica.api.workflow.WorkflowCostBasis`.
+- Added fields: `voplica.api.payment.GetBillingInfoResponse.spendable_credits_milli` (6), `voplica.api.workflow.EstimateWorkflowCostRequest.run` (1), `voplica.api.workflow.EstimateWorkflowCostResponse.basis` (2), `voplica.api.workflow.EstimateWorkflowCostResponse.credits_estimated_milli` (1), `voplica.api.workflow.EstimateWorkflowCostResponse.credits_reserved_milli` (3), `voplica.api.workflow.EstimateWorkflowCostResponse.messages` (5), `voplica.api.workflow.EstimateWorkflowCostResponse.minimum_balance_credits_milli` (4), `voplica.api.workflow.GetMultiWorkflowExecutionRequest.wait_seconds` (2), `voplica.api.workflow.GetMultiWorkflowExecutionRequest.workflow_execution_ids` (1), `voplica.api.workflow.GetMultiWorkflowExecutionResponse.executions` (1), `voplica.api.workflow.GetMultiWorkflowExecutionResponse.not_found_ids` (2), `voplica.api.workflow.GetWorkflowExecutionRequest.wait_seconds` (3), `voplica.types.workflow.WorkflowRunLiveState.runs_before` (5).
+- Added enum values: `voplica.api.workflow.WorkflowCostBasis.WORKFLOW_COST_BASIS_GPU_TIME` (2), `voplica.api.workflow.WorkflowCostBasis.WORKFLOW_COST_BASIS_PROVIDER_PRICE` (1), `voplica.api.workflow.WorkflowCostBasis.WORKFLOW_COST_BASIS_UNSPECIFIED` (0), `voplica.types.ai.common.ModelFamily.SEEDANCE_2_6_FLASH` (39), `voplica.types.workflow.WorkflowRunLiveStateCode.WAITING_FOR_YOUR_OTHER_RUNS` (11).
+
 ## 1.18.0 (2026-12-24)
 
 buf breaking against 1.17.0: none.

@@ -136,6 +136,8 @@ enum ModelFamily {
   SEEDANCE_2_0_MINI = 37 [(model_family_extension) = { label: "Seedance 2.0 Mini", possible_outputs: [VIDEO_FILE], generation_modes: [T2V, I2V, V2V], hosted: False, third_party: True }];
   // Seedance 2.6: a provider-served video model - text or pictures to video, and video edits.
   SEEDANCE_2_6 = 38 [(model_family_extension) = { label: "Seedance 2.6", possible_outputs: [VIDEO_FILE], generation_modes: [T2V, I2V, V2V], hosted: False, third_party: True }];
+  // Seedance 2.6 Flash: a provider-served video model - text or pictures to video, and video edits.
+  SEEDANCE_2_6_FLASH = 39 [(model_family_extension) = { label: "Seedance 2.6 Flash", possible_outputs: [VIDEO_FILE], generation_modes: [T2V, I2V, V2V], hosted: False, third_party: True }];
   // Muse Video 2: a video model with sound - text, pictures, videos and voice clips to video, video edits and continuations.
   MUSE_VIDEO_2 = 40 [(model_family_extension) = { label: "Muse Video 2", possible_outputs: [VIDEO_FILE], generation_modes: [T2V, I2V, V2V], hosted: False, third_party: True }];
   // Muse Image 2: an image model - text to image, and edits by instruction with up to ten reference pictures.
