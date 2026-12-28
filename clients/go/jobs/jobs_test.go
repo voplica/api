@@ -12,6 +12,7 @@ import (
 
 	"github.com/voplica/api/clients/go/gen/voplica/api/workflow"
 	_ "github.com/voplica/api/clients/go/gen/voplica/types/ai/audio"
+	_ "github.com/voplica/api/clients/go/gen/voplica/types/ai/image"
 	"github.com/voplica/api/clients/go/gen/voplica/types/ai/video"
 	"github.com/voplica/api/clients/go/gen/voplica/types/base"
 	_ "github.com/voplica/api/clients/go/gen/voplica/types/image"
@@ -35,8 +36,8 @@ func jobs(t *testing.T) (requests, answers, refused []job) {
 	if err := json.Unmarshal(data, &file); err != nil {
 		t.Fatal(err)
 	}
-	if len(file.Requests) != 5 || len(file.Answers) != 4 || len(file.Refused) != 7 {
-		t.Fatalf("jobs.json holds %d requests, %d answers and %d refused, not 5, 4 and 7", len(file.Requests), len(file.Answers), len(file.Refused))
+	if len(file.Requests) != 6 || len(file.Answers) != 4 || len(file.Refused) != 7 {
+		t.Fatalf("jobs.json holds %d requests, %d answers and %d refused, not 6, 4 and 7", len(file.Requests), len(file.Answers), len(file.Refused))
 	}
 	return file.Requests, file.Answers, file.Refused
 }

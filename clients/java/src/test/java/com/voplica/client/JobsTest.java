@@ -13,6 +13,7 @@ import com.google.protobuf.util.JsonFormat;
 import com.voplica.api.workflow.GetWorkflowExecutionResponse;
 import com.voplica.types.ai.audio.BaseAudioGenerationInput;
 import com.voplica.types.ai.audio.TtsOutput;
+import com.voplica.types.ai.image.BaseImageGenerationInput;
 import com.voplica.types.ai.video.BaseVideoGenerationInput;
 import com.voplica.types.ai.video.BaseVideoGenerationOutput;
 import com.voplica.types.ai.video.VideoRefineOutput;
@@ -37,6 +38,7 @@ class JobsTest {
     private static final Path JOBS = Path.of(System.getProperty("voplica.jobs"));
     private static final Map<String, Message> TYPES = Stream.<Message>of(
                     BaseVideoGenerationInput.getDefaultInstance(), VideoRefinementParams.getDefaultInstance(),
+                    BaseImageGenerationInput.getDefaultInstance(),
                     ImageScale.getDefaultInstance(), BaseAudioGenerationInput.getDefaultInstance(),
                     BaseVideoGenerationOutput.getDefaultInstance(), TtsOutput.getDefaultInstance(),
                     VideoRefineOutput.getDefaultInstance())
@@ -71,7 +73,7 @@ class JobsTest {
     @Test
     void aTypedMessageBecomesTheValueThatARunTakesAndReadsBackEqual() throws IOException {
         List<Job> requests = jobs("requests");
-        assertEquals(5, requests.size());
+        assertEquals(6, requests.size());
         for (Job request : requests) {
             NestedParamValue input = Jobs.toWorkflowInput(request.message());
             assertEquals(request.value(), input, request.name());

@@ -111,6 +111,40 @@
       }
     },
     {
+      "name": "an edit of an image, with how much fine detail it gets",
+      "type": "voplica.types.ai.image.BaseImageGenerationInput",
+      "message": {
+        "prompt": "Paint the wall behind the lamp dark green.",
+        "baseModelId": "MODEL",
+        "imageRefs": [{ "referenceImage": { "fileId": "PICTURE" } }],
+        "generationMode": "I2I_EDIT",
+        "quality": "IMAGE_QUALITY_LOW"
+      },
+      "value": {
+        "mapLiteral": {
+          "map": {
+            "prompt": { "literal": { "stringValue": "Paint the wall behind the lamp dark green." } },
+            "base_model_id": { "literal": { "stringValue": "MODEL" } },
+            "image_refs": {
+              "listLiteral": {
+                "values": [
+                  {
+                    "mapLiteral": {
+                      "map": {
+                        "reference_image": { "mapLiteral": { "map": { "file_id": { "literal": { "stringValue": "PICTURE" } } } } }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "generation_mode": { "literal": { "stringValue": "I2I_EDIT" } },
+            "quality": { "literal": { "stringValue": "IMAGE_QUALITY_LOW" } }
+          }
+        }
+      }
+    },
+    {
       "name": "the size of a larger image",
       "type": "voplica.types.image.ImageScale",
       "message": { "size": { "width": 2048, "height": 1536 } },
