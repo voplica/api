@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.20.0 (2026-12-29)
+
+buf breaking against 1.19.0: none.
+
+- The field `quality` of an image request says how much fine detail the image gets, on the models that offer a choice: GPT Image 2.6 Sunburst and GPT Image 2.6 Flare. It moves the price and the time.
+- The number `max_people` of a video's refinement is the most people that are drawn again in any one frame of the video, the request's characters first. Over the whole video it can be more, because people come and go, and each one adds to the price.
+- Added enums: `voplica.types.ai.image.ImageQuality`.
+- Added fields: `voplica.types.ai.image.BaseImageGenerationInput.quality` (29).
+- Added enum values: `voplica.types.ai.common.ModelFamily.GPT_IMAGE_2_6_FLARE` (44), `voplica.types.ai.common.ModelFamily.GPT_IMAGE_2_6_SUNBURST` (43), `voplica.types.ai.image.ImageQuality.IMAGE_QUALITY_HIGH` (3), `voplica.types.ai.image.ImageQuality.IMAGE_QUALITY_LOW` (1), `voplica.types.ai.image.ImageQuality.IMAGE_QUALITY_MAX` (5), `voplica.types.ai.image.ImageQuality.IMAGE_QUALITY_MEDIUM` (2), `voplica.types.ai.image.ImageQuality.IMAGE_QUALITY_UNSPECIFIED` (0), `voplica.types.ai.image.ImageQuality.IMAGE_QUALITY_XHIGH` (4).
+
 ## 1.19.0 (2026-12-26)
 
 buf breaking against 1.18.0: none.

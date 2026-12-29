@@ -144,4 +144,8 @@ enum ModelFamily {
   MUSE_IMAGE_2 = 41 [(model_family_extension) = { label: "Muse Image 2", possible_outputs: [IMAGE_FILE], generation_modes: [T2I, I2I_EDIT], reference_images: True, hosted: False, third_party: True }];
   // Lyria 4 (Google's name for `lyria-4`): a provider-served music model - a description, with or without lyrics, renders a song or an instrumental track.
   LYRIA_4 = 42 [(model_family_extension) = { label: "Lyria 4", possible_outputs: [AUDIO_FILE], generation_modes: [T2A], hosted: False, third_party: True }];
+  // GPT Image 2.6 Sunburst: an image model - text to image, edits by instruction and masked edits, with up to sixteen pictures.
+  GPT_IMAGE_2_6_SUNBURST = 43 [(model_family_extension) = { label: "GPT Image 2.6 Sunburst", possible_outputs: [IMAGE_FILE], generation_modes: [T2I, I2I_EDIT, I2I_INPAINT], reference_images: True, hosted: False, third_party: True }];
+  // GPT Image 2.6 Flare: an image model - text to image, edits by instruction and masked edits, with up to sixteen pictures.
+  GPT_IMAGE_2_6_FLARE = 44 [(model_family_extension) = { label: "GPT Image 2.6 Flare", possible_outputs: [IMAGE_FILE], generation_modes: [T2I, I2I_EDIT, I2I_INPAINT], reference_images: True, hosted: False, third_party: True }];
 }

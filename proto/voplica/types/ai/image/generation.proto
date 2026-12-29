@@ -20,15 +20,17 @@ import "voplica/types/file/files.proto";
 import "voplica/types/ai/common/image_reference.proto";
 import "voplica/types/ai/common/media_reference.proto";
 import "voplica/types/ai/image/image_gen.proto";
+import "voplica/types/ai/image/image_quality.proto";
 
 // A new image, or an edit of one: `main` of `workflow.image.gen.combined.v1` for a model on Voplica's GPUs, `data` of
 // `workflow.image.gen.enriched.v1` for a third-party model, and `data` of `workflow.image.edit.v1` for an edit on
 // either.
 message BaseImageGenerationInput {
   // What the image shows or, for an edit, what to change; it can mention an image of the request by its name,
-  // `@lamp`, and a character by its id, `@[Anna](character:<id>)`. Always send it: without one MiniMax-H3-Image and
-  // Muse Image 2 fail the run, and none is written for you. A text that is too long fails the run too, and the
-  // message names the limit; the Anima models read only the beginning of a very long one, and no warning says so.
+  // `@lamp`, and a character by its id, `@[Anna](character:<id>)`. Always send it: without one MiniMax-H3-Image, Muse
+  // Image 2 and the GPT Image 2.6 models fail the run, and none is written for you. A text that is too long fails the
+  // run too, and the message names the limit; the Anima models read only the beginning of a very long one, and no
+  // warning says so.
   optional string prompt = 1;
   // What the image should not show. A model reads it only while its guidance is above 1: by itself that is so on FLUX
   // 3 Klein Base, Z-Image Base, Anima Aesthetic and Anima Base, on Krea 2 Raw when it edits, and on Qwen Image 2512
@@ -37,13 +39,16 @@ message BaseImageGenerationInput {
   // so.
   optional string negative_prompt = 2;
   // The width of the image in pixels; left out, 1024. When your own image is edited or redrawn, a model on Voplica's
-  // GPUs fits it into `width` x `height` and keeps its shape, and a third-party model takes the shape from the two. A
-  // size that the model does not draw (https://docs.voplica.com/image/models/) is drawn at the nearest one and scaled
-  // to yours, except on a third-party model, which answers the nearest one; no warning says so. A shape that is too
-  // long fails the run on Ideogram 4.6 and the Anima models.
+  // GPUs fits it into `width` x `height` and keeps its shape, and a third-party model takes the shape from the two.
+  // The GPT Image 2.6 models keep the shape of the first image of an edit (`I2I_EDIT`, `I2I_INPAINT`, or any request
+  // with a mask): there the two say how large the result is. A size that the model does not draw
+  // (https://docs.voplica.com/image/models/) is drawn at the nearest one and scaled to yours, except on a third-party
+  // model, which answers the nearest one; no warning says so. A shape that is too long fails the run on Ideogram 4.6
+  // and the Anima models.
   optional uint32 width = 3;
   // The height of the image in pixels; left out, 1024. The rest is as for `width`: for an edit on a third-party model
-  // send the size of your own image, or a square comes back.
+  // send the size of your own image, or a square comes back. The GPT Image 2.6 models take both from your image when
+  // you send none.
   optional uint32 height = 4;
   // The model, by the `variant_id` of its version. Left out, Voplica chooses a model on its own GPUs: the one that a
   // LoRA or a character of the request was made for, or else a default that can change. A third-party model runs only
@@ -71,7 +76,8 @@ message BaseImageGenerationInput {
   // of it without a mask. Left out, it is `T2I` when there is no image; with images always send it, because some
   // models would redraw yours in place of editing it. A mode that the model does not have fails the run; a
   // third-party model does not read this field: it edits the images that you send, or makes a new one when there are
-  // none.
+  // none. The GPT Image 2.6 models read it: with `I2I_EDIT` and `I2I_INPAINT`, and always with a mask, the result
+  // keeps the shape of your first image.
   voplica.types.ai.common.GenerationMode generation_mode = 10;
   // LoRAs for this image, each by its `model_variant_id`. Left out, none is added, apart from those that a character
   // brings. A LoRA that does not fit the model fails the run, and so does any LoRA on MiniMax-H3-Image or on a
@@ -100,7 +106,8 @@ message BaseImageGenerationInput {
   voplica.types.ai.common.MaskContextMode mask_context_mode = 20;
   // `true` makes `width` and `height` the exact size of the result, in place of a box that your image is fitted into;
   // an image that is redrawn without a mask is cut to that shape first. Left out, `false`. It does nothing with a
-  // mask, nor on a third-party model.
+  // mask, nor on a third-party model, except that on the GPT Image 2.6 models, without a mask, `true` draws the
+  // result in the shape of `width` and `height`.
   optional bool force_requested_canvas = 21;
   reserved 22 to 24;
   // Who writes the final prompt: you, or Voplica, which can fill in what a short one leaves open. Left out, your own
@@ -112,6 +119,10 @@ message BaseImageGenerationInput {
   // `INFERENCE_MODE_FALLBACK`, and `ORIGINAL` differs from `BALANCED` only on Qwen Image 2512 and
   // Qwen-Image-Edit-2511.
   voplica.types.ai.common.InferenceMode inference_mode = 27;
+  // How much fine detail the image gets, on the models that offer a choice: GPT Image 2.6 Sunburst and GPT Image 2.6
+  // Flare. It moves the price and the time. Left out, the model's own default. On any other model it does nothing,
+  // and no warning says so.
+  ImageQuality quality = 29;
 }
 
 // What a run that makes or edits an image answers: its output `data`, or `base` of `workflow.image.gen.combined.v1`.

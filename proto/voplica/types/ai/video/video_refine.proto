@@ -30,9 +30,12 @@ message VideoRefinementParams {
   // again, and no warning says so. When nobody in the video needs it, the warning `VIDEO_REFINE_NOTHING_TO_REFINE` says
   // so.
   repeated VideoRefinePart parts = 1;
-  // How many people are drawn again. Left out, a number of ours that is enough for a small group; 2147483647 means
-  // everybody. Any other number outside the range that we allow becomes the nearest one in it, without a warning:
-  // https://docs.voplica.com/requests/video-refinement-params/ has the numbers.
+  // The most people that are drawn again in any one frame of the video, the request's characters first. Over the whole
+  // video it can be more, because people come and go, and each one adds to the price. Left out, a number of ours that
+  // is enough for a small group; 2147483647 means everybody. Any other number outside the range that we allow becomes
+  // the nearest one in it, without a warning: https://docs.voplica.com/requests/video-refinement-params/ has the
+  // numbers. When a video shows a very large crowd, some people are left as they are, and the warning
+  // `VIDEO_REFINE_PERSON_DROPPED` says how many.
   optional uint32 max_people = 2;
   reserved 3;
   // Whether people who are none of the request's characters are drawn again too; left out, `true`.

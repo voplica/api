@@ -1,0 +1,28 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.types.ai.image;
+option java_multiple_files = true;
+option java_package = "com.voplica.types.ai.image";
+option go_package = "voplica.com/types/ai/image";
+option csharp_namespace = "Voplica.Types.Ai.Image";
+
+// How much fine detail a model puts into an image. It moves the price and the time.
+enum ImageQuality {
+  // Not sent: the model's own default.
+  IMAGE_QUALITY_UNSPECIFIED = 0;
+  // A draft: fine skin and small print come out simpler.
+  IMAGE_QUALITY_LOW = 1;
+  // Between a draft and a finished image.
+  IMAGE_QUALITY_MEDIUM = 2;
+  // The usual choice for a finished image.
+  IMAGE_QUALITY_HIGH = 3;
+  // More fine detail.
+  IMAGE_QUALITY_XHIGH = 4;
+  // The finest detail; an image takes longest.
+  IMAGE_QUALITY_MAX = 5;
+}

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Voplica API
-  version: "1.19.0"
+  version: "1.20.0"
   description: |-
     Every unary RPC an API key may call, as plain JSON: POST the request message in its standard protobuf JSON form
     to /<package.Service>/<Method> with `Content-Type: application/json`; the response comes back the same way.
@@ -11336,6 +11336,8 @@ components:
         - MUSE_VIDEO_2
         - MUSE_IMAGE_2
         - LYRIA_4
+        - GPT_IMAGE_2_6_SUNBURST
+        - GPT_IMAGE_2_6_FLARE
     voplica.types.ai.common.ModelFileRole:
       type: string
       title: ModelFileRole

@@ -20,8 +20,8 @@ message ImageReference {
   voplica.types.file.FileReference reference_image = 1;
   // The part to repaint: a black and white image, white where your image may change and black where it stays. It
   // belongs to the first image of `image_refs` and to `generation_mode` `I2I_INPAINT`, which works on the whole image
-  // without it; a mask of another size is stretched to the image. The Z-Image, Qwen, Krea 2 and Anima models and
-  // MiniMax-H3-Image take a mask, and every other model fails the run.
+  // without it; a mask of another size is stretched to the image. The Z-Image, Qwen, Krea 2 and Anima models,
+  // MiniMax-H3-Image and the GPT Image 2.6 models take a mask, and every other model fails the run.
   optional voplica.types.file.FileReference mask_image = 2;
   // How far a repainted image may change, above 0 up to 1: 1 draws it new, which something that was not there needs,
   // and a smaller number keeps more of what was there. Left out, 0.7, but 1 with a mask on Krea 2 and Qwen Image 2512.
