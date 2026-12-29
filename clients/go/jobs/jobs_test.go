@@ -36,8 +36,8 @@ func jobs(t *testing.T) (requests, answers, refused []job) {
 	if err := json.Unmarshal(data, &file); err != nil {
 		t.Fatal(err)
 	}
-	if len(file.Requests) != 6 || len(file.Answers) != 4 || len(file.Refused) != 7 {
-		t.Fatalf("jobs.json holds %d requests, %d answers and %d refused, not 6, 4 and 7", len(file.Requests), len(file.Answers), len(file.Refused))
+	if len(file.Requests) != 8 || len(file.Answers) != 4 || len(file.Refused) != 7 {
+		t.Fatalf("jobs.json holds %d requests, %d answers and %d refused, not 8, 4 and 7", len(file.Requests), len(file.Answers), len(file.Refused))
 	}
 	return file.Requests, file.Answers, file.Refused
 }

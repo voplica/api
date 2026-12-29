@@ -145,6 +145,58 @@
       }
     },
     {
+      "name": "a new video in HDR",
+      "type": "voplica.types.ai.video.BaseVideoGenerationInput",
+      "message": {
+        "prompt": "A paper boat drifts on a calm pond at dawn.",
+        "width": 3840,
+        "height": 2160,
+        "baseModelId": "MODEL",
+        "dynamicRange": "VIDEO_DYNAMIC_RANGE_HDR"
+      },
+      "value": {
+        "mapLiteral": {
+          "map": {
+            "prompt": { "literal": { "stringValue": "A paper boat drifts on a calm pond at dawn." } },
+            "width": { "literal": { "int32Value": 3840 } },
+            "height": { "literal": { "int32Value": 2160 } },
+            "base_model_id": { "literal": { "stringValue": "MODEL" } },
+            "dynamic_range": { "literal": { "stringValue": "VIDEO_DYNAMIC_RANGE_HDR" } }
+          }
+        }
+      }
+    },
+    {
+      "name": "an edit of a video, at a smaller size",
+      "type": "voplica.types.ai.video.VideoEditInput",
+      "message": {
+        "prompt": "Paint the boat red.",
+        "baseModelId": "MODEL",
+        "sourceVideo": { "file": { "fileId": "CLIP" } },
+        "width": 640,
+        "height": 1152,
+        "renderAtRequestedSize": true
+      },
+      "value": {
+        "mapLiteral": {
+          "map": {
+            "prompt": { "literal": { "stringValue": "Paint the boat red." } },
+            "base_model_id": { "literal": { "stringValue": "MODEL" } },
+            "source_video": {
+              "mapLiteral": {
+                "map": {
+                  "file": { "mapLiteral": { "map": { "file_id": { "literal": { "stringValue": "CLIP" } } } } }
+                }
+              }
+            },
+            "width": { "literal": { "int32Value": 640 } },
+            "height": { "literal": { "int32Value": 1152 } },
+            "render_at_requested_size": { "literal": { "boolValue": true } }
+          }
+        }
+      }
+    },
+    {
       "name": "the size of a larger image",
       "type": "voplica.types.image.ImageScale",
       "message": { "size": { "width": 2048, "height": 1536 } },
