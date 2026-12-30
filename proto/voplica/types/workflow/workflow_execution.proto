@@ -58,6 +58,8 @@ message WorkflowExecution {
   voplica.types.workflow.common.WorkflowContentPublishPolicy content_publish_policy = 18;
   uint64 credits_reversed_milli = 19;
   uint64 credits_net_charged_milli = 20;
+  // The labels the run was started with. For its owner only, like the run itself.
+  map<string, string> labels = 22;
 }
 
 // What a run is doing right now, or that it waits for its turn, worked out when the run is read. Absent whenever it is

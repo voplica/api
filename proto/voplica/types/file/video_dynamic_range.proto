@@ -1,0 +1,22 @@
+// Copyright Voplica LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Voplica API - https://docs.voplica.com/api/
+// Generated from the Voplica platform's definitions; do not edit by hand.
+
+syntax = "proto3";
+package voplica.types.file;
+option java_multiple_files = true;
+option java_package = "com.voplica.types.file";
+option go_package = "voplica.com/types/file";
+option csharp_namespace = "Voplica.Types.File";
+
+// The range of brightness and colours of a video. In a request it is what you ask for, in the facts of a file what the file is.
+enum VideoDynamicRange {
+  // Not said. A request without it asks for standard colours; of a file it is not known.
+  VIDEO_DYNAMIC_RANGE_UNSPECIFIED = 0;
+  // Standard colours, which every screen shows.
+  VIDEO_DYNAMIC_RANGE_SDR = 1;
+  // HDR: brighter highlights and richer colours on an HDR screen.
+  VIDEO_DYNAMIC_RANGE_HDR = 2;
+}

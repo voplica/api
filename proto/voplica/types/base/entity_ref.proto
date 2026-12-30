@@ -11,6 +11,7 @@ option java_package = "com.voplica.types.base";
 option go_package = "voplica.com/types/base";
 option csharp_namespace = "Voplica.Types.Base";
 
+// The kind of thing that an id names.
 enum EntityKind {
   ENTITY_KIND_UNSPECIFIED = 0;
   ENTITY_KIND_MODEL_VARIANT = 1;
@@ -23,6 +24,8 @@ enum EntityKind {
   ENTITY_KIND_PROFILE_AVATAR = 8;
   // A user profile's banner picture. Same id rule as ENTITY_KIND_PROFILE_AVATAR.
   ENTITY_KIND_PROFILE_BANNER = 9;
+  // A run.
+  ENTITY_KIND_WORKFLOW_EXECUTION = 10;
 }
 
 message EntityRef {

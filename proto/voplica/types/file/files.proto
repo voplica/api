@@ -25,6 +25,7 @@ import "voplica/types/file/codec/profile/video_codec_profile.proto";
 import "voplica/types/file/codec/profile/audio_codec_profile.proto";
 import "voplica/types/file/convert/file_convert.proto";
 import "voplica/types/file/file_mpa_analysis.proto";
+import "voplica/types/file/video_dynamic_range.proto";
 import "voplica/types/file/meta/file_partition_type.proto";
 import "voplica/types/image/image_size.proto";
 import "voplica/types/base/content_presentation_type.proto";
@@ -88,6 +89,9 @@ message VideoInfo {
   uint64 bit_rate = 7;
   double fps = 8;
   optional AudioInfo audio = 9;
+  // `VIDEO_DYNAMIC_RANGE_HDR` when the file is HDR. Anything else, or nothing, means that it is not, or that it is not
+  // known.
+  optional VideoDynamicRange dynamic_range = 10;
 }
 
 message ModelGenInfo {

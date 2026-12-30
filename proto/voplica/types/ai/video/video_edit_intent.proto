@@ -30,7 +30,7 @@ message VideoEditTarget {
   // An entry without it counts for nothing, and neither does a second one with the same `subject`. When no entry names
   // somebody of the request, the run fails.
   string subject = 1;
-  // Who goes, in a few words of your own, such as "the man in the red coat". Left out, "the person", which is enough
-  // for a video of one person.
+  // Who goes, in a few words of your own, such as "the man on the left"; with two people in the picture name the side.
+  // Left out, "the person", which is enough for a video of one person.
   string replaces = 2;
 }

@@ -19,6 +19,7 @@ import "voplica/types/base/asset_type.proto";
 import "voplica/types/base/mpa_rating.proto";
 import "voplica/types/base/string_array.proto";
 import "voplica/types/base/publish_status.proto";
+import "voplica/types/base/entity_ref.proto";
 import "voplica/types/file/files.proto";
 import "google/protobuf/empty.proto";
 
@@ -216,6 +217,30 @@ message DeleteContentRequest {
 }
 
 message DeleteContentResponse {
+  // What became of the item's files. Absent when the answer says nothing of them, as for an item made from an upload:
+  // delete that file with DeleteFileUpload.
+  optional ContentFilesOutcome files = 1;
+}
+
+// What became of the files of a deleted item.
+message ContentFilesOutcome {
+  // Whether the files are gone.
+  ContentFilesState state = 1;
+  // The size of the files in bytes: freed from your storage, or still counted in it while they wait. 0 when the files had gone
+  // before, or when nobody could say.
+  int64 size_bytes = 2;
+  // What of yours still uses the files. It need not name everything, and it can be empty although they wait.
+  repeated voplica.types.base.EntityRef used_by = 3;
+}
+
+// Whether the files of a deleted item are gone.
+enum ContentFilesState {
+  // Not said.
+  CONTENT_FILES_STATE_UNSPECIFIED = 0;
+  // They are gone. One that something else was made from can stay: `size_bytes` says how much went.
+  CONTENT_FILES_DELETED = 1;
+  // They stay for now, and count toward your storage as long as they do.
+  CONTENT_FILES_WAITING = 2;
 }
 
 message UpdateContentPublishStatusRequest {

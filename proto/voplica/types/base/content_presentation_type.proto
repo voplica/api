@@ -78,6 +78,10 @@ enum ContentPresentationType {
    */
   VIDEO_PREVIEW = 2001 [(content_presentation_type_extension) = { derived_file_type: VIDEO_FILE }];
   /**
+   * The HDR copy of an HDR video, for phones and TVs: HEVC with 10 bits. Not every HDR video has one. The copies for every screen are VIDEO_DEFAULT.
+   */
+  VIDEO_HDR = 2002 [(content_presentation_type_extension) = { derived_file_type: VIDEO_FILE }];
+  /**
   * Default audio stream
   */
   AUDIO_DEFAULT = 3000 [(content_presentation_type_extension) = { derived_file_type: AUDIO_FILE }];

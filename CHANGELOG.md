@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.21.0 (2026-12-30)
+
+buf breaking against 1.20.0: none.
+
+- A run can carry labels of your own, such as the number of an order: send up to 8 with the start, and `ListWorkflowExecutions` finds the runs by them. The lists of workflows and models answer the `idempotency_key` of what Voplica provides.
+- The answer of `DeleteContent` can say what became of the item's files: gone, or still there, and what of yours still uses them. The answer of a start can say that your storage is nearly full. Each can also say nothing, so let your program accept that.
+- HappyWan Prime makes videos in 4K HDR: send `dynamic_range` with a size of 4K, for a new video or for an edit. An edit on MiniMax H3 can be made in a smaller size of your choice: send `render_at_requested_size` with that size.
+- The Grok models are in the list of model families: two for videos, one for images and one for speech. The two for videos can leave the sound out: send `without_sound`.
+- An image request that has a mask and no `generation_mode` is read as `I2I_INPAINT`.
+- Added messages: `voplica.api.content.ContentFilesOutcome`.
+- Added enums: `voplica.api.content.ContentFilesState`, `voplica.types.file.VideoDynamicRange`.
+- Added fields: `voplica.api.content.ContentFilesOutcome.size_bytes` (2), `voplica.api.content.ContentFilesOutcome.state` (1), `voplica.api.content.ContentFilesOutcome.used_by` (3), `voplica.api.content.DeleteContentResponse.files` (1), `voplica.api.workflow.ExecuteWorkflowRequest.labels` (9), `voplica.api.workflow.ExecuteWorkflowResponse.messages` (2), `voplica.api.workflow.ListWorkflowExecutionsFilters.labels` (7), `voplica.types.ai.model.ModelVariant.idempotency_key` (38), `voplica.types.ai.model.ModelVariantShortPreview.idempotency_key` (7), `voplica.types.ai.video.BaseVideoGenerationInput.dynamic_range` (33), `voplica.types.ai.video.BaseVideoGenerationInput.without_sound` (34), `voplica.types.ai.video.VideoEditInput.dynamic_range` (18), `voplica.types.ai.video.VideoEditInput.render_at_requested_size` (17), `voplica.types.file.VideoInfo.dynamic_range` (10), `voplica.types.workflow.WorkflowExecution.labels` (22), `voplica.types.workflow.WorkflowVariant.idempotency_key` (20), `voplica.types.workflow.WorkflowVariantShortPreview.idempotency_key` (4).
+- Added enum values: `voplica.api.content.ContentFilesState.CONTENT_FILES_DELETED` (1), `voplica.api.content.ContentFilesState.CONTENT_FILES_STATE_UNSPECIFIED` (0), `voplica.api.content.ContentFilesState.CONTENT_FILES_WAITING` (2), `voplica.types.ai.common.ModelFamily.GROK_IMAGINE_IMAGE_2_0` (47), `voplica.types.ai.common.ModelFamily.GROK_IMAGINE_VIDEO_1_5` (45), `voplica.types.ai.common.ModelFamily.GROK_IMAGINE_VIDEO_1_5_LITE` (46), `voplica.types.ai.common.ModelFamily.GROK_VOICE` (48), `voplica.types.base.ContentPresentationType.VIDEO_HDR` (2002), `voplica.types.base.EntityKind.ENTITY_KIND_WORKFLOW_EXECUTION` (10), `voplica.types.file.VideoDynamicRange.VIDEO_DYNAMIC_RANGE_HDR` (2), `voplica.types.file.VideoDynamicRange.VIDEO_DYNAMIC_RANGE_SDR` (1), `voplica.types.file.VideoDynamicRange.VIDEO_DYNAMIC_RANGE_UNSPECIFIED` (0).
+
 ## 1.20.0 (2026-12-29)
 
 buf breaking against 1.19.0: none.

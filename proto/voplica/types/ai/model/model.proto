@@ -110,6 +110,9 @@ message ModelVariantShortPreview {
   optional voplica.types.file.AssetFileVariantGroups safe_default_preview = 6;
   // It's possible to determine output file types from the model family type
   voplica.types.ai.common.ModelFamily model_family = 5;
+  // The key of a variant Voplica provides, such as `model.checkpoint.base.zimage_turbo.v1`. GetModelVariant takes it. Absent on
+  // the variants of others, and on a few of Voplica's own.
+  optional string idempotency_key = 7;
 }
 
 // How a model variant's weights want to be sampled - declared by a person, because nothing detects it. A
@@ -219,6 +222,9 @@ message ModelVariant {
   // means the platform's draft size for the family. Read only while this variant's own inference_strategy is
   // INFERENCE_STRATEGY_TWO_PASS.
   voplica.types.ai.common.DraftSize draft_size = 37;
+  // The key of a variant Voplica provides, such as `model.checkpoint.base.zimage_turbo.v1`. GetModelVariant takes it. Absent on
+  // the variants of others, and on a few of Voplica's own.
+  optional string idempotency_key = 38;
   optional string creator_id = 23;
   reserved 16 to 22;
   uint64 likes_count = 31;

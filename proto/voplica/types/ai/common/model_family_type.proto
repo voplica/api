@@ -148,4 +148,12 @@ enum ModelFamily {
   GPT_IMAGE_2_6_SUNBURST = 43 [(model_family_extension) = { label: "GPT Image 2.6 Sunburst", possible_outputs: [IMAGE_FILE], generation_modes: [T2I, I2I_EDIT, I2I_INPAINT], reference_images: True, hosted: False, third_party: True }];
   // GPT Image 2.6 Flare: an image model - text to image, edits by instruction and masked edits, with up to sixteen pictures.
   GPT_IMAGE_2_6_FLARE = 44 [(model_family_extension) = { label: "GPT Image 2.6 Flare", possible_outputs: [IMAGE_FILE], generation_modes: [T2I, I2I_EDIT, I2I_INPAINT], reference_images: True, hosted: False, third_party: True }];
+  // Grok Imagine Video 1.5: a video model with sound - text or pictures to video, with a first and a last picture, reference pictures and voices.
+  GROK_IMAGINE_VIDEO_1_5 = 45 [(model_family_extension) = { label: "Grok Imagine Video 1.5", possible_outputs: [VIDEO_FILE], generation_modes: [T2V, I2V], hosted: False, third_party: True }];
+  // Grok Imagine Video 1.5 Lite: a video model with sound - text or a first picture to video.
+  GROK_IMAGINE_VIDEO_1_5_LITE = 46 [(model_family_extension) = { label: "Grok Imagine Video 1.5 Lite", possible_outputs: [VIDEO_FILE], generation_modes: [T2V, I2V], hosted: False, third_party: True }];
+  // Grok Imagine Image 2.0: an image model - text to image, and edits by instruction with up to five pictures.
+  GROK_IMAGINE_IMAGE_2_0 = 47 [(model_family_extension) = { label: "Grok Imagine Image 2.0", possible_outputs: [IMAGE_FILE], generation_modes: [T2I, I2I_EDIT], reference_images: True, hosted: False, third_party: True }];
+  // Grok Voice: a speech model - speaks a text in one of its ready-made voices, in many languages.
+  GROK_VOICE = 48 [(model_family_extension) = { label: "Grok Voice", possible_outputs: [AUDIO_FILE], generation_modes: [TTS], hosted: False, third_party: True }];
 }

@@ -16,6 +16,7 @@ import "voplica/types/character/character_reference.proto";
 import "voplica/types/ai/common/generation_mode.proto";
 import "voplica/types/ai/common/inference_mode.proto";
 import "voplica/types/ai/video/video_edit_intent.proto";
+import "voplica/types/file/video_dynamic_range.proto";
 
 // An edit of a finished video, by an instruction or with a character in the place of a person, sent as `data` of
 // `workflow.video.edit.v1` on MiniMax H3 and of `workflow.video.edit.provider.v1` on a third-party model.
@@ -59,6 +60,15 @@ message VideoEditInput {
   // Makes the edit a character swap: you say who comes in and who goes, and Voplica writes the instruction. Left out,
   // it is a plain edit by your `prompt`. Every model that edits can swap.
   VideoEditIntent edit_intent = 16;
+  // Whether the result is made at `width` x `height`, each side rounded to a multiple of 32, when that is clearly
+  // smaller than the model's own size: a smaller video, which as a rule costs less. Left out, `false`, and MiniMax H3
+  // makes its own size, as it does for a size near its own. It never makes a video larger than that, and it raises a
+  // very small size. A third-party model does not need it.
+  bool render_at_requested_size = 17;
+  // Standard colours or HDR. Left out, standard colours. HDR is made in 4K alone, by HappyWan Prime; anywhere else
+  // the video is made in standard colours and a warning says so. When your own video is HDR, send its copy from
+  // `VIDEO_DEFAULT`, because the colours of an HDR file are not converted for every model.
+  voplica.types.file.VideoDynamicRange dynamic_range = 18;
 }
 
 // What an edit of a video, or a character swap, answers, in its output `data`.

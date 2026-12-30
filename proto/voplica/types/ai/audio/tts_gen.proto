@@ -37,31 +37,36 @@ message TtsInput {
   // when it is left out too, `af_heart` speaks. A third-party model leaves it out, with the warning
   // `VOICE_REFERENCE_DROPPED`.
   optional string voice_description = 4;
-  // How fast a preset voice speaks: 1 is its normal speed, also when it is left out, and 1.2 is a fifth faster. A
-  // copied voice and the third-party models do not follow it, and no warning says so.
+  // How fast a preset voice or Grok Voice speaks: 1 is the normal speed, also when it is left out, and 1.2 is a fifth
+  // faster. Grok Voice goes from 0.7 to 1.5: a number outside becomes the nearest one in that range, with a warning,
+  // and 0 or less counts as left out. A copied voice and the other third-party models do not follow it, and no warning
+  // says so.
   optional float pace = 5;
   // The third-party speech model, by the `variant_id` of its version; `workflow.audio.tts.provider.v1` fails without
   // it. `workflow.audio.tts.v1` does not read it: a voice of Voplica's own model speaks.
   optional string base_model_id = 9;
   // A ready-made voice of ElevenLabs, by its key, such as `darian` (https://docs.voplica.com/guides/speech/ lists
   // them). An ElevenLabs model needs this field or `voice_id`. A key that does not exist fails the run, and so does
-  // every key on Seed Audio 1.5; `workflow.audio.tts.v1` does not read it.
+  // every key on Seed Audio 1.5 and on Grok Voice; `workflow.audio.tts.v1` does not read it.
   optional string provider_voice_key = 10;
   // The voice, by its id in the voice library: one of yours, or a public one. An ElevenLabs model needs it or
   // `provider_voice_key`; Seed Audio 1.5 speaks without it in the voice that the text describes, and takes a voice
-  // whose sample is 2 to 30 seconds long. Two voices in one request fail the run. `workflow.audio.tts.v1` does not read
-  // this field: there `voice_reference`, `voice_preset` or `voice_description` says who speaks.
+  // whose sample is 2 to 30 seconds long. Grok Voice speaks in its own ready-made voices alone: the public ones that
+  // Voplica provides with the tag `grok`, which no other third-party speech model speaks. There the one called Eve
+  // speaks without an id, and the id of any other voice fails the run. Two voices in one request fail the run.
+  // `workflow.audio.tts.v1` does not read this field: there `voice_reference`, `voice_preset` or `voice_description`
+  // says who speaks.
   optional string voice_id = 11;
   // The voices of a conversation on Seed Audio 1.5, at most 6: one entry for each tag of the `text`, from `[S1]` on
   // without a gap; left out, one voice speaks. A voice beside them fails the run, and so do a tag without an entry and
-  // any speaker on an ElevenLabs model. `workflow.audio.tts.v1` does not read them: for a conversation on Voplica's own
-  // model send a `TtsDialogueInput`.
+  // any speaker on an ElevenLabs model or on Grok Voice. `workflow.audio.tts.v1` does not read them: for a conversation
+  // on Voplica's own model send a `TtsDialogueInput`.
   repeated SpeakerReference speakers = 12;
 }
 
 // What a speech run answers, in its output `data`.
 message TtsOutput {
-  // The speech, as a file: an MP3 from the ElevenLabs models, and a WAV from the others.
+  // The speech, as a file: an MP3 from the ElevenLabs models and Grok Voice, and a WAV from the others.
   voplica.types.file.FileInfo audio = 1;
   // The length of the speech in seconds.
   float duration_seconds = 2;

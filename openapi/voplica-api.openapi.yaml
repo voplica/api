@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Voplica API
-  version: "1.20.0"
+  version: "1.21.0"
   description: |-
     Every unary RPC an API key may call, as plain JSON: POST the request message in its standard protobuf JSON form
     to /<package.Service>/<Method> with `Content-Type: application/json`; the response comes back the same way.
@@ -7583,6 +7583,37 @@ components:
       title: ContentFieldsFetchingOptions
       additionalProperties: false
       description: Controls which optional fields are populated in the response.
+    voplica.api.content.ContentFilesOutcome:
+      type: object
+      properties:
+        state:
+          allOf:
+            - $ref: '#/components/schemas/voplica.api.content.ContentFilesState'
+          title: state
+          description: Whether the files are gone.
+        sizeBytes:
+          type: string
+          title: size_bytes
+          format: int64
+          description: |-
+            The size of the files in bytes: freed from your storage, or still counted in it while they wait. 0 when the files had gone
+             before, or when nobody could say.
+        usedBy:
+          type: array
+          items:
+            $ref: '#/components/schemas/voplica.types.base.EntityRef'
+          title: used_by
+          description: What of yours still uses the files. It need not name everything, and it can be empty although they wait.
+      title: ContentFilesOutcome
+      description: What became of the files of a deleted item.
+    voplica.api.content.ContentFilesState:
+      type: string
+      title: ContentFilesState
+      enum:
+        - CONTENT_FILES_STATE_UNSPECIFIED
+        - CONTENT_FILES_DELETED
+        - CONTENT_FILES_WAITING
+      description: Whether the files of a deleted item are gone.
     voplica.api.content.ContentSortKey:
       type: string
       title: ContentSortKey
@@ -7693,6 +7724,15 @@ components:
       additionalProperties: false
     voplica.api.content.DeleteContentResponse:
       type: object
+      properties:
+        files:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.api.content.ContentFilesOutcome'
+            - type: "null"
+          title: files
+          description: |-
+            What became of the item's files. Absent when the answer says nothing of them, as for an item made from an upload:
+             delete that file with DeleteFileUpload.
       title: DeleteContentResponse
     voplica.api.content.GetContentAssetPreparationMetadataRequest:
       type: object
@@ -9689,6 +9729,19 @@ components:
           allOf:
             - $ref: '#/components/schemas/voplica.types.workflow.WorkflowPrivacyMode'
           title: privacy_mode
+        labels:
+          type: object
+          title: labels
+          additionalProperties:
+            type: string
+            title: value
+          description: |-
+            Your own labels for this run, to find it by later: the number of an order, the id of a customer. At most 8. A name: 1 to
+             40 letters, digits, `_`, `-` or `.` (`[A-Za-z0-9_.-]`), not beginning with `voplica`; `Order` and `order` are two names.
+             A value: 1 to 200 characters of any script, with no line break or other control character. Anything else answers
+             INVALID_ARGUMENT, in a dry run too.
+             They stay as they were at the start: they cannot be changed later, and a repeated start with the same idempotency key
+             answers the first run with its first labels. Only the run's owner reads them. Write ids here and no personal data.
         dryRun:
           type: boolean
           title: dry_run
@@ -9701,6 +9754,14 @@ components:
         workflowExecutionId:
           type: string
           title: workflow_execution_id
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/voplica.types.workflow.WorkflowExecutionMessage'
+          title: messages
+          description: |-
+            What to know at the start: with the `code` `STORAGE_QUOTA`, that your storage is nearly full or over its limit. Never an
+             error: the run starts all the same. No message does not mean that there is room.
       title: ExecuteWorkflowResponse
     voplica.api.workflow.GetEnumSpecRequest:
       type: object
@@ -10438,6 +10499,15 @@ components:
             - type: "null"
           title: status
           description: Filter by job status
+        labels:
+          type: object
+          title: labels
+          additionalProperties:
+            type: string
+            title: value
+          description: |-
+            Only runs with all of these labels, each exactly as it was sent. Sorted by creation time, newest first, or oldest first with
+             `asc_sort`. Another sort key answers INVALID_ARGUMENT, and so does a label that no run can have.
       title: ListWorkflowExecutionsFilters
     voplica.api.workflow.ListWorkflowExecutionsRequest:
       type: object
@@ -11338,6 +11408,10 @@ components:
         - LYRIA_4
         - GPT_IMAGE_2_6_SUNBURST
         - GPT_IMAGE_2_6_FLARE
+        - GROK_IMAGINE_VIDEO_1_5
+        - GROK_IMAGINE_VIDEO_1_5_LITE
+        - GROK_IMAGINE_IMAGE_2_0
+        - GROK_VOICE
     voplica.types.ai.common.ModelFileRole:
       type: string
       title: ModelFileRole
@@ -15557,6 +15631,14 @@ components:
              administrator to a value its model family lists in ModelFamilyExtension.draft_sizes. DRAFT_SIZE_UNSPECIFIED
              means the platform's draft size for the family. Read only while this variant's own inference_strategy is
              INFERENCE_STRATEGY_TWO_PASS.
+        idempotencyKey:
+          type:
+            - string
+            - "null"
+          title: idempotency_key
+          description: |-
+            The key of a variant Voplica provides, such as `model.checkpoint.base.zimage_turbo.v1`. GetModelVariant takes it. Absent on
+             the variants of others, and on a few of Voplica's own.
         creatorId:
           type:
             - string
@@ -15629,6 +15711,14 @@ components:
             - $ref: '#/components/schemas/voplica.types.ai.common.ModelFamily'
           title: model_family
           description: It's possible to determine output file types from the model family type
+        idempotencyKey:
+          type:
+            - string
+            - "null"
+          title: idempotency_key
+          description: |-
+            The key of a variant Voplica provides, such as `model.checkpoint.base.zimage_turbo.v1`. GetModelVariant takes it. Absent on
+             the variants of others, and on a few of Voplica's own.
       title: ModelVariantShortPreview
     voplica.types.ai.model.ModelWeightsKind:
       type: string
@@ -17244,6 +17334,7 @@ components:
         - IMAGE_DATASET_ALPHA
         - VIDEO_DEFAULT
         - VIDEO_PREVIEW
+        - VIDEO_HDR
         - AUDIO_DEFAULT
         - AUDIO_EXTERNAL
         - TEXT_DEFAULT
@@ -17274,6 +17365,8 @@ components:
         - ENTITY_KIND_CONTENT
         - ENTITY_KIND_PROFILE_AVATAR
         - ENTITY_KIND_PROFILE_BANNER
+        - ENTITY_KIND_WORKFLOW_EXECUTION
+      description: The kind of thing that an id names.
     voplica.types.base.EntityRef:
       type: object
       properties:
@@ -20737,6 +20830,14 @@ components:
              If none are specified - it means any/all format
       title: VectorGraphicVariantFilter
       additionalProperties: false
+    voplica.types.file.VideoDynamicRange:
+      type: string
+      title: VideoDynamicRange
+      enum:
+        - VIDEO_DYNAMIC_RANGE_UNSPECIFIED
+        - VIDEO_DYNAMIC_RANGE_SDR
+        - VIDEO_DYNAMIC_RANGE_HDR
+      description: The range of brightness and colours of a video. In a request it is what you ask for, in the facts of a file what the file is.
     voplica.types.file.VideoInfo:
       type: object
       properties:
@@ -20775,6 +20876,14 @@ components:
             - $ref: '#/components/schemas/voplica.types.file.AudioInfo'
             - type: "null"
           title: audio
+        dynamicRange:
+          oneOf:
+            - $ref: '#/components/schemas/voplica.types.file.VideoDynamicRange'
+            - type: "null"
+          title: dynamic_range
+          description: |-
+            `VIDEO_DYNAMIC_RANGE_HDR` when the file is HDR. Anything else, or nothing, means that it is not, or that it is not
+             known.
       title: VideoInfo
     voplica.types.file.VideoVariantFilter:
       type: object
@@ -22750,6 +22859,13 @@ components:
           type: string
           title: credits_net_charged_milli
           format: int64
+        labels:
+          type: object
+          title: labels
+          additionalProperties:
+            type: string
+            title: value
+          description: The labels the run was started with. For its owner only, like the run itself.
       title: WorkflowExecution
     voplica.types.workflow.WorkflowExecutionMessage:
       type: object
@@ -24177,6 +24293,12 @@ components:
           description: |-
             The owner's choice of a safe alternative to default_preview; absent when none is set. Filled like
              default_preview: file_variant_groups are returned only if requested explicitly (the same retriever).
+        idempotencyKey:
+          type:
+            - string
+            - "null"
+          title: idempotency_key
+          description: 'The key of a variant Voplica provides, absent on others: `workflow.video.gen.enriched.v1`. GetWorkflowVariant takes it.'
         minRequiredSubscription:
           allOf:
             - $ref: '#/components/schemas/voplica.types.subscription.StudioSubscriptionType'
@@ -24266,6 +24388,12 @@ components:
           description: |-
             The variant's safe default preview (WorkflowVariant.safe_default_preview); file_variant_groups are returned only
              if requested explicitly.
+        idempotencyKey:
+          type:
+            - string
+            - "null"
+          title: idempotency_key
+          description: 'The key of a variant Voplica provides, absent on others: `workflow.video.gen.enriched.v1`. GetWorkflowVariant takes it.'
       title: WorkflowVariantShortPreview
     voplica.types.workflow.common.StepErrorHandlingType:
       type: string

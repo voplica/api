@@ -17,14 +17,16 @@ import "voplica/types/ai/common/media_reference.proto";
 import "voplica/types/ai/common/motion_intensity.proto";
 import "voplica/types/ai/common/inference_mode.proto";
 import "voplica/types/ai/video/video_gen.proto";
+import "voplica/types/file/video_dynamic_range.proto";
 
 // A request for a new video, sent as `main` of the workflow `workflow.video.gen.enriched.v1`: what it shows, its model,
 // its size and length, and the files it uses.
 message BaseVideoGenerationInput {
   // What the video shows. People in it speak the words in quotes, and `@[Anna](character:<id>)` or
   // `@[Anna](reference:<name>)` mentions a character or a file of the request. Left out, the model gets only the
-  // words that a character or a LoRA of the request brings, unless Voplica writes some from an `INSPIRATION_VIDEO`. A
-  // text that is too long fails the run, and the message names the limit.
+  // words that a character or a LoRA of the request brings, unless Voplica writes some from an `INSPIRATION_VIDEO`;
+  // with no words at all and no start or end image the Grok video models fail the run. A text that is too long fails
+  // the run, and the message names the limit.
   optional string prompt = 1;
   // What the video should not show; left out, nothing is excluded. In most requests it changes nothing: only LTX 2.5
   // reads it, and only while its guidance is above 1. Raise `guidance_scale` on that model to make it count.
@@ -32,6 +34,8 @@ message BaseVideoGenerationInput {
   // The width you ask for, in pixels; send `height` with it. Left out, 1344 on MiniMax H3 and 1280 on every other
   // model. A size that the model does not make becomes a near one, and no warning says so
   // (https://docs.voplica.com/video/models/ has the sizes); a shape outside 1:4 to 4:1 fails the run on MiniMax H3.
+  // With an end image, a reference image, a character's pictures or one of Grok's voices Grok Imagine Video 1.5 makes
+  // at most 720p, and a warning says so.
   optional uint32 width = 3;
   // The height you ask for, in pixels. Left out, 768 on MiniMax H3, 704 on LTX 2.5 and 720 on a third-party model.
   // The rest is as for `width`.
@@ -50,7 +54,8 @@ message BaseVideoGenerationInput {
   optional float guidance_scale = 7;
   // The number that the randomness starts from: a whole number, written as text; left out, it is random. On a model
   // on Voplica's GPUs the same request with the same seed makes nearly the same video. WAN 3.0 takes 0 to 2147483647,
-  // and HappyWan and Muse Video 2 take none: a seed that a model cannot use is left out, with a warning.
+  // and HappyWan, Muse Video 2 and the Grok video models take none: a seed that a model cannot use is left out, with
+  // a warning.
   optional string seed = 8;
   reserved 9, 17;
   reserved "image_refs", "audio_refs";
@@ -106,6 +111,13 @@ message BaseVideoGenerationInput {
   // out, it may; `false` switches that off. Only MiniMax H3 gets one, as a rule only when you send no LoRA of your
   // own, and never beside a start or an end clip.
   optional bool automatic_extra_models = 30;
+  // Standard colours or HDR. Left out, standard colours. HDR is made in 4K alone, by HappyWan Prime; anywhere else the
+  // video is made in standard colours and a warning says so.
+  voplica.types.file.VideoDynamicRange dynamic_range = 33;
+  // Whether the video is made without sound, on the models that can leave it out: Grok Imagine Video 1.5 and Grok
+  // Imagine Video 1.5 Lite. Left out, the video has the sound that the model makes. On any other model it does
+  // nothing, and no warning says so.
+  bool without_sound = 34;
 }
 
 // What a run that makes a new video answers, in its output `data`.

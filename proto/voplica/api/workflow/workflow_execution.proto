@@ -34,12 +34,22 @@ message ExecuteWorkflowRequest {
   reserved 6;
   voplica.types.workflow.WorkflowPrivacyMode privacy_mode = 7;
   reserved 8;
+  // Your own labels for this run, to find it by later: the number of an order, the id of a customer. At most 8. A name: 1 to
+  // 40 letters, digits, `_`, `-` or `.` (`[A-Za-z0-9_.-]`), not beginning with `voplica`; `Order` and `order` are two names.
+  // A value: 1 to 200 characters of any script, with no line break or other control character. Anything else answers
+  // INVALID_ARGUMENT, in a dry run too.
+  // They stay as they were at the start: they cannot be changed later, and a repeated start with the same idempotency key
+  // answers the first run with its first labels. Only the run's owner reads them. Write ids here and no personal data.
+  map<string, string> labels = 9;
   // Optional: dry run mode (validate but don't execute)
   bool dry_run = 100;
 }
 
 message ExecuteWorkflowResponse {
   string workflow_execution_id = 1;
+  // What to know at the start: with the `code` `STORAGE_QUOTA`, that your storage is nearly full or over its limit. Never an
+  // error: the run starts all the same. No message does not mean that there is room.
+  repeated voplica.types.workflow.WorkflowExecutionMessage messages = 2;
 }
 
 message EstimateWorkflowCostRequest {
@@ -183,6 +193,9 @@ message ListWorkflowExecutionsFilters {
     // Filter by parent workflow execution (find child executions of a specific workflow run)
     string parent_workflow_execution_id = 6;
   }
+  // Only runs with all of these labels, each exactly as it was sent. Sorted by creation time, newest first, or oldest first with
+  // `asc_sort`. Another sort key answers INVALID_ARGUMENT, and so does a label that no run can have.
+  map<string, string> labels = 7;
 }
 
 enum WorkflowExecutionSortKey {

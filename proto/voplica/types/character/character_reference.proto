@@ -27,8 +27,9 @@ message CharacterReference {
   optional string look_id = 4;
   // Whether the character speaks in its own voice, if it has one; left out, `true`. The voice needs a line in quotes in
   // the prompt: without one it is left out, with the warning `VOICE_REFERENCE_DROPPED`. MiniMax H3 reads it in a new
-  // video and in an edit, a third-party video model in a new video alone; LTX 2.5 takes no voice, and an image has
-  // none.
+  // video and in an edit, a third-party video model in a new video alone; Grok Imagine Video 1.5 takes a voice only
+  // when it is one of Grok's ready-made ones, and needs no line in quotes for it. LTX 2.5 and Grok Imagine Video 1.5
+  // Lite take no voice, and an image has none.
   optional bool with_voice = 5;
   // Whether the character's own style LoRAs are used too; left out, `false`. Only models that take LoRAs read it, but
   // not in an edit of a video. A style that does not fit the model is skipped without a warning.
