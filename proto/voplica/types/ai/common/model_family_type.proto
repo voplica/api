@@ -156,4 +156,6 @@ enum ModelFamily {
   GROK_IMAGINE_IMAGE_2_0 = 47 [(model_family_extension) = { label: "Grok Imagine Image 2.0", possible_outputs: [IMAGE_FILE], generation_modes: [T2I, I2I_EDIT], reference_images: True, hosted: False, third_party: True }];
   // Grok Voice: a speech model - speaks a text in one of its ready-made voices, in many languages.
   GROK_VOICE = 48 [(model_family_extension) = { label: "Grok Voice", possible_outputs: [AUDIO_FILE], generation_modes: [TTS], hosted: False, third_party: True }];
+  // Kling 4.5: a video model with sound - text or pictures to video, with a first and a last picture or with reference pictures.
+  KLING_4_5 = 49 [(model_family_extension) = { label: "Kling 4.5", possible_outputs: [VIDEO_FILE], generation_modes: [T2V, I2V], hosted: False, third_party: True }];
 }

@@ -50,9 +50,9 @@ enum MediaReferenceRole {
   // Video: the generated clip CONTINUES this one. The first chunk is driven from this video's LAST frames, and the
   // supplied clip is stitched in front of the result. Mutually exclusive with START_FRAME: when both are supplied
   // the video wins and the frame is ignored (never an error). A family that cannot extend from several frames uses
-  // this video's last frame as a START_FRAME instead, and a family that takes no start conditioning ignores it; on
-  // every family the delivered video is the supplied clip followed by the generated span - the fallback changes
-  // what the model is conditioned on, never what comes back.
+  // this video's last frame as a START_FRAME instead. The delivered video is the supplied clip followed by the
+  // generated span. A family that cannot go on from a clip leaves it out: it makes a new video, without it, and the
+  // run says so in a warning.
   START_VIDEO = 41;
   // Video: the generated clip LEADS INTO this one. The backend conditions the LAST chunk's
   // ending on this video's FIRST frames and stitches the supplied clip after the result.
@@ -80,6 +80,13 @@ enum MediaReferenceRole {
   // the clip, with an INSPIRATION_NEEDS_ENHANCEMENT warning; a request that has only the clip fails before anything
   // is rendered.
   INSPIRATION_VIDEO = 45;
+  // Video: a DRAFT of yours that the request's model made before; on Kling 4.5 every 480p video is one. The run makes
+  // its final cut: the same video in the maker's full quality (Kling 4.5: 1080p). Name it by the content of the run
+  // that made it, in `content_file_ref`: its file alone is refused, and a copy or an upload of the same video is no
+  // draft. It stands alone: another reference or a character beside it is refused, and the prompt, the length, the
+  // shape and the seed of the request are not read, they are the draft's. A model without drafts fails the run, and so
+  // does a draft that is too old: Kling 4.5 finishes one within 14 days.
+  DRAFT_VIDEO = 46;
   // Audio: the output's soundtrack IS this audio, held exactly, and the picture follows it (lip sync, rhythm). The
   // delivered audio is the original decoded waveform, never a model's re-synthesis. MiniMax H3 holds it on every
   // chunk; the LTX-2 families take it as their driving audio, WAN S2V as its driving speech. The reference's

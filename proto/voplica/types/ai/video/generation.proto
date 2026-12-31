@@ -25,20 +25,22 @@ message BaseVideoGenerationInput {
   // What the video shows. People in it speak the words in quotes, and `@[Anna](character:<id>)` or
   // `@[Anna](reference:<name>)` mentions a character or a file of the request. Left out, the model gets only the
   // words that a character or a LoRA of the request brings, unless Voplica writes some from an `INSPIRATION_VIDEO`;
-  // with no words at all and no start or end image the Grok video models fail the run. A text that is too long fails
-  // the run, and the message names the limit.
+  // with no words at all and no start or end image the Grok video models and Kling 4.5 fail the run. A text that is
+  // too long fails the run, and the message names the limit.
   optional string prompt = 1;
-  // What the video should not show; left out, nothing is excluded. In most requests it changes nothing: only LTX 2.5
-  // reads it, and only while its guidance is above 1. Raise `guidance_scale` on that model to make it count.
+  // What the video should not show; left out, nothing is excluded. In most requests it changes nothing: only Kling
+  // 4.5 and LTX 2.5 read it, and LTX 2.5 only while its guidance is above 1. Raise `guidance_scale` on LTX 2.5 to
+  // make it count.
   optional string negative_prompt = 2;
-  // The width you ask for, in pixels; send `height` with it. Left out, 1344 on MiniMax H3 and 1280 on every other
-  // model. A size that the model does not make becomes a near one, and no warning says so
+  // The width you ask for, in pixels; send `height` with it. Left out, 1344 on MiniMax H3, 854 on Kling 4.5 and 1280
+  // on every other model. A size that the model does not make becomes a near one, and no warning says so
   // (https://docs.voplica.com/video/models/ has the sizes); a shape outside 1:4 to 4:1 fails the run on MiniMax H3.
-  // With an end image, a reference image, a character's pictures or one of Grok's voices Grok Imagine Video 1.5 makes
-  // at most 720p, and a warning says so.
+  // Kling 4.5 makes 480p or 1080p, the smaller one that holds your size: 720p is made, and charged, in 1080p. With an
+  // end image, a reference image, a character's pictures or one of Grok's voices Grok Imagine Video 1.5 makes at most
+  // 720p, and a warning says so.
   optional uint32 width = 3;
-  // The height you ask for, in pixels. Left out, 768 on MiniMax H3, 704 on LTX 2.5 and 720 on a third-party model.
-  // The rest is as for `width`.
+  // The height you ask for, in pixels. Left out, 768 on MiniMax H3, 704 on LTX 2.5, 480 on Kling 4.5 and 720 on every
+  // other third-party model. The rest is as for `width`.
   optional uint32 height = 4;
   // The model, by the `variant_id` of its version: a public one or your own, within your plan; any other fails the
   // run. Left out, Voplica chooses one that fits the request's LoRAs and characters, or else usually the one that
@@ -54,8 +56,8 @@ message BaseVideoGenerationInput {
   optional float guidance_scale = 7;
   // The number that the randomness starts from: a whole number, written as text; left out, it is random. On a model
   // on Voplica's GPUs the same request with the same seed makes nearly the same video. WAN 3.0 takes 0 to 2147483647,
-  // and HappyWan, Muse Video 2 and the Grok video models take none: a seed that a model cannot use is left out, with
-  // a warning.
+  // and HappyWan, Muse Video 2, Kling 4.5 and the Grok video models take none: a seed that a model cannot use is left
+  // out, with a warning.
   optional string seed = 8;
   reserved 9, 17;
   reserved "image_refs", "audio_refs";

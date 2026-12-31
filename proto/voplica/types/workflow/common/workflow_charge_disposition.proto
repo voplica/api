@@ -13,11 +13,12 @@ option csharp_namespace = "Voplica.Types.Workflow.Common";
 
 enum WorkflowChargeDisposition {
   WORKFLOW_CHARGE_DISPOSITION_UNSPECIFIED = 0;
-  // The step's charges stand: a user-caused, provider-billed or unknown failure class, or nothing keyed to
-  // this step to reverse.
+  // The step's charges stand: a user-caused or provider-billed failure class, or nothing keyed to this step to reverse. An
+  // unknown failure class stands here too when the request, the account or a stop was the cause, or when the run had made
+  // a part that is kept.
   WORKFLOW_CHARGE_DISPOSITION_CHARGED = 1;
-  // A platform failure class: the step's charges were reversed, or only those of the part of its work that a fault of
-  // ours lost (credits_reversed_milli is what came back).
+  // A platform failure class, or as a rule an unknown one: the step's charges were reversed, or only those of the part of
+  // its work that a fault of ours lost (credits_reversed_milli is what came back).
   WORKFLOW_CHARGE_DISPOSITION_REVERSED = 2;
   // The same decision recorded while nothing moves (the switch in LOG_ONLY): credits_reversed_milli is what
   // WOULD have been reversed and is never money returned.

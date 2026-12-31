@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.22.0 (2026-12-31)
+
+buf breaking against 1.21.0: none.
+
+- Kling 4.5 is in the list of model families. It makes videos in 480p or 1080p: 720p is made, and charged, in 1080p.
+- A 480p video of Kling 4.5 is a draft. Within 14 days a reference with the role `DRAFT_VIDEO` makes the same video in 1080p.
+- Added enum values: `voplica.types.ai.common.MediaReferenceRole.DRAFT_VIDEO` (46), `voplica.types.ai.common.ModelFamily.KLING_4_5` (49).
+
 ## 1.21.0 (2026-12-30)
 
 buf breaking against 1.20.0: none.
