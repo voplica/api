@@ -91,7 +91,7 @@ class Jobs(unittest.TestCase):
     maxDiff = None
 
     def test_a_typed_message_becomes_the_value_that_a_run_takes_and_reads_back_equal(self):
-        self.assertEqual(len(JOBS["requests"]), 8)
+        self.assertEqual(len(JOBS["requests"]), 9)
         for case in JOBS["requests"]:
             with self.subTest(case["name"]):
                 of_type = message_type(case["type"])

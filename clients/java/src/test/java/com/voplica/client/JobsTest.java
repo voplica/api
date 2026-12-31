@@ -74,7 +74,7 @@ class JobsTest {
     @Test
     void aTypedMessageBecomesTheValueThatARunTakesAndReadsBackEqual() throws IOException {
         List<Job> requests = jobs("requests");
-        assertEquals(8, requests.size());
+        assertEquals(9, requests.size());
         for (Job request : requests) {
             NestedParamValue input = Jobs.toWorkflowInput(request.message());
             assertEquals(request.value(), input, request.name());

@@ -18,7 +18,7 @@ const schemaOf = (api, typeName) => Object.values(api).find((each) => each?.kind
 
 test('a typed message becomes the value that a run takes, and reads back equal', async () => {
 	const api = await load();
-	assert.equal(requests.length, 8);
+	assert.equal(requests.length, 9);
 	for (const { name, type, message, value } of requests) {
 		const schema = schemaOf(api, type);
 		assert.ok(schema, `${type} is not in the package`);

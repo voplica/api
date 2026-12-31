@@ -167,6 +167,43 @@
       }
     },
     {
+      "name": "the final cut of a draft",
+      "type": "voplica.types.ai.video.BaseVideoGenerationInput",
+      "message": {
+        "baseModelId": "MODEL",
+        "references": [{ "file": { "contentFileRef": { "contentId": "DRAFT" } }, "role": "DRAFT_VIDEO" }]
+      },
+      "value": {
+        "mapLiteral": {
+          "map": {
+            "base_model_id": { "literal": { "stringValue": "MODEL" } },
+            "references": {
+              "listLiteral": {
+                "values": [
+                  {
+                    "mapLiteral": {
+                      "map": {
+                        "file": {
+                          "mapLiteral": {
+                            "map": {
+                              "content_file_ref": {
+                                "mapLiteral": { "map": { "content_id": { "literal": { "stringValue": "DRAFT" } } } }
+                              }
+                            }
+                          }
+                        },
+                        "role": { "literal": { "stringValue": "DRAFT_VIDEO" } }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "an edit of a video, at a smaller size",
       "type": "voplica.types.ai.video.VideoEditInput",
       "message": {
