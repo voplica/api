@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.23.0 (2027-01-02)
+
+buf breaking against 1.22.0: none.
+
+- The call `EstimateWorkflowCost` can answer two prices. `credits_estimated_milli` is then the lower one, and the new `credits_estimated_fallback_milli` the higher: what the run is expected to cost if another provider has to make it. When you quote a price to somebody, take the higher one.
+- An edit on a third-party model that sends neither `width` nor `height` comes back in the shape of your image, and no longer as a square. One that sends your image's own size can get a smaller size class, which costs less.
+- Added fields: `voplica.api.workflow.EstimateWorkflowCostResponse.credits_estimated_fallback_milli` (6).
+
 ## 1.22.0 (2026-12-31)
 
 buf breaking against 1.21.0: none.

@@ -39,17 +39,19 @@ message BaseImageGenerationInput {
   // so.
   optional string negative_prompt = 2;
   // The width of the image in pixels; left out, 1024. When your own image is edited or redrawn, a model on Voplica's
-  // GPUs fits it into `width` x `height` and keeps its shape, and a third-party model takes the shape from the two.
-  // The GPT Image 2.6 models keep the shape of the first image of an edit (`I2I_EDIT`, `I2I_INPAINT`, or any request
-  // with a mask): there the two say how large the result is. Grok Imagine Image 2.0 does so too; it takes no mask,
-  // and draws the smallest of its sizes that is large enough. A size that the model does not draw
+  // GPUs fits it into `width` x `height` and keeps its shape, and a third-party model takes the shape from the two,
+  // or from your image when an edit sends neither. The GPT Image 2.6 models keep the shape of the first image of an
+  // edit (`I2I_EDIT`, `I2I_INPAINT`, or any request with a mask): there the two say how large the result is. Grok
+  // Imagine Image 2.0 does so too; it takes no mask. Where a third-party model has size classes, the longer side
+  // chooses the class. An edit that sends your image's own size can get a smaller one: 1248 x 832 has about as many
+  // pixels as 1024 x 1024, so it is 1K (on Nano Banana Pro 2K). A size that the model does not draw
   // (https://docs.voplica.com/image/models/) is drawn at the nearest one and scaled to yours, except on a third-party
   // model, which answers the nearest one; no warning says so. A shape that is too long fails the run on Ideogram 4.6
   // and the Anima models.
   optional uint32 width = 3;
-  // The height of the image in pixels; left out, 1024. The rest is as for `width`: for an edit on a third-party model
-  // send the size of your own image, or a square comes back. The GPT Image 2.6 models take both from your image when
-  // you send none, and Grok Imagine Image 2.0 takes its shape.
+  // The height of the image in pixels; left out, 1024. The rest is as for `width`: an edit on a third-party model
+  // that sends neither of the two takes the shape of your image. It is made in 1K, and on the GPT Image 2.6 models
+  // about as large as your image.
   optional uint32 height = 4;
   // The model, by the `variant_id` of its version. Left out, Voplica chooses a model on its own GPUs: the one that a
   // LoRA or a character of the request was made for, or else a default that can change. A third-party model runs only
@@ -109,8 +111,8 @@ message BaseImageGenerationInput {
   voplica.types.ai.common.MaskContextMode mask_context_mode = 20;
   // `true` makes `width` and `height` the exact size of the result, in place of a box that your image is fitted into;
   // an image that is redrawn without a mask is cut to that shape first. Left out, `false`. It does nothing with a
-  // mask, nor on a third-party model, except that on the GPT Image 2.6 models and Grok Imagine Image 2.0, without a
-  // mask, `true` draws the result in the shape of `width` and `height`.
+  // mask. On a third-party model `true` draws an edit like a new image: in the shape of `width` and `height`, and the
+  // longer side alone chooses the size class.
   optional bool force_requested_canvas = 21;
   reserved 22 to 24;
   // Who writes the final prompt: you, or Voplica, which can fill in what a short one leaves open. Left out, your own

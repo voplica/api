@@ -72,6 +72,8 @@ message EstimateWorkflowCostResponse {
   uint64 minimum_balance_credits_milli = 4;
   // How the request was read, and what would stop the run now. Decide by `code`; show `message` to a person.
   repeated voplica.types.workflow.WorkflowExecutionMessage messages = 5;
+  // The higher of two prices: what the run is expected to cost if another provider has to make it. Absent when there is one price.
+  optional uint64 credits_estimated_fallback_milli = 6;
 }
 
 enum WorkflowCostBasis {

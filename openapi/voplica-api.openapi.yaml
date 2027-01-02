@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Voplica API
-  version: "1.22.0"
+  version: "1.23.0"
   description: |-
     Every unary RPC an API key may call, as plain JSON: POST the request message in its standard protobuf JSON form
     to /<package.Service>/<Method> with `Content-Type: application/json`; the response comes back the same way.
@@ -34,8 +34,8 @@ info:
     step count (`numInferenceSteps`). A third-party provider's model runs the provider's own recipe in every mode,
     and its run echoes none of them; a FAST request there carries `INFERENCE_MODE_FALLBACK`. An image run's output
     carries no such echo in this version: for an image, that warning is how a FAST request served in another mode
-    shows. The mode never changes how a run is charged: by the GPU and CPU time it uses on a Voplica GPU model, by
-    the provider's bill on a third-party provider's model.
+    shows. The mode never changes how a run is charged: by the GPU and CPU time it uses on a Voplica GPU model, and
+    on a third-party provider's model by a price that follows the provider's bill.
 
     A video request's references ride the same request map, as `references`: a list beside `inference_mode`, one
     `MediaReference` per item - its `file`, its `role` and the role's own fields. Three roles are audio, and each
@@ -9689,6 +9689,13 @@ components:
             $ref: '#/components/schemas/voplica.types.workflow.WorkflowExecutionMessage'
           title: messages
           description: How the request was read, and what would stop the run now. Decide by `code`; show `message` to a person.
+        creditsEstimatedFallbackMilli:
+          type:
+            - string
+            - "null"
+          title: credits_estimated_fallback_milli
+          format: int64
+          description: 'The higher of two prices: what the run is expected to cost if another provider has to make it. Absent when there is one price.'
       title: EstimateWorkflowCostResponse
     voplica.api.workflow.ExecuteWorkflowRequest:
       type: object
